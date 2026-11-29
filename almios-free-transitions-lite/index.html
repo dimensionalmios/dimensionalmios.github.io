@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Transitions Lite (free) - Godot 4 | Dimension Almios docs</title><meta name="description" content="Clean scene transitions in one line: a fade, a straight wipe and a circle that closes on your player, with a small drop-in manager that covers the screen, changes the..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-transitions-lite/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Transitions Lite (free) - Godot 4 | Dimension Almios docs"><meta property="og:description" content="Clean scene transitions in one line: a fade, a straight wipe and a circle that closes on your player, with a small drop-in manager that covers the screen, changes the..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-transitions-lite.jpg" width="630" height="500" alt="Cover of Transitions Lite (free) - Godot 4"><div><span class="tag free">Free</span><h1>Transitions Lite (free) - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-transitions-lite">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Clean scene transitions in one line: a fade, a straight wipe and a circle that
+closes on your player, with a small drop-in manager that covers the screen, changes the scene and reveals
+the new one. Made by Dimension Almios, MIT licence.</p>
+<pre><code class="language-gdscript">Transition.change_scene(&quot;res://levels/level2.tscn&quot;, &quot;circle_wipe&quot;, 0.5)
+</code></pre>
+<h2 id="install-two-steps">Install (two steps)</h2>
+<ol>
+<li>Copy the <code>addons/almios_transitions_lite</code> folder into your project.</li>
+<li><strong>Project &gt; Project Settings &gt; Globals</strong> (Autoload in Godot 4.3): add
+   <code>res://addons/almios_transitions_lite/transition.gd</code> with the name <code>Transition</code>.</li>
+</ol>
+<p>To try it first, open this folder as a project in Godot 4.3 or later and press F5.</p>
+<h2 id="use">Use</h2>
+<pre><code class="language-gdscript"># cover the screen, change the scene, reveal the new one:
+Transition.change_scene(&quot;res://levels/level2.tscn&quot;, &quot;fade&quot;, 0.4)
+
+# any colour for the curtain (black by default):
+Transition.change_scene(&quot;res://menu.tscn&quot;, &quot;wipe&quot;, 0.5, Color.WHITE)
+
+# or drive the two halves yourself, and do work while the screen is covered:
+await Transition.cover(&quot;circle_wipe&quot;, 0.4)
+# load data, rebuild the level, move the player...
+await Transition.reveal(&quot;circle_wipe&quot;, 0.4)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"fade"</code></td>
+<td>The screen fades to the colour and back.</td>
+</tr>
+<tr>
+<td><code>"wipe"</code></td>
+<td>A straight edge with a soft border sweeps across the screen.</td>
+</tr>
+<tr>
+<td><code>"circle_wipe"</code></td>
+<td>An iris: the screen closes in a circle around a point (the middle, or the node in <code>focus</code>), then opens again from it. It stays round on any screen shape.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>Transition.focus = $Player</code> makes the circle close on the player and open from it
+  (any Node2D, Control or Node3D seen by the current camera, or a screen position in
+  pixels as a Vector2; <code>null</code> for the middle). It follows the node while the curtain
+  moves; if the node is freed by the scene change, the circle keeps its last place.</li>
+<li>Every call can be awaited. The signals <code>covered</code> and <code>revealed</code> tell you when the
+  screen is fully covered or clear again, and <code>is_busy()</code> whether a transition runs.</li>
+<li><code>duration</code> is the time of each half: <code>change_scene(path, "fade", 0.4)</code> takes about
+  0.8 s in all. Calling <code>change_scene()</code> twice in a row (a trigger firing two frames in a
+  row) is safe: the scene changes once, behind a closed curtain.</li>
+<li>A new call takes over smoothly from wherever the previous one was (the call it
+  replaces returns at once).</li>
+<li>It keeps working while the game is paused or in a hitstop (<code>Engine.time_scale</code> 0),
+  draws above everything (CanvasLayer 128), stops clicks while the screen is covered
+  and lets them through when it is clear.</li>
+<li>An unknown name falls back to the fade, with a clear message in the debugger.</li>
+</ul>
+<h2 id="shader-settings">Shader settings</h2>
+<p>The shaders also work alone, on any full-screen ColorRect: tween <code>progress</code> from 0
+(clear) to 1 (covered). <code>cover_color</code> is the curtain colour. The wipe has <code>angle</code>
+(0 left to right, PI/2 top to bottom) and <code>softness</code>; the circle has <code>center</code>,
+<code>softness</code> and <code>aspect</code> (0 keeps it round on any screen).</p>
+<h2 id="want-more">Want more?</h2>
+<p><strong>Scene Transition FX</strong> has twelve transitions with the same one-line manager: fade,
+wipe, circle, noise dissolve, clock wipe, venetian bars, diamond grid, mosaic, shaped
+iris (star, heart, diamond, circle), spiral, closing doors and spreading ink:
+https://dimensionalmios.itch.io/almios-transition-fx</p>
+<h2 id="compatibility">Compatibility</h2>
+<p>Godot 4.3 and newer, tested on 4.3 and 4.7. Forward+, Mobile and Compatibility
+renderers.</p>
+<p>Transitions Lite by Dimension Almios. MIT licence (LICENSE.txt).</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

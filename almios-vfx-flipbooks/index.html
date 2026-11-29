@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cartoon VFX Flipbooks, by Dimension Almios | Dimension Almios docs</title><meta name="description" content="30 effects, drawn in a cartoon style: a dark outline, flat tones, a shade on the side away from the light, and pieces that shrink to nothing instead of fading out."><link rel="canonical" href="https://dimensionalmios.github.io/almios-vfx-flipbooks/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Cartoon VFX Flipbooks, by Dimension Almios | Dimension Almios docs"><meta property="og:description" content="30 effects, drawn in a cartoon style: a dark outline, flat tones, a shade on the side away from the light, and pieces that shrink to nothing instead of fading out."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-vfx-flipbooks.jpg" width="630" height="500" alt="Cover of Cartoon VFX Flipbooks, by Dimension Almios"><div><span class="tag">Paid pack</span><h1>Cartoon VFX Flipbooks, by Dimension Almios</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-vfx-flipbooks">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr><pre class="readme">What is in the pack
+-------------------
+sheets/        one PNG per effect and colour: 36 frames in a 6 x 6 grid, 256 px a frame
+               (a 1536 x 1536 image), RGBA with straight alpha. The greyscale sheets
+               (*_greyscale.png) sit next to the colour ones.
+sheets_512/    the same sheets at 512 px a frame (a 3072 x 3072 image), for close-ups.
+godot/         flipbook_sprite.gd (plays a sheet), flipbook_gradient.gdshader (colours a
+               greyscale sheet with a gradient), gradients/ (one ready gradient per colour
+               of the pack) and gallery/ (gallery.tscn plays every effect: 1 to 4 colour,
+               G greyscale with its gradient, B background). Godot 4.3 and newer.
+               With two of our flipbook packs in one Godot project, keep the godot/ folder of
+               one of them only: flipbook_sprite.gd is the same file in all of them, and two
+               copies stop Godot with a class_name error.
+previews/      one GIF per effect, to look at it without an engine.
+webm/          every colour sheet as a transparent video (WebM, VP9 with alpha, 512 px,
+               24 fps), for OBS, Foundry VTT and other virtual tables, and video editors.
+rpgmaker/      the 99 colour sheets in the animation layout of RPG Maker MV and MZ: cells of
+               192 x 192 px, 5 per row, 18 cells per effect; 99 ready database animations
+               (Animations_almios.json) and a page that adds them to your project.
+blender/       Cartoon VFX Flipbooks.blend: the 30 effects as assets for Blender 4.2 and newer
+               (it reads the greyscale sheets of sheets_512/, keep the two folders side by side).
+flipbooks.json the list of every sheet: grid, frame size, colour (main is true for the
+               effect&#x27;s own colour), loop or one shot, speed.
+
+30 effects, drawn in a cartoon style: a dark outline, flat tones, a shade on the side away
+from the light, and pieces that shrink to nothing instead of fading out.
+
+23 effects come in four colours (fire, ice, magic, toxic). smoke_puff and smoke_loop come in
+smoke grey, dust_poof, tornado_loop and ground_crack in dust brown, water_splash in water blue,
+blood_splat in blood red. Every effect also has a greyscale sheet. That is 129 sheets per
+size, 258 in all.
+
+Loops (16):     fire_loop, fire_wall_loop, smoke_loop, embers_loop, sparkle_loop, bubbles_loop,
+                heal_rings_loop, energy_ball_loop, portal_loop, light_column_loop,
+                rune_circle_loop, beam_loop, arc_loop, fireball_loop, tornado_loop,
+                stun_stars_loop
+One shots (14): explosion, hit_spark, slash_arc, smoke_puff, dust_poof, muzzle_flash,
+                frost_burst, magic_burst, shockwave, lightning_strike, water_splash,
+                ice_spikes, ground_crack, blood_splat
+
+A loop plays from frame 0 to 35 and starts again without a jump. A one shot ends on an
+empty frame. beam_loop and fire_wall_loop also tile from left to right; lightning_strike
+comes down from the top edge of the frame, on purpose; light_column_loop closes in a
+soft point above its base, so it can stand anywhere in a scene. fireball_loop
+flies to the right while staying in place: move the sprite to make it travel.
+
+How to use a sheet
+------------------
+Godot 4: Sprite2D, Hframes 6, Vframes 6, animate `frame` from 0 to 35 at 24 frames a second
+         (godot/flipbook_sprite.gd does it); or an AnimatedSprite2D with the sheet cut in a
+         6 x 6 grid.
+Unity:   Sprite Mode Multiple, slice Grid By Cell Count 6 x 6; or a Particle System with
+         Texture Sheet Animation, tiles 6 x 6.
+Unreal:  Niagara: a sprite renderer with Sub Image Size 6 x 6 and the SubUV Animation module;
+         or Paper2D: Extract Sprites on the texture (grid of 6 x 6), then Create Flipbook.
+Any other engine: a 6 x 6 grid, read row by row from the top left.
+
+Blend with normal alpha.
+
+Blender (blender/)
+------------------
+Open blender/Cartoon VFX Flipbooks.blend, or add the blender/ folder as an asset library
+(Preferences, File Paths, Asset Libraries) and drag the effects from the Asset Browser
+(catalogs Loops and One shots). Each effect is a 1 x 1 m plane that plays with the timeline,
+in EEVEE and Cycles, at any scene frame rate. Its settings are custom properties of the
+object (Object Properties, Custom Properties), so two copies can differ:
+- almios_palette: 0 fire, 1 ice, 2 magic, 3 toxic, 4 smoke, 5 dust, 6 water, 7 blood;
+- almios_start: the scene frame where the effect starts (a one shot is hidden before it);
+- almios_speed: 1 plays at 24 frames a second, 0.5 at half speed;
+- almios_glow: emission strength (1 gives the exact colours with the Standard view transform).
+Face a plane to the camera yourself (or add a Track To constraint). The file holds no Python
+script: it works with Auto Run Python Scripts off.
+
+RPG Maker MV and MZ (rpgmaker/)
+-------------------------------
+The quick way: open rpgmaker/merge_animations.html in your browser (it works offline and
+sends nothing), give it your project&#x27;s data/Animations.json and Animations_almios.json, and
+save the file it returns over data/Animations.json (keep a copy of yours first, with RPG
+Maker closed). Then copy the PNG sheets into img/animations of your project (in MZ, create
+that folder). You get 99 ready animations at the end of your list, named &quot;Almios ...&quot;: one
+cell per frame, centred on the target, Normal blend, no sound and no flash (add your own in
+the database).
+
+By hand: copy the sheets you want into img/animations, pick one as the image in the
+Animations tab and lay its cells out one per frame. In MZ, right-click an empty line of the
+list and pick &quot;create MV-compatible data&quot; first.
+
+Good to know:
+- Keep the blend of every cell on Normal. Additive erases the dark outline and burns the
+  effect to white.
+- The engine plays 15 cells a second and plays an animation once. A sheet keeps every other
+  frame of the 36 (18 cells, 1.2 s). The ready animations of the 16 loops play the loop
+  twice (2.4 s); for a longer one, repeat the 18 cells again. A one shot plays its 17
+  drawn cells and stops on an empty one (18 frames).
+- Keep the sheets at 192 px a cell (an enlarged sheet turns blurry); use the scale of the
+  cell in the database for a bigger effect.
+- There is no Effekseer file and no sound.
+
+How this was checked: the sheets and the ready animations were played by the official
+RPG Maker MV core scripts (version 1.6.1, the open MIT release) in a browser, with both
+renderers. In MZ, the engine plays them with its own MV animation player, which it uses
+for any entry that has a list of frames (read in the MZ core scripts, versions 1.1.0 to
+1.9.0). They were not opened in the RPG Maker editor itself, MV or MZ.
+
+Videos (webm/)
+--------------
+OBS: add a Media Source, pick the file, tick Loop for a loop. Foundry VTT: drop the file on
+the scene as a tile, or use it as an animated token. Video editors: put it on a track above
+your footage; the background is transparent. A loop file plays its 36 frames four times
+(6 seconds); a one shot plays once (1.5 seconds) and ends empty.
+
+Your own colours (greyscale sheets)
+-----------------------------------
+A greyscale sheet keeps the five tones of the effect as five grey levels: 84 the outline,
+128 the shade, 170 the body, 214 the light, 255 the core (and 72 for the dark hole of the
+portal). Smoke and dust inside an effect
+(the cloud of the explosion, the puff after a muzzle flash) use the levels 12 to 60.
+- Godot 4: put godot/flipbook_gradient.gdshader on the sprite (a ShaderMaterial) and give
+  it a GradientTexture1D. The presets in godot/gradients/ have a point on each level and
+  give back the colours of the colour sheets; copy one and change its colours for your own.
+  `brightness` lifts the result, `fade` fades the whole effect. If your project has HDR 2D
+  on, tick `hdr_2d` on the material.
+- Any engine: tint the sheet (Modulate in Godot, Color on a Unity sprite or particle), or map
+  the grey through a gradient of your own with a point on each level above.
+
+Made by code
+------------
+Every sheet is drawn by a program (shapes and their distances), not painted and not made
+with an image AI. Code written with the help of an AI assistant, reviewed and tested by hand.
+
+Licence: see LICENSE.txt.</pre></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

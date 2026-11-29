@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Screen Shake (free) - Godot 4 | Dimension Almios docs</title><meta name="description" content="Screen shake for Godot 4 with nine kinds of motion: one node, one line to call it. Made by Dimension Almios, MIT licence."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-screen-shake/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Screen Shake (free) - Godot 4 | Dimension Almios docs"><meta property="og:description" content="Screen shake for Godot 4 with nine kinds of motion: one node, one line to call it. Made by Dimension Almios, MIT licence."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-screen-shake.jpg" width="630" height="500" alt="Cover of Screen Shake (free) - Godot 4"><div><span class="tag free">Free</span><h1>Screen Shake (free) - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-screen-shake">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Screen shake for Godot 4 with nine kinds of motion: one node, one line to call it.
+Made by Dimension Almios, MIT licence.</p>
+<ul>
+<li><strong>Every hit is readable</strong>: each call starts with a clear jolt (a spring impulse),
+  then shakes with smooth noise that fades out. Light hits stay light but visible,
+  big ones stack up.</li>
+<li><strong>Nine kinds of motion</strong>: all around, left and right, up and down, along a
+  direction, twist, recoil, zoom punch, a steady rumble and a slow nausea sway, plus
+  ready-made presets.</li>
+<li><strong>Keeps your camera working</strong>: it only adds and removes its own offset, rotation and
+  zoom, so a camera that follows the player keeps its own settings.</li>
+<li><strong>Slow motion and freeze frames do not slow it</strong>, and it stays in step when you
+  record with Movie Maker.</li>
+<li><strong>Camera2D and Camera3D</strong>.</li>
+<li><strong>Accessibility</strong>: one <code>intensity</code> value (0 turns shaking off) for your options menu.</li>
+</ul>
+<h2 id="install">Install</h2>
+<p>Copy the <code>addons/almios_screen_shake</code> folder into your project. No plugin to enable:
+the <code>ScreenShake</code> node appears in the Add Node dialog.</p>
+<h2 id="use">Use</h2>
+<p>Add a <strong>ScreenShake</strong> node as a child of your Camera2D (or Camera3D), then:</p>
+<pre><code class="language-gdscript">var s = $Camera2D/ScreenShake
+s.shake(0.3)                        # a light hit, all around (0 to 1, calls add up)
+s.shake_horizontal(0.6)             # left and right only
+s.shake_vertical(0.6)               # up and down only
+s.shake_along(0.6, hit_direction)   # mostly along a blow or a blast
+s.shake_rotation(0.7)               # a twist, no sliding (Camera2D: ignore_rotation off)
+s.kick(Vector2.DOWN, 0.7)           # a recoil that springs back with a bounce
+s.zoom_punch(0.6)                   # a quick zoom in and back (negative: out)
+s.rumble(0.4, 2.0)                  # a steady rumble for 2 s (-1: until stop_rumble())
+s.sway(0.8, 4.0)                    # slow nausea, dizziness, a ship (-1: until stop_sway())
+s.preset(&quot;explosion&quot;)               # ready-made combinations, see below
+s.stop()                            # everything stops at once
+</code></pre>
+<h2 id="presets">Presets</h2>
+<p><code>preset(name, scale := 1.0, direction := Vector2.ZERO)</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>light_hit</code></td>
+<td>A small all-around jolt.</td>
+</tr>
+<tr>
+<td><code>heavy_hit</code></td>
+<td>A strong shake with a small zoom in.</td>
+</tr>
+<tr>
+<td><code>explosion</code></td>
+<td>A strong shake, a twist, a zoom out and a short rumble.</td>
+</tr>
+<tr>
+<td><code>gunshot</code></td>
+<td>A recoil against <code>direction</code>, shaking along it.</td>
+</tr>
+<tr>
+<td><code>landing</code></td>
+<td>A drop that bounces back, up and down.</td>
+</tr>
+<tr>
+<td><code>earthquake</code></td>
+<td>Three seconds of rumble with a sideways shake.</td>
+</tr>
+<tr>
+<td><code>engine</code></td>
+<td>A light rumble until <code>stop_rumble()</code>.</td>
+</tr>
+<tr>
+<td><code>dizzy</code></td>
+<td>Four seconds of sway.</td>
+</tr>
+<tr>
+<td><code>seasick</code></td>
+<td>A strong sway until <code>stop_sway()</code>.</td>
+</tr>
+<tr>
+<td><code>impact_zoom</code></td>
+<td>A zoom punch with a shake.</td>
+</tr>
+</tbody>
+</table>
+<p>The shake keeps going while the game is paused (so it plays during a hitstop): set the
+node's Process Mode to Pausable if your pause menu should stop it.</p>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>intensity</code></td>
+<td>1.0</td>
+<td>Scales every motion. 0 turns shaking off (accessibility option).</td>
+</tr>
+<tr>
+<td><code>max_offset</code></td>
+<td>(30, 26)</td>
+<td>Offset at full strength for a Camera2D, in pixels.</td>
+</tr>
+<tr>
+<td><code>max_offset_3d</code></td>
+<td>(0.3, 0.26)</td>
+<td>Offset at full strength for a Camera3D, in metres.</td>
+</tr>
+<tr>
+<td><code>max_roll</code></td>
+<td>0.03</td>
+<td>Rotation that comes with the other shakes, in radians.</td>
+</tr>
+<tr>
+<td><code>max_twist</code></td>
+<td>0.1</td>
+<td>Rotation of <code>shake_rotation()</code> at full strength, in radians.</td>
+</tr>
+<tr>
+<td><code>frequency</code></td>
+<td>22</td>
+<td>How fast the camera moves while shaking.</td>
+</tr>
+<tr>
+<td><code>decay</code></td>
+<td>1.2</td>
+<td>Strength lost per second (a full shake lasts about 0.8 s).</td>
+</tr>
+<tr>
+<td><code>response</code></td>
+<td>1.3</td>
+<td>1 linear, 2 squared: how much softer small hits are than big ones.</td>
+</tr>
+<tr>
+<td><code>jolt</code></td>
+<td>1.7</td>
+<td>Size of the first jolt of each hit (0 = noise only).</td>
+</tr>
+<tr>
+<td><code>spring_stiffness</code>, <code>spring_damping</code></td>
+<td>320, 13</td>
+<td>How the jolts, recoils and zooms spring back.</td>
+</tr>
+</tbody>
+</table>
+<p><code>is_shaking()</code> tells whether anything still moves the camera. The older <code>trauma</code>
+property still works (setting it shakes both axes).</p>
+<p>Keep your interface on a <strong>CanvasLayer</strong>: the camera moves the world, the interface
+stays still.</p>
+<h2 id="demo">Demo</h2>
+<p>Open this folder as a project in Godot 4.3 or later and press F5. Each kind of shake has
+its own key, and the exact call is shown on screen. P plays them all in turn.</p>
+<h2 id="want-more">Want more?</h2>
+<p>This shake is one piece of the <strong>Game Feel Kit</strong>: hitstop, camera kick, slow motion,
+hit flash, squash and stretch, sparks, impact frames and damage numbers, all in one
+line (<code>Juice.hit(enemy, dir, "heavy")</code>).
+https://dimensionalmios.itch.io/almios-game-feel-kit</p>
+<p>More free and paid effects for Godot 4: https://dimensionalmios.itch.io</p>
+<h2 id="compatibility">Compatibility</h2>
+<p>Godot 4.3 and newer (tested on 4.3 and 4.7). Forward+, Mobile and Compatibility
+renderers, desktop and web.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

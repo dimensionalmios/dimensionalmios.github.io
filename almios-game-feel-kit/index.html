@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Game Feel Kit for Godot 4 | Dimension Almios docs</title><meta name="description" content="Make every hit land. One autoload plays the whole impact moment in a single line."><link rel="canonical" href="https://dimensionalmios.github.io/almios-game-feel-kit/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Game Feel Kit for Godot 4 | Dimension Almios docs"><meta property="og:description" content="Make every hit land. One autoload plays the whole impact moment in a single line."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-game-feel-kit.jpg" width="630" height="500" alt="Cover of Game Feel Kit for Godot 4"><div><span class="tag">Paid pack</span><h1>Game Feel Kit for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-game-feel-kit">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p><strong>Make every hit land.</strong> One autoload plays the whole impact moment in a single line:</p>
+<pre><code class="language-gdscript">Juice.hit(enemy, hit_direction, &quot;heavy&quot;, {&quot;number&quot;: damage})
+</code></pre>
+<p>That one call runs a freeze frame, a trauma based camera shake, a directional camera
+kick, a white flash, an impact spark, squash and stretch, a recoil of the target and a
+floating damage number. The bigger presets add screen impact shaders: a shockwave
+ripple, a chromatic punch, a radial zoom and a manga style impact frame.</p>
+<p>Three presets are ready (<code>"light"</code>, <code>"heavy"</code>, <code>"critical"</code>) and every piece can also
+be used on its own. In 2D with <code>Juice</code>; in 3D with <code>Juice3D</code>, which plays the same one-line
+<code>hit(target, direction, preset)</code> with 3D pieces of its own (see <strong>3D</strong> below).</p>
+<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3 and 4.7 (Godot 4.3 and newer, Forward+,
+Mobile and Compatibility renderers).</p>
+<hr />
+<h2 id="install-two-steps">Install (two steps)</h2>
+<ol>
+<li>Copy the <code>juice/</code> folder into your project, anywhere (for example <code>res://juice/</code> or
+   <code>res://addons/juice/</code>).</li>
+<li><strong>Project &gt; Project Settings &gt; Globals &gt; Autoload</strong>: add <code>juice.gd</code> from that folder with
+   the name <code>Juice</code>. For a 3D game, add <code>juice_3d.gd</code> from the same folder with the name
+   <code>Juice3D</code> (a 3D game needs only that one).</li>
+</ol>
+<p>That is all. No camera setup, no materials to assign: Juice finds the current camera
+and puts its flash material on the target only while it flashes. On a node that already
+has its own material, the flash brightens its <code>self_modulate</code> toward the flash colour
+instead.</p>
+<h2 id="use-it">Use it</h2>
+<pre><code class="language-gdscript"># the whole hit, one line (target, direction of the blow, preset):
+Juice.hit(enemy, enemy.global_position - global_position, &quot;critical&quot;, {&quot;number&quot;: 128})
+
+# or pick the pieces:
+Juice.shake(0.4)                    # trauma 0..1, it adds up and decays
+Juice.kick(Vector2.LEFT, 12.0)      # camera recoil that springs back
+Juice.hitstop(0.08)                 # freeze frame (real seconds)
+Juice.slowmo(0.3, 0.6)              # slow motion that eases back to normal
+Juice.flash($Sprite2D)              # white flash, keeps colours and transparency
+Juice.squash($Sprite2D, 0.3, dir)   # squash and stretch
+Juice.recoil($Sprite2D, dir, 14.0)  # visual jolt that settles back
+Juice.number(42, global_position)   # floating damage number (or any text)
+Juice.spark(contact_point, dir, 120.0)   # burst of sharp rays where the blow lands
+Juice.impact(global_position, 1.0, 0.6, 0.3, 0.07)   # shockwave, chroma, zoom, impact frame
+Juice.screen_flash(0.5)             # full-screen flash
+</code></pre>
+<p>Tweak a preset for one call by passing overrides:</p>
+<pre><code class="language-gdscript">Juice.hit(boss, dir, &quot;critical&quot;, {&quot;hitstop&quot;: 0.25, &quot;number&quot;: &quot;BREAK!&quot;})
+
+# put the spark where the weapon meets the target (default: the target centre)
+Juice.hit(enemy, dir, &quot;heavy&quot;, {&quot;spark_position&quot;: contact_point})
+</code></pre>
+<p>Or change the presets for the whole game by editing <code>PRESETS</code> at the top of
+<code>juice/juice.gd</code>. The keys are the same in both places: <code>hitstop</code> (seconds), <code>shake</code>
+(trauma), <code>kick</code> (pixels), <code>flash</code> (seconds), <code>squash</code>, <code>spark</code> (pixels), <code>recoil</code>
+(pixels), <code>shockwave</code>, <code>chroma</code>, <code>zoom</code>, <code>impact_frame</code> (seconds), <code>number_scale</code> and
+<code>number_color</code>.</p>
+<p>Many hits in the same frame (a shotgun, an explosion hitting ten enemies) add their
+camera kicks together. Set <code>Juice.max_kick</code> (pixels, 0 by default: no limit) to cap
+the recoil.</p>
+<h2 id="accessibility-put-these-in-your-options-menu">Accessibility (put these in your options menu)</h2>
+<pre><code class="language-gdscript">Juice.intensity = 0.5          # scales shake, kick, shockwave, chroma, zoom, screen flash
+Juice.shake_enabled = false
+Juice.flashes_enabled = false  # no full-screen flash or impact frame (photosensitivity)
+Juice.hitstop_enabled = false
+Juice.hitstop_exact = true      # freeze the full time asked (see below)
+</code></pre>
+<p><code>hitstop_exact</code> (off by default, as in earlier versions): a hitstop called from <code>_process</code>
+or <code>_physics_process</code> freezes one frame less than asked, because the frame that calls it
+already ran at full speed (0.08 s freezes 4 frames at 60 fps). Turn it on to get the full
+count (5 frames). Calls from <code>_input</code>, a Timer or a Tween already get the full count.
+It changes how long every freeze feels, so try your hits again after switching it.</p>
+<p><code>flashes_enabled</code> off: no full-screen flash and no impact frame. The short white flash of
+the hit sprite stays (set the preset <code>flash</code> to 0 to remove it).</p>
+<p><code>Juice.trauma_decay</code> is the shake strength lost per second (1.5 by default: a heavy hit
+shakes about 0.3 s). Lower it for longer, rolling shakes.</p>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li><strong>A game drawn into a SubViewport</strong> (pixel art scaled up): Juice shakes the camera of
+  the main window. Set <code>Juice.viewport = $SubViewportContainer/SubViewport</code> in the
+  <code>_ready()</code> of the scene that owns it (again after each scene change), and the shake and
+  the kick move that viewport's camera. They are then in its pixels: divide <code>max_offset</code>
+  and <code>max_kick</code> by the scale (x4 pixel art: 22 px becomes 5). The numbers, sparks and
+  shockwave of <code>hit()</code> land on the target through the SubViewportContainer (scaled or
+  not); the flash covers the whole window.</li>
+<li><strong>A zoomed Camera2D</strong> (pixel art at zoom 3 or 4): by default <code>max_offset</code> and the kick move
+  the camera in world units, so a camera zoomed 4 times shakes 4 times further on screen.
+  Set <code>Juice.shake_in_screen_pixels = true</code> to keep them in screen pixels at any zoom
+  (off by default, so an existing game shakes as before; at zoom 1 both are the same).</li>
+<li><strong>Safe by design</strong>: every effect restores exactly what it changed (camera offset,
+  scale, position, material, time scale), even when hits overlap or when the target
+  is freed in the middle of an effect, or the scene changes mid-shake. Your own camera
+  offset and time scale are kept: a time scale your game sets during a hitstop is the
+  one restored after it. If your code sets <code>Camera2D.offset</code> itself every frame (a
+  look-ahead), add your offset to the camera's position instead, or the shake is
+  overwritten each frame. To change the offset once while a shake plays (a look-down key), add to it
+  (<code>offset += Vector2(0, 80)</code>) rather than replacing it: a replaced value loses the
+  shake's part and the camera ends shifted by it. The same for a sprite's scale during a
+  <code>squash</code>: turn it with <code>scale.x = -scale.x</code>, not <code>scale.x = -1</code>.</li>
+<li><strong>Physics bodies</strong>: <code>recoil</code> and <code>squash</code> move and scale the node you give them. On a
+  <code>CharacterBody2D</code>, pass its sprite (or any visual child) as the target, to <code>hit</code> too,
+  so the collision shape is never touched. The same for a node that an AnimationPlayer
+  or your code moves or scales every frame (an idle bob, a breathing scale, a
+  PathFollow2D): wrap it in a Node2D and pass the wrapper, or the jolt is undone each
+  frame. A Control inside a Container (a health bar in a VBoxContainer) gets no
+  <code>recoil</code>, since the Container places it; its flash and squash still play.</li>
+<li><strong>Layers</strong>: the screen effects draw on CanvasLayer 50, the sparks on 59 and the
+  numbers on 60; change <code>impact_layer</code> / <code>number_layer</code> at the top of <code>juice/juice.gd</code>
+  (they can also be changed while the game runs). A HUD above 50 is not distorted by the screen effects; sparks
+  and numbers still draw over a HUD on layers 51 to 58. <code>hit()</code> also works on a HUD
+  target (a health bar in a CanvasLayer): the number and sparks land on it and stay on
+  it while the camera moves or shakes.</li>
+<li><strong>Recording trailers</strong>: Juice follows the engine clock, so it stays in sync with
+  Movie Maker and <code>--fixed-fps</code> recordings.</li>
+<li>Signal <code>hit_played(target, preset)</code> fires on every <code>hit</code>, handy for sounds.</li>
+<li><strong>Timing tip</strong>: call <code>hit</code> on the frame your weapon actually touches the target (the
+  demo checks the blade angle each frame). Called from your <code>_process</code> or
+  <code>_physics_process</code>, every effect shows up on that same frame (from a tween callback or
+  a late signal, on the next one).</li>
+<li><strong>Your own game speed</strong> (bullet time, a slow level): set it with
+  <code>Juice.set_game_time_scale(0.5)</code> rather than <code>Engine.time_scale</code>. A hitstop or slow
+  motion running at that moment stays on top of it, and the game comes back to your speed
+  when it ends.</li>
+<li><strong>Pause</strong>: Juice keeps running while the tree is paused (a shake in progress finishes
+  behind a pause menu). Call <code>Juice.reset_time()</code> and set <code>Juice.trauma = 0.0</code> when you
+  open a menu if you want everything to stop at once (a camera kick still settles over a
+  few frames).</li>
+<li><strong>Scene change</strong>: damage numbers, sparks, shockwaves and the screen flash live in Juice
+  (an autoload) and would finish over the next scene. Clear them when you change scene:
+  <code>gdscript
+  Juice.clear_screen()
+  Juice.reset_time()
+  get_tree().change_scene_to_file("res://victory.tscn")</code></li>
+</ul>
+<h2 id="3d">3D</h2>
+<p><code>Juice3D</code> (autoload <code>juice/juice_3d.gd</code>) plays the same hit on a Node3D: hitstop, a camera
+shake that fades with distance, a camera kick, a tinted flash that never touches your
+materials, squash and stretch, knockback, sparks, a light pulse, a damage number and an
+optional ink impact frame. Forward+, Mobile and Compatibility.</p>
+<pre><code class="language-gdscript">func on_hit_3d(enemy: Node3D, player: Node3D) -&gt; void:
+    var dir := enemy.global_position - player.global_position
+    Juice3D.hit(enemy, dir)                               # heavy preset
+    Juice3D.hit(enemy, dir, &quot;critical&quot;, {&quot;number&quot;: 128})  # with a damage number
+    await Juice3D.hit(enemy, dir, &quot;light&quot;)                # returns when the freeze is over
+</code></pre>
+<p>Overrides: any preset key (<code>hitstop</code>, <code>shake</code>, <code>kick</code>, <code>flash</code>, <code>flash_strength</code>,
+<code>squash</code>, <code>knockback</code>, <code>sparks</code>, <code>light</code>, <code>impact_frame</code>, <code>number_scale</code>, <code>number_color</code>),
+plus <code>number</code> and <code>position</code> (the hit point; default: the middle of the target's meshes).</p>
+<table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>hitstop</th>
+<th>shake</th>
+<th>flash (s)</th>
+<th>flash_strength</th>
+<th>knockback</th>
+<th>impact_frame</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>light</td>
+<td>0.045 s</td>
+<td>0.22</td>
+<td>0.10</td>
+<td>0.30</td>
+<td>0.12</td>
+<td>off</td>
+</tr>
+<tr>
+<td>heavy</td>
+<td>0.09 s</td>
+<td>0.45</td>
+<td>0.14</td>
+<td>0.42</td>
+<td>0.28</td>
+<td>off</td>
+</tr>
+<tr>
+<td>critical</td>
+<td>0.16 s</td>
+<td>0.8</td>
+<td>0.20</td>
+<td>0.60</td>
+<td>0.5</td>
+<td>0.05 s</td>
+</tr>
+</tbody>
+</table>
+<p>The pieces, each on its own:</p>
+<pre><code class="language-gdscript">func pieces_3d(golem: Node3D, at: Vector3) -&gt; void:
+    Juice3D.hitstop(0.08)                  # freeze frame, real seconds
+    Juice3D.shake(0.4)                     # trauma 0..1, adds up and decays
+    Juice3D.shake_at(at, 0.6)              # weaker the farther from the camera
+    Juice3D.kick(Vector3.LEFT, 0.12)       # camera recoil along a world direction
+    Juice3D.flash(golem)                   # every MeshInstance3D under the node
+    Juice3D.squash(golem, 0.25)
+    Juice3D.knockback(golem, Vector3.RIGHT, 0.4)
+    Juice3D.sparks(at, Vector3.RIGHT, 24)
+    Juice3D.light_pulse(at, 5.0)
+    Juice3D.number(42, at)
+    Juice3D.impact_frame(0.05)
+</code></pre>
+<ul>
+<li><strong>Materials</strong> are never touched: the flash goes through <code>material_overlay</code> and the
+  mesh gets back exactly what it had. A cut-out or see-through mesh (leaves and hair cards
+  in alpha scissor, an enemy fading out) flashes only where it is drawn, when one
+  StandardMaterial3D covers the whole mesh. <strong>The camera</strong> gets back its exact basis and
+  offsets once the shake is over; a camera the game moved meanwhile keeps the game's value. The shake is
+  on the camera only while the frame is drawn: your input, physics and <code>_process</code> code always
+  see the camera without it, so a mouse look keeps no tilt and aiming or picking is not shaken.</li>
+<li><strong>Knockback</strong>: a Node3D moves and eases home; a CharacterBody3D is moved with
+  <code>move_and_collide</code> in the physics step (a wall stops it); a RigidBody3D gets an impulse.</li>
+<li><strong>Squash</strong> on a physics body scales what is drawn (meshes, a model) about the body's
+  origin. Its collision shapes, a camera or a spring arm rig, and the areas (a hurtbox)
+  and rays that are direct children of the body keep their size, so squashing the player never squashes the view.</li>
+<li><strong>Scene change in 3D</strong>: <code>Juice3D.clear()</code> ends what Juice3D still shows (numbers, sparks,
+  light pulses, the impact frame, the shake and a running hitstop), like
+  <code>Juice.clear_screen()</code> and <code>Juice.reset_time()</code> do in 2D.</li>
+<li><strong>A 3D game in a SubViewport</strong>: set <code>Juice3D.camera</code> to its camera. Sparks, the light
+  pulse and the numbers appear in the world that camera draws, also when the SubViewport
+  has its own World3D.</li>
+<li>Settings: <code>intensity</code>, <code>shake_enabled</code>, <code>flashes_enabled</code>, <code>hitstop_enabled</code>, <code>camera</code>,
+  <code>flash_color</code>, <code>flash_strength</code>, <code>max_angle</code>, <code>max_offset</code>, <code>shake_frequency</code>,
+  <code>trauma_decay</code>, <code>kick_return</code>, <code>shake_near</code>, <code>shake_far</code>, <code>number_lift</code>,
+  <code>number_pixel_size</code>, <code>number_outline_color</code>, <code>impact_ink</code>, <code>impact_paper</code>,
+  <code>impact_layer</code>. Signals: <code>hit_played(target, preset)</code>, <code>hitstop_finished</code>.</li>
+<li>Cost (20 heavy hits a second on 20 golems, 1280x720, Godot 4.7): Juice3D <code>_process</code>
+  0.008 ms in Forward+, 0.009 ms in Compatibility; one <code>hit()</code> call about 0.14 ms;
+  nothing playing, 0.000 ms.</li>
+</ul>
+<h2 id="demo">Demo</h2>
+<p>Open <code>demo/</code> and press Play. Click a crystal to strike it, <code>1</code> <code>2</code> <code>3</code> switch between
+light, heavy and critical, <strong><code>J</code> turns all the juice off and on</strong> so you can feel the
+difference, <code>A</code> toggles the automatic strikes. <code>arena3d/arena.tscn</code> is the 3D demo: the
+knight strikes the stone golem in a ruined arena, with the same keys (<code>Space</code> or a click
+strikes now).</p>
+<hr />
+<h2 id="license">License</h2>
+<p>See <code>LICENSE.txt</code>. Use in unlimited personal and commercial games, modify freely.
+Do not resell or redistribute the kit itself.</p>
+<h2 id="more-from-dimension-almios">More from Dimension Almios</h2>
+<p>On dimensionalmios.itch.io: Nature 2D (procedural landscapes with a day and night
+cycle), 2D FX Essentials (free), Elemental Combat FX, Aura &amp; Ambient FX, Water &amp;
+Liquids FX, Retro Display FX, Magic Circle FX and Scene Transition FX. Follow for new
+packs.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

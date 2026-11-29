@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trails FX - Godot 4 | Dimension Almios docs</title><meta name="description" content="Motion trails for 2D games: sword trails that follow the blade, ribbons behind projectiles and dashes, afterimages of any sprite, and one-shot slash arcs."><link rel="canonical" href="https://dimensionalmios.github.io/almios-trails-fx/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Trails FX - Godot 4 | Dimension Almios docs"><meta property="og:description" content="Motion trails for 2D games: sword trails that follow the blade, ribbons behind projectiles and dashes, afterimages of any sprite, and one-shot slash arcs."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-trails-fx.jpg" width="630" height="500" alt="Cover of Trails FX - Godot 4"><div><span class="tag">Paid pack</span><h1>Trails FX - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-trails-fx">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Motion trails for 2D games: sword trails that follow the blade, ribbons behind
+projectiles and dashes, afterimages of any sprite, and one-shot slash arcs. Three
+nodes, no setup, smooth at any speed and any frame rate.</p>
+<h2 id="install">Install</h2>
+<p>Copy <code>addons/almios_trails_fx</code> into your project. The three nodes appear in the Add
+Node dialog. To try everything first, open this folder as a project in Godot 4.3 or
+later and press F5.</p>
+<h2 id="trailfx2d-sword-trails-and-ribbons">TrailFX2D: sword trails and ribbons</h2>
+<p>Add it as a child of anything that moves.
+Ready-made trails to drop on a node: <code>addons/almios_trails_fx/presets/</code> holds
+<code>sword_slash</code> (BLADE, for a weapon that rotates), <code>comet</code> (a long energy tail),
+<code>fire_dash</code> (only at dash speed, <code>min_speed</code> 300) and <code>magic_missile</code> (unshaded, glows in
+the dark). Instance one as a child of the moving node and tune it in the Inspector.</p>
+<ul>
+<li><strong>LINE mode</strong>: a ribbon along the path of the parent (projectiles, wands, dashes,
+  comets). <code>width</code>, and <code>offset</code> to start from a hand or a muzzle.</li>
+<li><strong>BLADE mode</strong>: sweeps the blade between the hilt (<code>offset</code>) and the tip
+  (<code>blade_length</code> pixels further, along the parent's rotation plus <code>blade_angle</code>).
+  Put it on the node that rotates with your weapon. <code>blade_band</code> sets how much of the
+  blade the trail covers from the tip.</li>
+</ul>
+<p>The trail is drawn in world space, so it stays where it was drawn when the object moves
+on. Fast swings stay round (curve points are added where samples are far apart), sharp
+turns bend as one piece, and it ages on game time, whatever the frame rate (it follows
+<code>Engine.time_scale</code>: a hitstop or a pause freezes its shape, its fading and the flowing
+pattern of the Energy and Fire styles with the rest of the game). It is drawn above
+the scene like a flash; give it a lower <code>z_index</code> to put it under something. The trail
+starts where you put the node in its parent (drag it to the hilt, the muzzle, the wand
+tip), plus <code>offset</code>; the place is read when the trail is first added, so in code set
+<code>position</code> before <code>add_child()</code>, or use <code>offset</code>, which can change at any time. Its parent can be a Node2D or a Control (a cursor, a card). In the editor a dot shows
+where the trail starts and, in BLADE mode, a line shows the blade, the part the trail
+covers drawn brighter.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>emitting</code></td>
+<td>Adds points while on; turn it off and the trail fades out on its own.</td>
+</tr>
+<tr>
+<td><code>unshaded</code></td>
+<td>Ignores 2D lights and CanvasModulate: the trail keeps glowing in a dark level (SlashFX2D has it too). Off by default.</td>
+</tr>
+<tr>
+<td><code>follow_modulate</code></td>
+<td>Takes the <code>modulate</code> of its parents: an enemy that fades out or flashes red on a hit takes its trail with it. Off by default (the trail keeps its own colours).</td>
+</tr>
+<tr>
+<td><code>min_speed</code></td>
+<td>No trail below this speed (pixels per second): a character walking leaves nothing, a dash leaves one. 0 (default): always.</td>
+</tr>
+<tr>
+<td><code>lifetime</code></td>
+<td>Seconds a point lives.</td>
+</tr>
+<tr>
+<td><code>gradient</code></td>
+<td>Colour from the head (left) to the tail (right). Empty = white fading out.</td>
+</tr>
+<tr>
+<td><code>width_curve</code></td>
+<td>Width from the head to the tail. Empty = a smooth taper.</td>
+</tr>
+<tr>
+<td><code>style</code></td>
+<td>Soft, Glow (white-hot core), Energy (streaks racing along), Fire (one flame whose edge flickers in licks, readable even on a thin trail), Solid (flat, crisp), Fire Tongues (the tail splits into stretched flame tongues), Fire Strands (the tail tears into burning strands). The three fire styles keep your colour: the flame runs from deep red to white from it.</td>
+</tr>
+<tr>
+<td><code>core</code></td>
+<td>Brightness of the core line (Glow and Energy). It shows best on a coloured gradient: on the default white one a white core is lost.</td>
+</tr>
+<tr>
+<td><code>flow_speed</code></td>
+<td>Speed of the Energy and Fire patterns (nothing with Glow, Soft or Solid).</td>
+</tr>
+<tr>
+<td><code>light</code></td>
+<td>0 covers the background like paint, 1 adds light like a glow; in between, true colours with a luminous edge.</td>
+</tr>
+<tr>
+<td><code>head_taper</code></td>
+<td>LINE: how quickly the head grows from a point (a comet rather than a cut).</td>
+</tr>
+<tr>
+<td><code>min_distance</code>, <code>smoothing</code>, <code>max_points</code></td>
+<td>Quality and cost. <code>max_points</code> (96) caps the stored points: past it the points that matter least are dropped and the trail keeps its full length (a fast, long-lived trail, a comet at 1200 px/s with <code>lifetime</code> 1.5, needs about <code>lifetime * speed / min_distance</code> points; raise <code>max_points</code> or <code>min_distance</code> so its curve stays round).</td>
+</tr>
+</tbody>
+</table>
+<p>A character that turns around by flipping <code>scale.x</code> starts a new run by itself: the old
+trail fades where it was, no band is drawn across the character. For a teleport, a
+respawn or a pooled bullet put back at the gun, call <code>cut()</code> (same thing), or set
+<code>max_jump</code> (pixels in one frame) so a jump does it alone (keep it above the speed times
+your worst frame time, or a hitch cuts the trail). A trail hidden with its node (a pooled
+bullet hidden on a hit) starts a new run when it shows again; a blink of its node cuts it
+the same way. <code>clear()</code> removes the trail at
+once. A trail under a projectile goes with it when the projectile is freed: to let the
+trail fade, set <code>emitting = false</code>, stop the projectile and hide its sprite (not the
+projectile node: the trail would hide with it), then free it <code>lifetime</code> seconds later.</p>
+<h2 id="afterimagefx2d-fading-copies-of-a-sprite">AfterimageFX2D: fading copies of a sprite</h2>
+<p>Add it as a child of a Sprite2D or an AnimatedSprite2D, or next to one (under the
+CharacterBody2D, it takes its first sprite), or set <code>target</code>. It copies the
+current frame, flip, rotation, scale and offset, sprite sheets included.
+- <code>emitting</code>: turn it on for the length of a dash. <code>burst()</code> leaves one copy now.
+- <code>interval</code> and <code>min_distance</code>: how often copies are left (none while standing still).
+- <code>look</code>: Normal (the sprite itself), Tint (its shading in a colour), Silhouette (flat).
+- <code>color</code> or <code>gradient</code> over the life of a copy, <code>lifetime</code>, <code>end_scale</code>, <code>additive</code>.
+- <code>behind</code>: copies are drawn just behind the sprite, in its place in the draw order, so
+  they never cover it and a background never hides them (off: just in front). Next to
+  the sprite (under a CharacterBody2D), the node moves itself just before the sprite (or
+  after it with <code>behind</code> off) when the game starts: count on it if you read the body's
+  children by index.
+- When the node is a child of the sprite, so are the copies: hiding the sprite (a blink
+  after a hit) hides them too. Blink with <code>modulate.a</code> instead, or put the node on a parent that stays shown.</p>
+<h2 id="slashfx2d-one-shot-slash-arcs">SlashFX2D: one-shot slash arcs</h2>
+<pre><code class="language-gdscript">SlashFX2D.spawn(self, hit_position, attack_direction)          # a default slash
+var s := SlashFX2D.spawn(self, pos, dir, 120.0)               # radius 120: 240 pixels wide
+s.gradient = my_fire_gradient
+</code></pre>
+<p>The first argument is the node the slash lives under: give one that outlives the hit
+(<code>get_tree().current_scene</code>), not an enemy freed on the same hit, or the slash goes with
+it and an <code>await s.finished</code> never returns.
+A crescent sweeps around its centre, then fades, then frees itself. <code>direction</code> (middle
+of the arc), <code>radius</code>, <code>thickness</code>, <code>arc</code> (degrees), <code>clockwise</code>, <code>sweep_time</code>,
+<code>fade_time</code>, <code>gradient</code>, <code>style</code>, <code>core</code> (above 1.2 the white band widens: 3 gives a
+white-hot edge), <code>light</code>. Place it in a scene and turn off
+<code>autoplay</code> to call <code>play()</code> yourself. It emits <code>finished</code> when it has faded (also when a
+new <code>play()</code> cuts it short), and frees itself after that with <code>free_when_done</code>.</p>
+<h2 id="recipes">Recipes</h2>
+<ul>
+<li><strong>Sword</strong>: TrailFX2D in BLADE mode on the weapon's pivot, Glow style, <code>lifetime</code> 0.2,
+  a gradient from light blue to transparent blue.</li>
+<li><strong>Fire blade</strong>: Fire style, orange to red, <code>light</code> 0.6.</li>
+<li><strong>Magic missile</strong>: LINE mode on the projectile, Glow style, <code>width</code> 14, <code>light</code> 0.9, <code>unshaded</code> (the <code>magic_missile</code> preset).
+  The trail is a child of the missile, so freeing the missile removes it at once. To
+  let it fade after a hit: <code>$Trail.emitting = false</code>, stop the missile and hide its
+  sprite (not the missile node: the trail would hide with it), then free it <code>lifetime</code>
+  seconds later (<code>await get_tree().create_timer($Trail.lifetime).timeout</code>).</li>
+<li><strong>Dash</strong>: AfterimageFX2D on the player sprite, Tint look, <code>emitting</code> on during the dash.</li>
+<li><strong>Combo hit</strong>: <code>SlashFX2D.spawn()</code> on each hit, alternating <code>clockwise</code>.</li>
+</ul>
+<h2 id="performance">Performance</h2>
+<p>30 trails racing at about 1200 pixels
+per second (lifetime 0.5 s) cost about 1.6 ms per frame together, about 0.05 ms per fast
+trail. It is script time: drawing them adds about 0.1 ms (desktop CPU, RTX 4070 Ti at
+1095 MHz, measured 17/10 at 60 fps). A usual scene with a few trails stays under half a
+millisecond.
+10 afterimage emitters cost about 0.1 ms. For very many trails, lower <code>smoothing</code>, raise
+<code>min_distance</code> or shorten <code>lifetime</code>.</p>
+<h2 id="compatibility">Compatibility</h2>
+<p>Godot 4.3 and newer (tested on 4.3 and 4.7). Forward+, Mobile and Compatibility
+renderers, desktop and web.</p>
+<p>Physics interpolation (<code>physics/common/physics_interpolation</code>): the trails follow the
+position of the node at the last physics tick, not the smoothed one Godot draws between
+ticks, so on a node moved in <code>_physics_process</code> the head can sit slightly ahead of the
+sprite. If you see it, set <code>physics_interpolation_mode</code> to Off on the node the trail follows.</p>
+<h2 id="license">License</h2>
+<p>See LICENSE.txt. Made by Dimension Almios: https://dimensionalmios.itch.io</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

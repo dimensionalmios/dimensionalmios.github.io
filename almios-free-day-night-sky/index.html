@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day and Night Sky (free) - Godot 4 | Dimension Almios docs</title><meta name="description" content="A full day and night sky in one shader, every element of it customisable: set hour (0 to 24) and the sky follows. Made by Dimension Almios, MIT licence."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-day-night-sky/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Day and Night Sky (free) - Godot 4 | Dimension Almios docs"><meta property="og:description" content="A full day and night sky in one shader, every element of it customisable: set hour (0 to 24) and the sky follows. Made by Dimension Almios, MIT licence."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-day-night-sky.jpg" width="630" height="500" alt="Cover of Day and Night Sky (free) - Godot 4"><div><span class="tag free">Free</span><h1>Day and Night Sky (free) - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-day-night-sky">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>A full day and night sky in one shader, every element of it customisable: set <code>hour</code>
+(0 to 24) and the sky follows. Made by Dimension Almios, MIT licence.</p>
+<ul>
+<li><strong>Sky</strong>: a smooth gradient through night, dawn, day and dusk, with its own top and
+  horizon colours for each (dawn and dusk can differ), a warm glow on the horizon at
+  sunrise and sunset, and adjustable golden hours.</li>
+<li><strong>Sun</strong>: its colour high in the sky and near the horizon, its size and its halo. You
+  choose the sunrise and sunset hours (short winter days, long summer days), how high
+  and how wide its path is, and on which side it rises.</li>
+<li><strong>Moon</strong>: a lit sphere with a soft terminator, craters and seas, a faint earthshine on
+  its dark side, and a <strong>lunar cycle</strong> that follows a day counter. Its own colour, size
+  and halo, a lag behind the sun, and how visible it stays in daylight.</li>
+<li><strong>Stars</strong>: colour, size, density and twinkle, a few coloured stars, a sky that turns
+  slowly through the night, <strong>shooting stars</strong> and a <strong>Milky Way</strong>.</li>
+<li><strong>Aurora</strong>: northern lights, waving curtains of rays with two colours.</li>
+<li><strong>Clouds</strong>: puffy cartoon clouds that drift and slowly change shape, with day and
+  night colours, shading, opacity, size, speed and the height band they float in.</li>
+<li><strong>Six ready-made looks</strong>: Earth, Desert, Arctic (with aurora), Alien, Stormy, Pastel.</li>
+<li>No banding (dithered), crisp at any size, respects the node's modulate.</li>
+<li>Cheap: about 0.3 ms of GPU time for a full 1920x1080 sky.</li>
+</ul>
+<h2 id="install">Install</h2>
+<p>Copy the <code>addons/almios_day_night_sky</code> folder into your project.</p>
+<h2 id="use-the-daynightsky-node-easiest">Use: the DayNightSky node (easiest)</h2>
+<p>Add a <strong>DayNightSky</strong> node (it is a ColorRect) behind your level and size it to the
+screen. Time passes on its own:</p>
+<pre><code class="language-gdscript">$Sky.hour = 17.5                     # jump to an hour
+$Sky.hours_per_second = 0.1          # a day every 4 minutes (0 stops the clock)
+$Sky.apply_look(DayNightSky.Look.ARCTIC)
+$Sky.set_sky(&quot;lunar_cycle_days&quot;, 8)  # the moon changes phase as days go by
+$Sky.sunset.connect(_light_the_torches)
+</code></pre>
+<p>Signals: <code>sunrise</code>, <code>sunset</code>, <code>new_day(day)</code>. <code>is_sun_up()</code> tells whether it is day.
+Every sky setting below can be changed in the Inspector (on the node's material) or
+with <code>set_sky("name", value)</code>.</p>
+<h2 id="use-the-shader-alone">Use: the shader alone</h2>
+<p>Give any ColorRect a ShaderMaterial with <code>day_night_sky.gdshader</code> and set <code>hour</code> (and
+<code>day</code> for the lunar cycle) from your own clock. Set <code>sky_time</code> too (seconds, from your
+clock): without it the clouds run on Godot's <code>TIME</code>, which starts again every hour and
+replaces every cloud at once. Set the ColorRect's Mouse &gt; Filter to Ignore, or it takes
+the clicks meant for your game.</p>
+<p>Draw your landscape over the horizon line (<code>horizon_y</code>): the sun and the moon set
+behind it.</p>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Time</td>
+<td><code>hour</code>, <code>day</code></td>
+<td>Time of day (0 to 24) and a day counter (drives the lunar cycle).</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sunrise_hour</code>, <code>sunset_hour</code></td>
+<td>When the sun rises and sets (6 and 18 by default).</td>
+</tr>
+<tr>
+<td></td>
+<td><code>horizon_y</code></td>
+<td>Where the horizon line is, as a share of the rect height.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>arc_height</code>, <code>arc_width</code>, <code>rise_on_left</code></td>
+<td>The path of the sun and the moon.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>twilight_length</code></td>
+<td>0.5 short dawns and dusks, 2 long golden hours.</td>
+</tr>
+<tr>
+<td>Sky colours</td>
+<td><code>night_top</code> ... <code>dusk_horizon</code></td>
+<td>Top and horizon colour for night, dawn, day and dusk.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>horizon_glow</code></td>
+<td>The warm glow on the sun's side at sunrise and sunset.</td>
+</tr>
+<tr>
+<td>Sun</td>
+<td><code>sun_color</code>, <code>sun_low_color</code></td>
+<td>Colour high in the sky and near the horizon.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sun_size</code>, <code>sun_glow</code>, <code>sun_glow_size</code></td>
+<td>Radius, and strength and size of the halo.</td>
+</tr>
+<tr>
+<td>Moon</td>
+<td><code>moon_color</code>, <code>moon_size</code>, <code>moon_glow</code></td>
+<td>Colour, radius and halo.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>lunar_phase</code></td>
+<td>0 new moon, 0.25 first quarter, 0.5 full, 0.75 last quarter.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>lunar_cycle_days</code></td>
+<td>Days for a whole cycle, driven by <code>day</code> (0 = use <code>lunar_phase</code>).</td>
+</tr>
+<tr>
+<td></td>
+<td><code>moon_earthshine</code>, <code>moon_craters</code></td>
+<td>Light on the dark side, and surface detail.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>moon_offset</code>, <code>moon_by_day</code></td>
+<td>Hours it runs behind the sun, and how visible it stays by day.</td>
+</tr>
+<tr>
+<td>Stars</td>
+<td><code>star_color</code>, <code>star_density</code>, <code>star_size</code>, <code>twinkle</code></td>
+<td>The star field.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>star_rotation</code></td>
+<td>How much the sky turns through the night.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>shooting_stars</code></td>
+<td>How often a shooting star crosses the sky (0 = never).</td>
+</tr>
+<tr>
+<td></td>
+<td><code>milky_way</code>, <code>milky_way_color</code></td>
+<td>The band of faint light across the night sky.</td>
+</tr>
+<tr>
+<td>Aurora</td>
+<td><code>aurora</code>, <code>aurora_color</code>, <code>aurora_top_color</code></td>
+<td>Northern lights (0 = none) and their two colours.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>aurora_height</code>, <code>aurora_speed</code></td>
+<td>Where the curtain hangs and how fast it waves.</td>
+</tr>
+<tr>
+<td>Clouds</td>
+<td><code>clouds</code>, <code>cloud_opacity</code>, <code>cloud_round</code></td>
+<td>How many clouds (0 = clear sky, 1 = every cloud in the band), how solid they are, and how round their bottoms are (1, the default, rounded by small puffs; 0 = a flat cut).</td>
+</tr>
+<tr>
+<td></td>
+<td><code>cloud_speed</code>, <code>cloud_scale</code>, <code>cloud_band</code></td>
+<td>Drift, size, and the highest and lowest cloud.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>cloud_color</code>, <code>cloud_night_color</code>, <code>cloud_shade</code></td>
+<td>Lit colour by day and by night, and how dark their underside is.</td>
+</tr>
+</tbody>
+</table>
+<p>Tint or fade the whole sky with the node's <code>modulate</code>.</p>
+<h2 id="changes-in-version-2">Changes in version 2</h2>
+<p><code>glow</code> became <code>sun_glow</code> and <code>moon_glow</code>; <code>moon_phase</code> (-1 to 1) became <code>lunar_phase</code>
+(0 to 1, with the automatic lunar cycle). If you set them in a material, set them again
+under their new names.</p>
+<h2 id="demo">Demo</h2>
+<p>Open this folder as a project in Godot 4.3 or later and press F5. Time passes on its
+own; slider or Left / Right to pick an hour, Space to pause, L for the next look, D to
+skip a day (the moon changes phase), F to fast forward.</p>
+<h2 id="want-the-whole-landscape">Want the whole landscape?</h2>
+<p>This sky is a small taste of <strong>Nature 2D</strong>: procedural landscapes with a full day and
+night cycle where the hills, trees, grass and light all follow the hour, endless
+parallax scrolling and walkable ground for platformers.
+https://dimensionalmios.itch.io/almios-nature-2d</p>
+<p>More free and paid effects for Godot 4: https://dimensionalmios.itch.io</p>
+<h2 id="compatibility">Compatibility</h2>
+<p>Godot 4.3 and newer (tested on 4.3 and 4.7). Forward+, Mobile and Compatibility
+renderers, desktop and web.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

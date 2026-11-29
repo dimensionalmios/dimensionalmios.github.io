@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VFX Shaders Lite (free) - Godot 4 | Dimension Almios docs</title><meta name="description" content="Three effects, one shader file each, no texture and no script: a magic circle that draws itself in, a stylised waterfall and a lightning bolt."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-vfx-shaders-lite/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="VFX Shaders Lite (free) - Godot 4 | Dimension Almios docs"><meta property="og:description" content="Three effects, one shader file each, no texture and no script: a magic circle that draws itself in, a stylised waterfall and a lightning bolt."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-vfx-shaders-lite.jpg" width="630" height="500" alt="Cover of VFX Shaders Lite (free) - Godot 4"><div><span class="tag free">Free</span><h1>VFX Shaders Lite (free) - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-vfx-shaders-lite">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Three effects, one shader file each, no texture and no script: a magic circle that draws
+itself in, a stylised waterfall and a lightning bolt. Put a shader on a ColorRect and it
+works. Made by Dimension Almios, MIT licence.</p>
+<ul>
+<li><strong>Magic circle</strong> (<code>magic_circle_lite.gdshader</code>): two rings, a band of rune marks turning
+  one way, a star turning the other and a small core. Sharp at any size.</li>
+<li><strong>Waterfall</strong> (<code>waterfall_lite.gdshader</code>): broad sheets of water in two shades, white
+  streaks racing down, foam at the top and at the bottom, sides that swell and thin as the
+  water runs down.</li>
+<li><strong>Lightning</strong> (<code>lightning_lite.gdshader</code>): a jagged bolt with two thinner branches and a
+  glow, which changes shape several times a second.</li>
+</ul>
+<p>Godot 4.3 and newer, Forward+, Mobile and Compatibility.</p>
+<h2 id="install">Install</h2>
+<p>Copy the <code>addons/almios_vfx_shaders_lite</code> folder into your project. There is no plugin to
+enable.</p>
+<h2 id="use">Use</h2>
+<p>Add a <strong>ColorRect</strong>, give it a new <strong>ShaderMaterial</strong> and load one of the three shaders in
+it. The rect's own colour tints the effect and its alpha fades it.</p>
+<h3 id="magic-circle">Magic circle</h3>
+<p>Use a square ColorRect. To lay the circle on the ground of a side view, squash the rect
+(scale y around 0.3). It is additive, so it glows over a dark scene, and it draws nothing but
+its lines. In a transparent SubViewport (the same goes for the lightning), show the viewport's
+texture with a CanvasItemMaterial set to Premult Alpha, or the glow comes out at half
+strength. Animate <code>appear</code> from 0 to 1 to summon it:</p>
+<pre><code class="language-gdscript">extends ColorRect
+
+func summon() -&gt; void:
+    var mat := material as ShaderMaterial
+    mat.set_shader_parameter(&quot;appear&quot;, 0.0)
+    create_tween().tween_property(mat, &quot;shader_parameter/appear&quot;, 1.0, 1.0)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>color</code>, <code>glow</code></td>
+<td>The colour of the lines and how far they glow.</td>
+</tr>
+<tr>
+<td><code>appear</code></td>
+<td>From 0 to 1 the circle draws itself in.</td>
+</tr>
+<tr>
+<td><code>spin</code></td>
+<td>How fast the rune band turns; the star turns the other way. Set it once, like <code>speed</code> of the waterfall.</td>
+</tr>
+<tr>
+<td><code>star_points</code></td>
+<td>3 gives a six-pointed star, 4 an eight-pointed one, up to 8.</td>
+</tr>
+<tr>
+<td><code>runes</code></td>
+<td>How many marks around the band (rounded to a whole number).</td>
+</tr>
+<tr>
+<td><code>line_width</code></td>
+<td>Thickness of the lines.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="waterfall">Waterfall</h3>
+<p>Use a tall ColorRect and size it to the fall. The water keeps a small margin inside the
+rect for its sides to move in.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>speed</code></td>
+<td>How fast the water falls. Set it once: it multiplies the clock, so changing it while the fall shows makes the picture jump.</td>
+</tr>
+<tr>
+<td><code>sheets</code></td>
+<td>How many broad sheets across the fall.</td>
+</tr>
+<tr>
+<td><code>streaks</code></td>
+<td>The amount of white falling streaks, 0 for none.</td>
+</tr>
+<tr>
+<td><code>water</code>, <code>water_dark</code>, <code>foam</code></td>
+<td>The three colours. The alpha of the first two makes the fall see-through.</td>
+</tr>
+<tr>
+<td><code>foam_top</code>, <code>foam_bottom</code></td>
+<td>The foam where the water pours over the edge and where it lands.</td>
+</tr>
+<tr>
+<td><code>edge_wobble</code></td>
+<td>How much the sides swell and thin, up to a seventh of the width. 0 gives straight sides.</td>
+</tr>
+<tr>
+<td><code>edge_foam</code></td>
+<td>A band of lighter water and a foam line along the sides. 0 (the default) for none.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="lightning">Lightning</h3>
+<p>The bolt runs from the middle of the top edge of the rect to the middle of its bottom edge:
+move, stretch or rotate the rect to aim it. It is additive and fades out before the sides
+of the rect, so give it some width. Tween <code>strength</code> from 1 to 0 for a strike:</p>
+<pre><code class="language-gdscript">extends ColorRect
+
+func strike() -&gt; void:
+    var mat := material as ShaderMaterial
+    mat.set_shader_parameter(&quot;seed&quot;, randf() * 100.0)
+    mat.set_shader_parameter(&quot;strength&quot;, 1.0)
+    create_tween().tween_property(mat, &quot;shader_parameter/strength&quot;, 0.0, 0.4)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>color</code>, <code>glow</code></td>
+<td>The colour of the bolt and how far it glows.</td>
+</tr>
+<tr>
+<td><code>strength</code></td>
+<td>1 the full bolt, 0 nothing.</td>
+</tr>
+<tr>
+<td><code>width</code></td>
+<td>Thickness of the bolt.</td>
+</tr>
+<tr>
+<td><code>jag</code></td>
+<td>How far the bolt wanders sideways.</td>
+</tr>
+<tr>
+<td><code>flicker</code></td>
+<td>New shapes a second.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td>Another value gives another family of shapes.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="demo">Demo</h2>
+<p>Open <code>demo/demo.tscn</code>: 1, 2 and 3 switch the scene. Space summons the circle again and C
+changes its colour, Up and Down change the white streaks of the fall, a click strikes where the
+mouse is.</p>
+<h2 id="the-full-packs">The full packs</h2>
+<ul>
+<li><strong>Magic Circle FX</strong>: 15 presets, a generator that makes a new seal from a seed, glyph
+  rings, 3D and decal versions.</li>
+<li><strong>Water and Liquids FX</strong>: a fall that plunges under a water surface, lakes, sea, rain,
+  lava and ice.</li>
+<li><strong>Lightning FX</strong>: bolts between two nodes, chains that jump from target to target, storms
+  with thunder, 3D.</li>
+</ul>
+<p>All three are on https://dimensionalmios.itch.io</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

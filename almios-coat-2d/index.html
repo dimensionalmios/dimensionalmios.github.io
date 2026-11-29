@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Coat 2D for Godot 4 | Dimension Almios docs</title><meta name="description" content="Snow on the shoulders, moss on the north side, dust on old crates, frost, rust and soot creeping in from the edges: Coat 2D covers any sprite with a layer found from the..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-coat-2d/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Coat 2D for Godot 4 | Dimension Almios docs"><meta property="og:description" content="Snow on the shoulders, moss on the north side, dust on old crates, frost, rust and soot creeping in from the edges: Coat 2D covers any sprite with a layer found from the..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-coat-2d.jpg" width="630" height="500" alt="Cover of Coat 2D for Godot 4"><div><span class="tag">Paid pack</span><h1>Coat 2D for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-coat-2d">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Snow on the shoulders, moss on the north side, dust on old crates, frost, rust and soot
+creeping in from the edges: Coat 2D covers any sprite with a layer found from the
+picture's own alpha. No extra art, no masks to paint, and it follows every frame of an animation.
+Fourteen ready coats (snow, moss, dust, frost, rust, soot, sand, ash, ice, mud, lichen,
+blight, embers, wet), patches of a second colour inside the coat, and sprouts that grow
+past the outline: tufts of grass with small flowers, lumps of snow, frost needles, icicles,
+drips and sparks rising from embers. It works alongside other effects on the same sprite:
+a petrify or burn shader under the snow, a hit flash, a status effect.</p>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>Copy <code>addons/almios_coat_2d</code> into your project.</li>
+<li>Add a <code>Coat2D</code> node as a child of a Sprite2D (or an AnimatedSprite2D).</li>
+<li>Pick a <code>kind</code> and an <code>amount</code>.</li>
+</ol>
+<pre><code class="language-gdscript">var coat := Coat2D.new()
+coat.kind = Coat2D.Kind.SNOW
+coat.amount = 0.0
+$Golem.add_child(coat)
+coat.grow(3.0)     # snow settles over 3 s
+</code></pre>
+<p>To change the whole scene at once, add one <code>CoatWeather</code> node and turn <code>follow_weather</code> on
+for the coats it should drive:</p>
+<pre><code class="language-gdscript">$CoatWeather.set_kind = true
+$CoatWeather.kind = Coat2D.Kind.MOSS
+$CoatWeather.snow_in(20.0)
+</code></pre>
+<h2 id="coat2d-settings">Coat2D settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td>One of the 14 coats, or custom. Changing a setting below to a value the kind does not use turns it to custom, so your values survive a reload.</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>0 none, 1 the full thickness.</td>
+</tr>
+<tr>
+<td><code>follow_weather</code></td>
+<td>Off by default. On: takes its amount (and kind) from the scene's CoatWeather.</td>
+</tr>
+<tr>
+<td><code>coat_color</code>, <code>shade_color</code></td>
+<td>Top colour and the colour deep in the coat.</td>
+</tr>
+<tr>
+<td><code>thickness_px</code></td>
+<td>Depth at amount 1, in screen pixels, whatever the sprite's scale.</td>
+</tr>
+<tr>
+<td><code>raggedness</code></td>
+<td>How uneven the inner edge is.</td>
+</tr>
+<tr>
+<td><code>from_edges</code></td>
+<td>Off: the coat comes from <code>from_direction</code>. On: from every edge.</td>
+</tr>
+<tr>
+<td><code>from_direction</code></td>
+<td>(0, -1) the sky, (-1, 0) the left.</td>
+</tr>
+<tr>
+<td><code>cover</code></td>
+<td>1 hides the sprite under the coat; lower lets it show through.</td>
+</tr>
+<tr>
+<td><code>grain</code></td>
+<td>Speckles inside the coat.</td>
+</tr>
+<tr>
+<td><code>noise_scale</code></td>
+<td>Size of the bumps along the inner edge: 1 fine, 2 and more clumps.</td>
+</tr>
+<tr>
+<td><code>glow</code></td>
+<td>Embers: <code>accent_color</code> glows along the outer edge and in cracks across the coat, flickering.</td>
+</tr>
+<tr>
+<td><code>soft_edge_px</code></td>
+<td>Width of the inner edge in screen pixels: 0 a clean line (snow), more to let the coat fade into the sprite (embers, ice).</td>
+</tr>
+<tr>
+<td><code>accent_color</code>, <code>patches</code></td>
+<td>A second colour in patches inside the coat, and how much of it (0 none, 0.5 about a third, 1 most of it).</td>
+</tr>
+<tr>
+<td><code>sprouts</code></td>
+<td>What grows past the outline: none, tufts (grass and flowers), lumps (snow), needles (frost), icicles, drips, sparks. Tufts and lumps grow toward <code>from_direction</code>, icicles and drips hang down, sparks rise.</td>
+</tr>
+<tr>
+<td><code>sprout_density</code></td>
+<td>How many along the edge: 1 about one every 7 screen pixels, 0.5 one every 16.</td>
+</tr>
+<tr>
+<td><code>sprout_size</code></td>
+<td>Their size at amount 1, in screen pixels. Each one appears at its own amount, so they come one by one as the coat grows.</td>
+</tr>
+<tr>
+<td><code>sprout_sway</code></td>
+<td>Grass, flowers and drips move a little (in their shader, nothing is redrawn).</td>
+</tr>
+<tr>
+<td><code>sprouts_on_base</code></td>
+<td>Off (default): no icicle or drip hangs from the sprite's lowest edge, where it stands on the ground. On: they hang from it too: turn it on for anything whose underside is in the air (a floating ledge, a roof, a platform, a sign, a lantern).</td>
+</tr>
+<tr>
+<td><code>coat_past_picture_edge</code></td>
+<td>Off (default): as in the first versions. On: a sprite drawn right up to the top (or a side) of its picture gets its coat along that edge too, instead of a bare strip there.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Other effects on the same sprite: while a Sprite2D or an AnimatedSprite2D has no material,
+  the coat is its material (on its canvas item only: nothing is written into your scene,
+  and removing the node restores the sprite). When something gives the sprite a material
+  of its own (a petrify or burn shader from another pack, a hit flash), the coat moves to
+  a layer drawn over it by itself, and back when that material is cleared. So a petrified
+  golem can still get snow. Any other CanvasItem with a material of its own is left alone
+  (a warning says so); <code>refresh()</code> puts the coat back once it is cleared.</li>
+<li>Two coats on one sprite work too (moss, then snow on it): add both as children; the
+  second one is drawn over the first.</li>
+<li>The coat follows the sprite's picture, not what another shader does to its shape: when an
+  effect makes the sprite vanish (a dissolve, an invisibility), <code>melt()</code> the coat with it.</li>
+<li>A tween from <code>grow()</code>, <code>melt()</code> or <code>snow_in()</code> is replaced by the next call: <code>await</code> the
+  latest one only.</li>
+<li>Sprite sheets: leave at least <code>thickness_px</code> of empty space between frames (most
+  packers add 2 px; raise the padding), or the coat of one frame reads its neighbour.</li>
+<li><code>from_direction</code> is on screen: a rotated sprite still gets its snow from the sky.</li>
+<li>Sprouts work on a Sprite2D (regions and hframes included) and an AnimatedSprite2D (atlas
+  frames included). They read the picture once per frame and direction, then keep it: the
+  first read of a 640 x 680 picture takes about 2 ms. The texture must be readable from the
+  CPU (the default import is; a VRAM compressed texture is decompressed once). On any other
+  CanvasItem the coat works and the sprouts are left out.</li>
+<li>Cost, 40 coated sprites 180 px tall (RTX 4070 Ti): a falling coat (snow, moss, dust) adds
+  0.09 ms of GPU time, an edge coat (frost, rust, soot, ice, embers, which search 8 directions) 0.29 ms.
+  <code>_probe/cost.gd</code> measures it on your machine. Sprouts on those 40 sprites: about 0.25 ms of
+  script time a frame (<code>_probe/sprout_cost.gd</code>).</li>
+<li>Works in Forward+, Mobile and Compatibility, Godot 4.3 and later (tested on 4.3 and 4.7).</li>
+</ul></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

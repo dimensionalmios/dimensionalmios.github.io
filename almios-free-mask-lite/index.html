@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mask Lite (free) - Godot 4 | Dimension Almios docs</title><meta name="description" content="A 2D mask that does not have to be the parent of what it cuts: a circle or a rounded box with a soft edge. One node, MaskLite2D. Made by Dimension Almios, MIT licence."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-mask-lite/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Mask Lite (free) - Godot 4 | Dimension Almios docs"><meta property="og:description" content="A 2D mask that does not have to be the parent of what it cuts: a circle or a rounded box with a soft edge. One node, MaskLite2D. Made by Dimension Almios, MIT licence."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-mask-lite.jpg" width="630" height="500" alt="Cover of Mask Lite (free) - Godot 4"><div><span class="tag free">Free</span><h1>Mask Lite (free) - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-mask-lite">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>A 2D mask that does not have to be the parent of what it cuts: a circle or a rounded box
+with a soft edge. One node, <code>MaskLite2D</code>.
+Made by Dimension Almios, MIT licence.</p>
+<ul>
+<li><strong>Anywhere in the scene</strong>: the mask and its target can sit in different branches, even on
+  different CanvasLayers. Godot's <code>clip_children</code> only masks children.</li>
+<li><strong>Soft edge in pixels</strong>, never a stair-stepped one, and an <strong>inverted mode</strong>: a light in
+  the dark (a hole in a dark cover) or a dark spot.</li>
+<li><strong>Live preview in the editor</strong>, and nothing is written into your scene: the target's
+  <code>material</code> is never touched.</li>
+<li>Godot 4.3 and later, Forward+, Mobile and Compatibility, and the web.</li>
+</ul>
+<h2 id="install">Install</h2>
+<p>Copy the <code>addons/almios_mask_2d_lite</code> folder into your project. No plugin to enable: the
+<code>MaskLite2D</code> node appears in the Add Node dialog.</p>
+<h2 id="use">Use</h2>
+<p>Add a <strong>MaskLite2D</strong> node, set its <code>target</code> to the node it cuts, pick a shape, a size and a
+feather. A lamp in the dark, in code:</p>
+<pre><code class="language-gdscript">extends Node2D
+
+var lamp: MaskLite2D
+
+func _ready() -&gt; void:
+    var dark := ColorRect.new()   # a dark cover over the level
+    dark.color = Color(0.0, 0.0, 0.05, 0.94)
+    dark.size = Vector2(1280, 720)
+    dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(dark)
+    lamp = MaskLite2D.new()
+    lamp.size = Vector2(260, 260)
+    lamp.feather = 90.0
+    lamp.invert = true            # cut a hole in the target instead of keeping the inside
+    add_child(lamp)
+    lamp.target = lamp.get_path_to(dark)
+
+func _process(_delta: float) -&gt; void:
+    # the lamp follows the mouse (a global position: right wherever this node sits)
+    lamp.global_position = get_global_mouse_position()
+</code></pre>
+<p>The demo shows six more uses on its second page (Tab, <code>demo/uses.gd</code>): a spyglass, a round
+minimap, health and mana orbs, a round portrait, an x-ray window kept on a walking knight
+from <code>_process</code>, and a picture in picture cut by a rounded box.</p>
+<p>With a camera that scrolls, put the dark cover in a CanvasLayer so it stays on screen: the
+mask still finds it.</p>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shape</code></td>
+<td><code>CIRCLE</code> or <code>BOX</code></td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>width and height in pixels (a circle uses the width)</td>
+</tr>
+<tr>
+<td><code>corner</code></td>
+<td>corner radius of the box, in pixels</td>
+</tr>
+<tr>
+<td><code>feather</code></td>
+<td>soft edge, in pixels</td>
+</tr>
+<tr>
+<td><code>invert</code></td>
+<td>keep the outside instead of the inside</td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td>the node it cuts (a Sprite2D, a ColorRect, a Polygon2D...)</td>
+</tr>
+<tr>
+<td><code>show_outline</code></td>
+<td>draw the shape in the editor only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>One mask cuts one target here, and one target takes one mask: a second mask on the same
+  target is skipped with a warning (the kit adds up to 4). The target must have no material
+  of its own (it is skipped with a warning). That includes a sprite that already wears an
+  effect of another pack (a Coat 2D child, a petrify or a dissolve shader): put the mask on
+  a parent or a sibling that draws instead, or use Mask 2D Kit, whose include goes into a
+  shader of your own.</li>
+<li>The target's children are not cut: target the node that draws (a ColorRect, a Sprite2D),
+  not a plain Node2D that holds them.</li>
+<li><code>visible = false</code> on the mask does not switch it off: clear its <code>target</code> for that.</li>
+<li>The mask is computed per pixel in the target's shader: no extra viewport, no extra pass.</li>
+</ul>
+<h2 id="mask-2d-kit">Mask 2D Kit</h2>
+<p>The full kit (https://dimensionalmios.itch.io) adds: a texture's alpha as the shape, up to 4
+masks adding up on one target (a lamp and a torch on the same darkness), several targets per
+mask, <code>follow</code> (an x-ray hole in a wall that stays on the player, across CanvasLayers), <code>fill</code>
+(a box mask as a life bar or a loading gauge), an iris transition with <code>close()</code> and <code>open()</code>
+you can await, and an include file for targets that keep their own shader.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

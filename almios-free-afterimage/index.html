@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Afterimage (free) - Godot 4 | Dimension Almios docs</title><meta name="description" content="Afterimages for 2D: fading copies of a sprite left behind as it moves. Dashes, dodges, teleports, speed boosts. One node. Made by Dimension Almios, MIT licence."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-afterimage/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Afterimage (free) - Godot 4 | Dimension Almios docs"><meta property="og:description" content="Afterimages for 2D: fading copies of a sprite left behind as it moves. Dashes, dodges, teleports, speed boosts. One node. Made by Dimension Almios, MIT licence."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-afterimage.jpg" width="630" height="500" alt="Cover of Afterimage (free) - Godot 4"><div><span class="tag free">Free</span><h1>Afterimage (free) - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-afterimage">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Afterimages for 2D: fading copies of a sprite left behind as it moves. Dashes, dodges,
+teleports, speed boosts. One node. Made by Dimension Almios, MIT licence.</p>
+<ul>
+<li>Works on a <strong>Sprite2D</strong> or an <strong>AnimatedSprite2D</strong>: it copies the current frame, flip,
+  rotation, scale and offset by itself, sprite sheets included.</li>
+<li><strong>Three looks</strong>: the sprite itself, its shading in a colour (tint), or a flat silhouette.</li>
+<li>A colour or a <strong>gradient</strong> over the life of a copy, copies that shrink as they fade,
+  and an <strong>additive</strong> glow for dark scenes.</li>
+<li>No pile of copies while the sprite stands still (<code>min_distance</code>).</li>
+<li>Copies are drawn just behind the sprite in draw order: they never cover it, and a
+  background never hides them.</li>
+</ul>
+<h2 id="install">Install</h2>
+<p>Copy <code>addons/almios_afterimage</code> into your project. The <strong>Afterimage2D</strong> node appears in
+the Add Node dialog. To try it first, open this folder as a project in Godot 4.3 or
+later and press F5 (Space: dash, A: look, G: glow).</p>
+<h2 id="use">Use</h2>
+<p>Add an <strong>Afterimage2D</strong> node as a child of your sprite (or set <code>target</code>), then turn it
+on for the length of a dash:</p>
+<pre><code class="language-gdscript">$Player/Sprite2D/Afterimage2D.emitting = true
+await get_tree().create_timer(0.3).timeout
+$Player/Sprite2D/Afterimage2D.emitting = false
+</code></pre>
+<p><code>burst()</code> leaves one copy right now (the start of a teleport), <code>clear()</code> removes them all.</p>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>emitting</code></td>
+<td>true</td>
+<td>Leaves copies while on.</td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td>empty</td>
+<td>The sprite to copy. Empty: the parent.</td>
+</tr>
+<tr>
+<td><code>interval</code></td>
+<td>0.05</td>
+<td>Seconds between two copies, at least.</td>
+</tr>
+<tr>
+<td><code>min_distance</code></td>
+<td>14</td>
+<td>A copy only after moving this far (pixels).</td>
+</tr>
+<tr>
+<td><code>lifetime</code></td>
+<td>0.3</td>
+<td>Seconds a copy takes to fade away.</td>
+</tr>
+<tr>
+<td><code>look</code></td>
+<td>Tint</td>
+<td>Normal, Tint (its shading in the colour) or Silhouette.</td>
+</tr>
+<tr>
+<td><code>color</code>, <code>gradient</code></td>
+<td>light blue</td>
+<td>The colour, or a gradient over the life of a copy.</td>
+</tr>
+<tr>
+<td><code>additive</code></td>
+<td>off</td>
+<td>Glowing copies, for dark scenes. Best with the Tint and Silhouette looks: in Normal, the dark parts of a sprite add almost nothing.</td>
+</tr>
+<tr>
+<td><code>end_scale</code></td>
+<td>0.92</td>
+<td>Copies shrink to this scale as they fade.</td>
+</tr>
+<tr>
+<td><code>behind</code></td>
+<td>on</td>
+<td>Drawn just behind the sprite (off: just in front).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="want-more">Want more?</h2>
+<p>This node is one piece of <strong>Trails FX</strong>: sword trails that follow the blade as it
+rotates, ribbons behind projectiles and dashes in seven looks (soft, glow, energy, solid
+and three kinds of fire), and slash arcs in one call. https://dimensionalmios.itch.io/almios-trails-fx</p>
+<p>More free and paid tools for Godot 4: https://dimensionalmios.itch.io</p>
+<h2 id="compatibility">Compatibility</h2>
+<p>Godot 4.3 and newer (tested on 4.3 and 4.7). Forward+, Mobile and Compatibility
+renderers, desktop and web.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

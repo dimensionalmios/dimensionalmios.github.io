@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mask 2D for Godot 4 | Dimension Almios docs</title><meta name="description" content="A mask that does not have to be a parent. Put a MaskShape2D anywhere in the scene, list the nodes it should cut in targets, and each target shows only inside the shape..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-mask-2d/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Mask 2D for Godot 4 | Dimension Almios docs"><meta property="og:description" content="A mask that does not have to be a parent. Put a MaskShape2D anywhere in the scene, list the nodes it should cut in targets, and each target shows only inside the shape..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-mask-2d.jpg" width="630" height="500" alt="Cover of Mask 2D for Godot 4"><div><span class="tag">Paid pack</span><h1>Mask 2D for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-mask-2d">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>A mask that does not have to be a parent. Put a <code>MaskShape2D</code> anywhere in the scene, list the
+nodes it should cut in <code>targets</code>, and each target shows only inside the shape (or only
+outside it, with <code>invert</code>). Mask and targets can move, scale and rotate on their own, sit in
+different branches of the tree, and even on different CanvasLayers.</p>
+<p>Typical uses: a flashlight in a dark room, an x-ray hole in a wall in front of the player,
+an iris transition, a portrait cut into a circle, a minimap with rounded corners.</p>
+<p>Works on Godot 4.3 and later, in Forward+, Mobile and Compatibility. Pure GDScript and
+shaders, nothing to compile.</p>
+<h2 id="install">Install</h2>
+<ol>
+<li>Copy the <code>addons/almios_mask_2d</code> folder into your project's <code>addons/</code> folder.</li>
+<li>That's it: <code>MaskShape2D</code> is now in the Add Node dialog. No plugin to enable.</li>
+</ol>
+<h2 id="quick-start-editor">Quick start (editor)</h2>
+<ol>
+<li>Add a <code>MaskShape2D</code> to your scene.</li>
+<li>In the Inspector, add your target to <code>targets</code> (a Sprite2D, a ColorRect, a TileMapLayer,
+   a Label: any CanvasItem).</li>
+<li>Pick a <code>shape</code> (circle, rounded box, or a texture whose alpha is the mask), a <code>size</code>
+   and a <code>feather</code> (the soft edge, in pixels).</li>
+</ol>
+<p>The 2D view shows the result live while you move the mask. The orange outline is drawn in
+the editor only (<code>show_outline</code>).</p>
+<h2 id="quick-start-code">Quick start (code)</h2>
+<pre><code class="language-gdscript">extends Node2D
+
+var lamp: MaskShape2D
+
+func _ready() -&gt; void:
+    lamp = MaskShape2D.new()
+    lamp.shape = MaskShape2D.Shape.CIRCLE
+    lamp.size = Vector2(260, 260)
+    lamp.feather = 90.0
+    lamp.invert = true            # cut a hole in the target instead of keeping the inside
+    add_child(lamp)
+    var dark := ColorRect.new()   # a dark cover over the level
+    dark.color = Color(0.0, 0.0, 0.05, 0.94)
+    dark.size = Vector2(1280, 720)
+    dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(dark)
+    var t: Array[NodePath] = [lamp.get_path_to(dark)]
+    lamp.targets = t
+
+func _process(_delta: float) -&gt; void:
+    # the lamp follows the mouse
+    # (a global position: right wherever this node sits and at any window size)
+    lamp.global_position = get_global_mouse_position()
+</code></pre>
+<p>With a camera that scrolls, put the dark cover in a CanvasLayer so it stays on screen: the
+mask still finds it (masks and targets may sit on different layers).</p>
+<h2 id="follow-a-node-fill-a-gauge">Follow a node, fill a gauge</h2>
+<p><code>follow</code> puts the mask on a node every frame, in game: a lamp on the hero, a hole in the
+wall around the player. The two may sit on different CanvasLayers (a dark cover in a
+CanvasLayer, the hero in the world under a Camera2D). <code>follow_offset</code> moves it from there.</p>
+<p><code>fill</code> (box shape only) shows part of the box, from <code>fill_from</code> (left, right, bottom,
+top): a life bar or a loading gauge. Tween it:</p>
+<pre><code class="language-gdscript">extends Node2D
+
+@onready var gauge: MaskShape2D = $Gauge   # a BOX mask on the bar's ColorRect
+
+func set_health(ratio: float) -&gt; void:
+    create_tween().tween_property(gauge, &quot;fill&quot;, clampf(ratio, 0.0, 1.0), 0.25)
+</code></pre>
+<h2 id="several-masks-on-one-target">Several masks on one target</h2>
+<p>Up to 4 masks can share a target: they add up (a lamp and a torch light the same dark
+cover). If any of them has <code>invert</code> on, the whole result becomes a hole.</p>
+<h2 id="iris-transition">Iris transition</h2>
+<pre><code class="language-gdscript">extends Node2D
+
+@onready var iris: MaskShape2D = $Iris   # inverted circle on a black ColorRect
+
+func change_room() -&gt; void:
+    iris.close(0.6)
+    await iris.closed
+    # ... load the next room here ...
+    iris.open(0.6)
+</code></pre>
+<p>A <code>close()</code> cut short by an <code>open()</code> (or the reverse) still emits its signal, so an <code>await</code>
+on it always returns.</p>
+<h2 id="your-own-shader">Your own shader</h2>
+<p>A target that has no material gets the mask shader automatically, on its canvas item only:
+its <code>material</code> property is never changed and nothing is written into your scene.</p>
+<p>A target with its own ShaderMaterial keeps it. Add two lines to that shader:</p>
+<pre><code class="language-glsl">shader_type canvas_item;
+#include &quot;res://addons/almios_mask_2d/mask2d_core.gdshaderinc&quot;
+
+void vertex() {
+    mask_world = (CANVAS_MATRIX * MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
+
+void fragment() {
+    // ... your shader ...
+    COLOR.a *= mask_alpha();
+}
+</code></pre>
+<p>A target with a material that does not include the mask is skipped, with a warning.</p>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>The mask is computed per pixel in the target's shader: there is no extra viewport and no
+  extra draw. The mask values go to the GPU only when a mask or a target moves or changes.</li>
+<li>One <code>MaskShape2D</code> can cut several targets; one target can have up to 4 masks.</li>
+<li>Nothing happens? Look at the warning icon next to the mask in the Scene dock: it says
+  when there is no target, a target is not found, a target has its own material without
+  the include, or a TEXTURE shape has no texture.</li>
+<li><code>size.x</code> is the diameter of a circle; a box uses both values and <code>corner</code> for rounded
+  corners.</li>
+<li><code>follow</code> takes a Node2D's position or a Control's centre, plus <code>follow_offset</code> in that
+  node's canvas units; the offset does not turn or flip with the node. It works across
+  CanvasLayers, not across SubViewports. With 2D physics interpolation on, the mask sits on
+  the node's last physics position, not its drawn one.</li>
+<li>A mask follows nodes moved by <code>_process</code>, Tweens and cameras in the same frame: its values
+  are worked out just before the frame is drawn.</li>
+<li><code>fill</code> rounds the moving end of a box with <code>corner</code> too. A shape smaller than about its
+  <code>feather</code> fades out whole as it shrinks, so an iris closed with <code>close()</code> shows nothing.</li>
+</ul></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

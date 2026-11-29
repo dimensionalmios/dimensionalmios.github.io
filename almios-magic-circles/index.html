@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magic Circle FX - Shader Pack for Godot 4 | Dimension Almios docs</title><meta name="description" content="One shader, thousands of magic circles. A single, deeply tunable canvas_item shader draws layered magic circles: concentric rings, orbiting runes, radial spokes, a..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-magic-circles/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Magic Circle FX - Shader Pack for Godot 4 | Dimension Almios docs"><meta property="og:description" content="One shader, thousands of magic circles. A single, deeply tunable canvas_item shader draws layered magic circles: concentric rings, orbiting runes, radial spokes, a..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-magic-circles.jpg" width="630" height="500" alt="Cover of Magic Circle FX - Shader Pack for Godot 4"><div><span class="tag">Paid pack</span><h1>Magic Circle FX - Shader Pack for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-magic-circles">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p><strong>One shader, thousands of magic circles.</strong> A single, deeply tunable <code>canvas_item</code>
+shader draws layered magic circles: concentric rings, orbiting runes, radial spokes,
+a central polygon or star sigil, a swirling energy vortex and a rotating radar sweep.
+Turn each layer up, down or off and it becomes an arcane ring, a summoning star, a
+sci-fi HUD reticle, a rune wheel, an elemental vortex or something no one has seen.</p>
+<p>It comes with <strong>15 ready-made presets</strong> plus a starter scene, and everything animates on
+its own. Tween <code>activation</code> from 0 to 1 to summon a circle, back to 0 to dismiss it.</p>
+<p><strong>New: build your own circles, as complex as you like.</strong> The <code>MagicSigil</code> node stacks
+layers (rings, ticks, runes, your own rune pictures, your own words written round the
+circle, polygons, stars, small circles in orbit), each turning at its own speed, summoned
+layer by layer. A generator makes one from a seed, up to anime grand seals of 20 layers.
+In 3D, <code>MagicSigil3D</code> lays it on slopes and steps.</p>
+<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3 and 4.7 (Godot 4.3 and newer, Forward+,
+Mobile and Compatibility renderers).</p>
+<hr />
+<h2 id="install-one-step">Install (one step)</h2>
+<p>Copy the <code>shaders/</code> and <code>scenes/</code> folders into your project, side by side: at the root,
+or better in a folder of your own (<code>res://fx/magic/</code>), where no file can clash with yours
+(the presets include <code>portal.tscn</code> and <code>void.tscn</code>). The scenes and the nodes find their
+files either way.</p>
+<h2 id="use-it-drag-and-drop">Use it (drag and drop)</h2>
+<p>Instance a preset scene from <code>scenes/</code>, drop it over your caster, resize it and tweak
+the values in the Inspector. Each preset is centred on its origin (a child of your
+character sits right on it, and scaling grows it from the middle) and lets mouse clicks
+through. For a circle on the ground, under the character, turn on <code>show_behind_parent</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>Look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arcane.tscn</code></td>
+<td>concentric rings, runes and a rotating pentagon</td>
+</tr>
+<tr>
+<td><code>summon.tscn</code></td>
+<td>a glowing pentagram inside a runed ring</td>
+</tr>
+<tr>
+<td><code>tech.tscn</code></td>
+<td>segmented sci-fi arcs with a rotating radar sweep</td>
+</tr>
+<tr>
+<td><code>rune.tscn</code></td>
+<td>a bold ring of rune blocks with spokes and a triangle</td>
+</tr>
+<tr>
+<td><code>elemental.tscn</code></td>
+<td>a ring around a swirling energy vortex</td>
+</tr>
+<tr>
+<td><code>portal.tscn</code></td>
+<td>a swirling vortex portal</td>
+</tr>
+<tr>
+<td><code>clockwork.tscn</code></td>
+<td>segmented brass gears with a hexagon</td>
+</tr>
+<tr>
+<td><code>aegis.tscn</code></td>
+<td>a clean hexagonal shield seal</td>
+</tr>
+<tr>
+<td><code>eldritch.tscn</code></td>
+<td>a seven-point heptagram with runes</td>
+</tr>
+<tr>
+<td><code>frost.tscn</code></td>
+<td>an icy hexagram with snowflake spokes and glinting arcs, slow</td>
+</tr>
+<tr>
+<td><code>infernal.tscn</code></td>
+<td>a fast, fiery eight-point star with blocky runes and an ember swirl</td>
+</tr>
+<tr>
+<td><code>holy.tscn</code></td>
+<td>a calm golden halo of rays around a bright core and an eight-point star</td>
+</tr>
+<tr>
+<td><code>teleport.tscn</code></td>
+<td>a strong cyan vortex inside broken arcs, fast</td>
+</tr>
+<tr>
+<td><code>druid.tscn</code></td>
+<td>a slow green and gold nine-point star with leafy rune blocks</td>
+</tr>
+<tr>
+<td><code>void.tscn</code></td>
+<td>a dark purple rift: a heavy triangle, a dense rune ring, a reverse swirl</td>
+</tr>
+<tr>
+<td><code>magic_circle.tscn</code></td>
+<td>the default settings, to build your own</td>
+</tr>
+</tbody>
+</table>
+<p>The circle stays round and whole at <strong>any</strong> box size on its own, wide or tall (nothing
+to configure). To play
+a summon animation, tween the material's <code>activation</code> from 0 to 1 (and back to hide it):</p>
+<pre><code class="language-gdscript">var mat := $MagicCircle.material as ShaderMaterial
+create_tween().tween_property(mat, &quot;shader_parameter/activation&quot;, 1.0, 0.6).from(0.0)
+</code></pre>
+<p>Every instance of a preset has its own material, so two mages using <code>arcane.tscn</code> summon,
+recolour and dismiss their circles independently. To keep several copies from turning in
+step, give each one its own <code>time_offset</code>:
+<code>mat.set_shader_parameter("time_offset", randf() * 100.0)</code>.</p>
+<p>A circle at <code>activation</code> 0 costs almost nothing, so you can leave hidden circles in a
+level until they are needed (and <code>visible = false</code> costs nothing at all). Measured in
+Godot 4.7 at 1920x1080 on an RTX 4070 Ti held at its lowest clock (210 MHz, so these are
+high figures): 20 different circles of 256 px on screen take 0.55 ms of GPU time per
+frame (0.61 ms in Compatibility), the same 20 at <code>activation</code> 0 take 0.14 ms, and one
+circle 1024 px wide takes 0.49 ms. The cost grows with the screen area covered.</p>
+<p>Open <code>demo/</code> in Godot and press Play. The home page shows the presets six at a time
+on the left (P for the next six) and the sigil generator on the right (style,
+complexity, seed; G for a new one; it makes a new circle every 5 s until you pick
+something). SPACE summons everything again. Tab goes on to every preset with random
+settings of the same shader (R reshuffles), Tab again to the full generator page, and
+a third time to the 3D page.</p>
+<h2 id="in-a-game-the-magiccircle-and-magiccircle3d-nodes">In a game: the MagicCircle and MagicCircle3D nodes</h2>
+<p>Two nodes give a circle what a game needs: <code>summon()</code>, <code>dismiss()</code>, signals, and a clock
+of its own that stops when the game pauses and follows <code>Engine.time_scale</code>.</p>
+<pre><code class="language-gdscript">var circle := MagicCircle.new()          # 2D (a ColorRect)
+circle.preset = &quot;summon&quot;                 # any scene of scenes/, without .tscn
+circle.size = Vector2(256, 256)
+circle.position = -circle.size / 2       # centred on its parent
+$Mage.add_child(circle)
+circle.summoned.connect(func(): print(&quot;ready&quot;))
+circle.summon()                          # grows in 0.6 s, then emits `summoned`
+await circle.summoned
+await get_tree().create_timer(2.0).timeout
+circle.dismiss(0.4, true)                # shrinks, emits `dismissed`, frees itself
+</code></pre>
+<pre><code class="language-gdscript">var ground_circle := MagicCircle3D.new() # 3D
+ground_circle.preset = &quot;frost&quot;
+ground_circle.radius = 2.0               # metres
+add_child(ground_circle)
+ground_circle.global_position = Vector3(4, 0, 2)   # on the ground, where it goes
+ground_circle.summon()
+</code></pre>
+<p><strong>MagicCircle3D is projected on the ground under it</strong>: it follows slopes, steps and
+rocks, and leaves vertical surfaces alone (walls, the body of a character standing in
+it). Flat surfaces are painted up to about half of <code>reach</code> (1 m) above and below the
+node, fading out beyond: under small characters or low crates, lower <code>reach</code>. Turn <code>projected</code> off for a flat disc on
+the node's plane.</p>
+<p>In the <strong>Compatibility renderer</strong> (and so in web exports) there is no depth texture to
+project with: the circle is then a mesh laid on the ground with rays, so it still follows
+slopes and steps. The ground needs collision shapes on the layers of <code>drape_mask</code> (layer
+1 by default; keep your characters on other layers, or the circle lies on their heads). A
+cell that spans a step is left out rather than standing up as a wall. The mesh is rebuilt
+only after the node moves by half a cell (a tenth of the radius) or turns: 1.07 ms per
+rebuild (20 x 20 rays), nothing while it stays still. It fades out along a step instead of
+stopping in a straight cut. Without collision shapes under it, it is the flat disc. <code>is_projected()</code> tells
+whether the projected shader runs (Forward+ and Mobile).</p>
+<p>In a night scene darkened by a <code>CanvasModulate</code> or lit by 2D lights, turn on <code>unshaded</code> on
+the MagicCircle node: the circle keeps its own light (off by default: lit like the scene).</p>
+<p>Both nodes: <code>preset</code>, <code>start_hidden</code> (hidden until <code>summon()</code>), and <code>mat</code>, the
+ShaderMaterial with every setting below (<code>circle.mat.set_shader_parameter("spin", 2.0)</code>).
+It is the node's own material, saved with the scene: changes made in the Inspector stay.
+In 2D the node's <code>modulate</code> tints and fades it. Cost: 10 projected circles add 0.02 ms of
+GPU time per frame at 1280x720 (RTX 4070 Ti at its full clock, 2835 MHz). The demo's 3D page (Tab three times)
+shows one following the mouse over a step and a slope (F: projected or flat).</p>
+<hr />
+<h2 id="your-own-circles-magicsigil-and-magicsigil3d">Your own circles: MagicSigil and MagicSigil3D</h2>
+<p>A <code>MagicSigil</code> is a stack of layers, from the first drawn (under) to the last (on top).
+Each layer is a <code>SigilLayer</code> you edit in the Inspector, and the circle redraws at once:</p>
+<table>
+<thead>
+<tr>
+<th>Layer <code>kind</code></th>
+<th>Draws</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RING</td>
+<td>a ring, full or in <code>count</code> dashes</td>
+</tr>
+<tr>
+<td>TICKS</td>
+<td><code>count</code> marks round the circle, every fifth one longer</td>
+</tr>
+<tr>
+<td>RUNES</td>
+<td><code>count</code> runes: generated from <code>rune_seed</code>, or your own pictures (<code>custom_runes</code>, white on transparent, used in turn)</td>
+</tr>
+<tr>
+<td>TEXT</td>
+<td>your <code>text</code> written round the circle, repeated until the ring is full (<code>text_outward</code> turns the letters)</td>
+</tr>
+<tr>
+<td>POLYGON, STAR</td>
+<td><code>count</code> corners; a STAR skips <code>skip</code> corners per line (5 and 2: a pentagram)</td>
+</tr>
+<tr>
+<td>ORBIT</td>
+<td><code>count</code> small circles round the ring, each one a sigil of its own (<code>orbit_layers</code>), turning on itself</td>
+</tr>
+<tr>
+<td>SPOKES</td>
+<td><code>count</code> lines pointing at the centre, <code>mark_size</code> long</td>
+</tr>
+<tr>
+<td>DOTS</td>
+<td><code>count</code> small rings with a dot inside, <code>mark_size</code> wide</td>
+</tr>
+<tr>
+<td>BRACKETS</td>
+<td><code>count</code> arcs round the ring with their ends hooked inward, like frames round a word</td>
+</tr>
+</tbody>
+</table>
+<p>Every layer has a <code>radius</code> (a fraction of the sigil's radius, so the sigil scales as a
+whole), a <code>width</code>, a <code>spin</code> in turns per second, a starting angle <code>phase</code>, and its own
+colour if you want one. Changing the sigil's <code>radius</code>, <code>line_scale</code>, <code>additive</code> or a layer
+rebuilds it and ends a summon at once: to grow or pulse a seal, tween the node's <code>scale</code>.
+<code>unshaded</code> keeps it glowing under a CanvasModulate (a night scene). Or let the generator build it: set <code>gen_seed</code>, <code>complexity</code> (1: a
+few rings, 5: a grand seal with circles in orbit) and <code>style</code> (ARCANE, ANIME, TECH, RUNIC),
+then tick <code>generate_now</code>. The same seed always gives the same circle. In code:</p>
+<pre><code class="language-gdscript">func _ready() -&gt; void:
+    var seal := MagicSigil.new()
+    seal.radius = 260.0
+    seal.color = Color(1.0, 0.75, 0.35)
+    add_child(seal)
+    seal.generate(42, 5, MagicSigil.Style.ANIME)
+    # your words instead of the generated ones
+    for layer in seal.layers:
+        if layer.kind == SigilLayer.Kind.TEXT:
+            layer.text = &quot;BY THE NINE GATES OF ALMIOS   &quot;
+    seal.summon()                       # layer by layer from the centre, then `summoned`
+    await seal.summoned
+    await get_tree().create_timer(2.0).timeout
+    seal.dismiss(0.6, true)             # from the rim inward, then freed
+</code></pre>
+<p>Each layer is drawn once and only turned afterwards: 10 grand seals of 17 layers or more
+add 0.19 ms of GPU time per frame in Forward+ and 3.9 ms in Compatibility, and 0.3 ms of
+CPU to turn them (RTX 4070 Ti at 2865 MHz, 1600x900). A hidden sigil costs nothing. <code>line_scale</code> thickens every line, <code>glow</code> sets
+the soft light round them, <code>additive</code> off paints them like ink on a light background,
+<code>font</code> changes the letters of the text layers. <code>summon()</code> traces every line in, as a hand
+drawing the circle (rings go round, stars point to point, the text is written letter by
+letter, each layer lights up when it is done); turn <code>summon_draws</code> off for a plain fade.
+Tracing costs no more than the finished circle (10 grand seals, the whole frame, CPU
+and GPU: 2.0 ms while tracing, 2.1 ms at rest, Forward+).</p>
+<p><code>MagicSigil3D</code> puts one on the ground in 3D. It is a MagicCircle3D (projected on slopes
+and steps in Forward+ and Mobile, laid with rays in Compatibility, flat with <code>projected</code>
+off) with the same layers (<code>sigil_layers</code>), generator, <code>summon()</code> and <code>dismiss()</code>:</p>
+<pre><code class="language-gdscript">func _ready() -&gt; void:
+    var seal := MagicSigil3D.new()
+    seal.radius = 3.0                   # metres
+    add_child(seal)
+    seal.generate(7, 5, MagicSigil.Style.RUNIC)
+    seal.summon()
+</code></pre>
+<p>It draws the sigil into a texture of <code>texture_size</code> pixels (1024 by default), redrawn
+each frame while it is visible: 10 grand seals add 0.34 ms of GPU time in Forward+ and
+10.4 ms in Compatibility (so on the web, keep to one or two at once). Hidden, it costs
+nothing. <code>energy</code> sets how bright
+it is on the ground; the lines add light, as a glow would. <code>get_sigil()</code> gives the
+MagicSigil that draws it.</p>
+<p>The demo has a generator page (Tab twice from the home page): style, complexity, seed, your own
+text and your own rune pictures, colours, summon and dismiss. On the 3D page, G lays a
+new grand seal on the ground.</p>
+<hr />
+<h2 id="what-you-can-tune">What you can tune</h2>
+<p>Everything, grouped in the Inspector:</p>
+<ul>
+<li><strong>Colors</strong>: <code>circle_color</code>, <code>accent_color</code> (the vortex and the radar sweep, both off by default), <code>core_color</code>, <code>intensity</code> (overall brightness and opacity), <code>thickness</code></li>
+<li><strong>Rings</strong>: <code>rings</code> (count), <code>ring_outer</code>, <code>ring_gap</code>, <code>ring_dashes</code> (bright sparks running round the inner rings), <code>segments</code> (breaks the outer ring into arcs)</li>
+<li><strong>Runes</strong>: <code>rune_count</code>, <code>rune_radius</code>, <code>rune_size</code> (0 thin ticks, 1 fat blocks), <code>spokes</code>, <code>glyphs</code> (12 marching dots on a thin ring inside the runes; easiest to see with 1 or 2 rings)</li>
+<li><strong>Sigil</strong>: <code>sigil_type</code> (none, polygon, star), <code>sigil_sides</code>, <code>sigil_skip</code> (star only: 3 needs 7 sides, 4 needs 9), <code>sigil_radius</code></li>
+<li><strong>Core</strong>: <code>vortex</code> (spiral arms; try 1.2 with the portal preset), <code>vortex_arms</code> (needs <code>vortex</code> above 0), <code>radar</code> (radar sweep, it fades itself over a vortex), <code>core_glow</code></li>
+<li><strong>Anim</strong>: <code>speed</code> (every motion; 0 freezes the circle), <code>activation</code> (summon in and out), <code>spin</code> (rotation speed and direction), <code>aspect</code> (0 keeps the circle round on any rect; set it to 1 to squash a 2D circle into an ellipse with <code>scale.y</code>, for a ground circle seen from above), <code>time_offset</code> (shifts this circle's clock), <code>clock</code> (set by the nodes; -1 uses Godot's shader clock)</li>
+</ul>
+<p>Mix these and you get arcane circles, summoning seals, tech reticles, rune wheels,
+vortex cores and endless combinations, all from the one material.</p>
+<p>Good to know (presets used as they are, without the nodes above): the animation follows Godot's shader clock, which starts over every hour
+by default, so a circle left on screen for a full hour turns with a small jump at that
+moment. To push it further away, raise <strong>Project Settings &gt; Rendering &gt; Limits &gt; Time &gt;
+Time Rollover Secs</strong>. The shader clock also keeps running while the game is paused, and
+<code>speed</code> and <code>spin</code> multiply that clock, so change them in steps rather than tweening
+them (a tween makes the circle whirl); tween <code>activation</code> and the colours instead.
+Stars need at least 5 points: <code>sigil_skip</code> is kept under half of <code>sigil_sides</code>, so a
+3 or 4 point star, or a skip too high, draws the polygon instead of a broken star.
+<code>thickness</code> goes up to 10 for bold, stylised circles (rune blocks grow more slowly, so they never cover the rings).</p>
+<hr />
+<h2 id="license">License</h2>
+<p>See <code>LICENSE.txt</code>. Use in unlimited personal and commercial games, modify freely.
+Do not resell or redistribute the pack itself.</p>
+<h2 id="more-from-dimension-almios">More from Dimension Almios</h2>
+<p>Themed packs on dimensionalmios.itch.io: 2D FX Essentials (free), Elemental Combat
+FX, Aura &amp; Ambient FX, Water &amp; Liquids FX, Retro Display FX, Scene Transition FX, the
+Game Feel Kit and Nature 2D. Try the shaders live in the browser player on the free
+2D FX Essentials page.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

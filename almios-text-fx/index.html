@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Text FX - Godot 4 | Dimension Almios docs</title><meta name="description" content="Animated dialogue text in pure GDScript: a typewriter with 12 entrances for the letters, 22 living text effects written as BBCode tags, pauses, speed changes and events..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-text-fx/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Text FX - Godot 4 | Dimension Almios docs"><meta property="og:description" content="Animated dialogue text in pure GDScript: a typewriter with 12 entrances for the letters, 22 living text effects written as BBCode tags, pauses, speed changes and events..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-text-fx.jpg" width="630" height="500" alt="Cover of Text FX - Godot 4"><div><span class="tag">Paid pack</span><h1>Text FX - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-text-fx">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Animated dialogue text in pure GDScript: a typewriter with 12 entrances for the
+letters, 22 living text effects written as BBCode tags, pauses, speed changes and
+events written in the text itself, and a voice blip per letter. It works on a normal
+RichTextLabel, with your own fonts and theme. No C#, no plugin to enable.</p>
+<pre><code class="language-gdscript">$Dialogue.show_text(&quot;Hello [bounce]traveller[/bounce]... [pause=0.5]Watch [shout]out[/shout]!&quot;)
+</code></pre>
+<h2 id="install">Install</h2>
+<p>Copy <code>addons/almios_text_fx</code> into your project. Add a <strong>TextFXLabel</strong> node (it is a
+RichTextLabel) and call <code>show_text()</code>. To try everything first, open this folder as a
+project in Godot 4.3 or later and press F5.</p>
+<h2 id="ready-made-dialogue-box">Ready-made dialogue box</h2>
+<p><strong>TextFXDialogueBox</strong> is a complete box (portrait, speaker name, animated text, a bobbing
+"next" marker) that plays a list of lines. The player advances with a click, a touch or
+<code>ui_accept</code>; a click during a line shows the rest of it first. Size the box for your
+longest line: text past its bottom is not shown (keep lines short, or split a long one
+in two).</p>
+<pre><code class="language-gdscript">$DialogueBox.play([
+    {&quot;name&quot;: &quot;Mira&quot;, &quot;portrait&quot;: mira_face, &quot;text&quot;: &quot;Hello [bounce]traveller[/bounce]!&quot;},
+    {&quot;name&quot;: &quot;Aldric&quot;, &quot;portrait&quot;: aldric_face, &quot;text&quot;: &quot;[jitter]Is it safe?[/jitter]&quot;},
+    &quot;A line without a speaker.&quot;,
+])
+await $DialogueBox.conversation_finished
+</code></pre>
+<p>A line is a String, or a Dictionary with <code>text</code> and optional <code>name</code>, <code>portrait</code>, <code>flip</code>,
+<code>voice</code> and <code>speed</code>. Signals: <code>line_started</code>, <code>line_finished</code>, <code>text_event</code>,
+<code>conversation_finished</code>. Its text is a TextFXLabel you reach with <code>$DialogueBox.label</code>
+(entrance, voice, speed...). Settings: <code>advance_action</code>, <code>hide_when_finished</code>,
+<code>default_style</code> (turn it off to use your theme's PanelContainer style), <code>name_color</code>,
+<code>portrait_size</code>, <code>text_size</code>, <code>name_size</code>. The demo uses it.</p>
+<h3 id="questions-with-answers">Questions with answers</h3>
+<pre><code class="language-gdscript">var pick: int = await $DialogueBox.ask(&quot;Shall we go?&quot;, [&quot;Yes&quot;, &quot;Not yet&quot;])
+if pick == 0:
+    $DialogueBox.play([&quot;Then follow me.&quot;])
+</code></pre>
+<p>The question types like any line (a String or a line Dictionary, with a name and a
+portrait), then its answers appear under it: arrows and <code>ui_accept</code>, mouse or touch.
+<code>ask()</code> returns the index of the answer (also sent by the <code>choice_made</code> signal), or -1 if
+a <code>play()</code> or another <code>ask()</code> cut the question short. The box grows upward for the
+answers, then closes (or goes on with your next <code>play()</code>): <code>conversation_finished</code>
+follows unless you call <code>play()</code> right after the answer.</p>
+<h3 id="dialogues-in-a-text-file">Dialogues in a text file</h3>
+<p>Write the conversations in a plain <code>.txt</code> file, no code:</p>
+<pre><code># a comment
+Mira: Hello [bounce]traveller[/bounce]!
+Aldric (flip): [jitter]Is it safe?[/jitter]
+A line without a speaker.
+@speed 14
+Mira: This line types at 14 letters a second.
+</code></pre>
+<pre><code class="language-gdscript">var faces := {&quot;mira&quot;: mira_face, &quot;aldric&quot;: aldric_face}   # names in lower case
+$DialogueBox.play(TextFXDialogue.load_file(&quot;res://dialogue/forest.txt&quot;, faces))
+</code></pre>
+<p>A speaker is a short name before the first colon (no digits or punctuation, so
+"At 10:30 we leave." stays narration); a line that starts with <code>:</code> is always narration
+(<code>: Note: the bridge is out.</code>); <code>(flip)</code> mirrors the portrait; <code>@speed</code> sets the next
+line's speed. Every Text FX tag works. <code>TextFXDialogue.parse(text)</code> reads the same
+format from a String.</p>
+<p><strong>Exporting your game:</strong> Godot exports only resources, and a <code>.txt</code> file is not one. In
+Project &gt; Export &gt; Resources, add <code>*.txt</code> to "Filters to export non-resource files", or
+the dialogue files are missing from the exported game (<code>load_file()</code> then reports it).</p>
+<h3 id="player-options">Player options</h3>
+<p>Three settings shared by every box, for your options menu (they apply from the next line):</p>
+<pre><code class="language-gdscript">TextFXDialogueBox.speed_scale = 2.0     # text twice as fast
+TextFXDialogueBox.instant_text = true   # each line shown whole at once
+TextFXDialogueBox.auto_advance = 1.5    # go on by itself 1.5 s after a line (0 = off)
+</code></pre>
+<p>A question of <code>ask()</code> always waits for its answer.</p>
+<h3 id="translations">Translations</h3>
+<p>The box uses Godot's own system, the one most games use:
+- <strong>Dialogue files:</strong> next to <code>forest.txt</code>, write <code>forest.fr.txt</code>, <code>forest.de.txt</code>... (same
+  format, translated). <code>load_file()</code> reads the one of the current language
+  (<code>TranslationServer.set_locale("fr")</code>), else <code>forest.txt</code>. A locale like <code>fr_CA</code>
+  tries <code>forest.fr_CA.txt</code>, then <code>forest.fr.txt</code>.
+- <strong>Everything else</strong> (lines written in code, names, the answers of <code>ask()</code>) goes through
+  <code>tr()</code>: add a CSV or PO file in Project Settings &gt; Localization and the box shows the
+  translation. A CSV is a spreadsheet: one column for the keys or English text, one per
+  language. Tags stay in the translated text (<code>[bounce]Bonjour[/bounce]</code>).</p>
+<p>Changing the language during the game applies from the next line for texts that go
+through <code>tr()</code>; lines already read from a file stay in their language until the next
+<code>load_file()</code>. The demo switches
+between English and French (L, or the last answer of its question).</p>
+<p>Good to know:
+- A line's <code>speed</code> is in letters per second (the label's <code>characters_per_second</code>), for
+  that line only: the box's own speed and voice come back for the next line and the
+  next conversation. Inside a line, <code>[speed=2]</code> is a multiplier.
+- The box follows the pause like any node: if your game pauses the tree during
+  dialogue, set the box's <code>process_mode</code> to <code>Always</code>.
+- Translations with a TextFXLabel on its own: call <code>tr()</code> yourself
+  (<code>label.show_text(tr("NPC_HELLO"))</code>), because the text the label shows is wrapped in
+  its own reveal tag. The dialogue box does it for you.
+- Coming from the free Typewriter Lite? Change the node type to TextFXLabel: <code>show_text()</code>,
+  <code>skip()</code>, <code>is_typing()</code> and <code>typing_finished</code> work the same.</p>
+<h2 id="commands-removed-from-the-text-before-it-is-shown">Commands (removed from the text before it is shown)</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[pause=0.5]</code></td>
+<td>Waits half a second at this point.</td>
+</tr>
+<tr>
+<td><code>[speed=2]...[/speed]</code></td>
+<td>Types this part twice as fast (0.5 = half speed). They can be nested.</td>
+</tr>
+<tr>
+<td><code>[event=name]</code></td>
+<td>Emits <code>text_event("name")</code> when the typing reaches this point: shake the camera, play a sound, change a portrait.</td>
+</tr>
+</tbody>
+</table>
+<p>A short breath is added after <code>. ! ?</code> and after <code>, ; :</code> (see <code>sentence_pause</code>,
+<code>comma_pause</code>), but not inside "..." or "?!".</p>
+<h2 id="effects-they-stay-in-the-text-and-can-be-combined">Effects (they stay in the text and can be combined)</h2>
+<p>Every value is optional: <code>[bounce]</code> works as it is, <code>[bounce height=0.6 speed=2]</code> tunes it.
+Sizes are measured in font heights (the label's <code>normal_font_size</code>), so an effect looks
+the same at any size you give the label. Effects combine: <code>[spin][heartbeat]x[/heartbeat][/spin]</code>
+pulses and turns at the same time.</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Feels like</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[bounce]</code></td>
+<td>happy, excited: letters hop in turn and squash when they land</td>
+<td><code>height</code> 0.35, <code>speed</code> 1</td>
+</tr>
+<tr>
+<td><code>[float]</code></td>
+<td>dreamy, magic, underwater: a slow soft bob</td>
+<td><code>amp</code> 1, <code>speed</code> 1</td>
+</tr>
+<tr>
+<td><code>[jitter]</code></td>
+<td>fear, cold, anger held back: small nervous twitches</td>
+<td><code>amount</code> 1, <code>rate</code> 14</td>
+</tr>
+<tr>
+<td><code>[shout]</code></td>
+<td>yelling, impacts: big letters shaking hard</td>
+<td><code>size</code> 1.2, <code>amount</code> 1</td>
+</tr>
+<tr>
+<td><code>[swing]</code></td>
+<td>drunk, dizzy, sing-song: letters rock like pendulums</td>
+<td><code>angle</code> 14, <code>speed</code> 1</td>
+</tr>
+<tr>
+<td><code>[wobble]</code></td>
+<td>silly, gross, cartoon: jelly letters</td>
+<td><code>amount</code> 1, <code>speed</code> 1</td>
+</tr>
+<tr>
+<td><code>[glitch]</code></td>
+<td>machines, hackers: letters jump, split into cyan or magenta, turn into other characters</td>
+<td><code>amount</code> 1, <code>rate</code> 12</td>
+</tr>
+<tr>
+<td><code>[ghost]</code></td>
+<td>whispers, spirits: letters fade in and out and drift up</td>
+<td><code>amount</code> 1, <code>speed</code> 1</td>
+</tr>
+<tr>
+<td><code>[heartbeat]</code></td>
+<td>love, dread: the word swells twice per beat</td>
+<td><code>size</code> 1.15, <code>bpm</code> 70</td>
+</tr>
+<tr>
+<td><code>[prism]</code></td>
+<td>rewards, magic items: a rainbow with even brightness</td>
+<td><code>speed</code> 1, <code>spread</code> 0.08, <code>sat</code> 0.6</td>
+</tr>
+<tr>
+<td><code>[gradient]</code></td>
+<td>names, titles, rarities: a two-colour gradient, still or moving</td>
+<td><code>from</code> #ffd166, <code>to</code> #ef476f, <code>spread</code> 0.15, <code>speed</code> 0</td>
+</tr>
+<tr>
+<td><code>[sparkle]</code></td>
+<td>treasure, stars: letters catch the light one at a time</td>
+<td><code>rate</code> 1, <code>color</code> #ffffff</td>
+</tr>
+<tr>
+<td><code>[scramble]</code></td>
+<td>decoding, hacking: random characters settle on the real ones, left to right</td>
+<td><code>rate</code> 14, <code>settle</code> 0.6, <code>loop</code> 0</td>
+</tr>
+<tr>
+<td><code>[neon]</code></td>
+<td>a neon sign: bright tubes with a hum, stutters now and then, a tired letter dies</td>
+<td><code>color</code> #ff4fd8, <code>flicker</code> 1</td>
+</tr>
+<tr>
+<td><code>[spin]</code></td>
+<td>a spell, a lucky roll: a wave of full turns runs along the word, then rests</td>
+<td><code>speed</code> 1, <code>pause</code> 1</td>
+</tr>
+<tr>
+<td><code>[orbit]</code></td>
+<td>dizzy, dreaming: each letter drifts on a small circle</td>
+<td><code>radius</code> 0.08, <code>speed</code> 1</td>
+</tr>
+<tr>
+<td><code>[drip]</code></td>
+<td>horror, heat, slime: letters sag downward as if melting, then snap back</td>
+<td><code>amount</code> 1, <code>speed</code> 1</td>
+</tr>
+<tr>
+<td><code>[lean]</code></td>
+<td>sly, windy, a secret: a wave of slanting runs through the word</td>
+<td><code>angle</code> 12, <code>speed</code> 1</td>
+</tr>
+<tr>
+<td><code>[fire]</code></td>
+<td>anger, spells, danger: flickering yellow, orange and red letters</td>
+<td><code>speed</code> 1</td>
+</tr>
+<tr>
+<td><code>[quake]</code></td>
+<td>a heavy blow, a monster: the whole word shakes as one block</td>
+<td><code>amount</code> 1, <code>rate</code> 20</td>
+</tr>
+<tr>
+<td><code>[marquee]</code></td>
+<td>a prize, a title: a bulge travels along the word</td>
+<td><code>size</code> 1.3, <code>speed</code> 1, <code>length</code> 19 (letters the bulge runs over: raise it for longer titles)</td>
+</tr>
+<tr>
+<td><code>[flip]</code></td>
+<td>magic tricks, menus: letters flip over like cards</td>
+<td><code>speed</code> 1</td>
+</tr>
+</tbody>
+</table>
+<p>Godot's own tags (<code>[color]</code>, <code>[b]</code>, <code>[font_size]</code>, <code>[wave]</code>, <code>[shake]</code>...) keep working
+next to these.</p>
+<h2 id="entrances-how-each-letter-comes-in">Entrances (how each letter comes in)</h2>
+<p><code>reveal_style</code> in the Inspector: <strong>Fade, Rise, Pop, Drop, Slide, Wave, Spin, Instant,
+Stamp</strong> (lands from big with a squash), <strong>Flip</strong> (turns over like a card), <strong>Unfold</strong>
+(grows up from the baseline) and <strong>Scramble</strong> (random characters decode into the
+letter), with <code>reveal_duration</code>. <code>hide_text()</code> makes the letters leave with <code>hide_style</code>.</p>
+<h2 id="script-api">Script API</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>show_text(bbcode)</code></td>
+<td>Types a new line from the start.</td>
+</tr>
+<tr>
+<td><code>skip()</code></td>
+<td>Shows the rest at once (a click during a line). Remaining events still fire.</td>
+</tr>
+<tr>
+<td><code>is_typing()</code></td>
+<td>True while letters are still coming.</td>
+</tr>
+<tr>
+<td><code>hide_text()</code></td>
+<td>Letters leave, then <code>text_hidden</code> is emitted (a second call while they leave does nothing).</td>
+</tr>
+<tr>
+<td><code>get_typing_time()</code></td>
+<td>Seconds the whole line takes.</td>
+</tr>
+<tr>
+<td>signal <code>character_shown(index, character)</code></td>
+<td>Each letter as it appears (not spaces).</td>
+</tr>
+<tr>
+<td>signal <code>text_event(name)</code></td>
+<td>An <code>[event=name]</code> was reached.</td>
+</tr>
+<tr>
+<td>signal <code>typing_finished</code></td>
+<td>The last letter has appeared (after a final <code>[pause]</code>, if there is one).</td>
+</tr>
+<tr>
+<td>signal <code>text_hidden</code></td>
+<td>The letters have left after <code>hide_text()</code> (or a new <code>show_text()</code> cut it short).</td>
+</tr>
+</tbody>
+</table>
+<p>A typical dialogue box:</p>
+<pre><code class="language-gdscript">func _unhandled_input(event):
+    if event.is_action_pressed(&quot;ui_accept&quot;):
+        if $Dialogue.is_typing():
+            $Dialogue.skip()
+        else:
+            next_line()
+</code></pre>
+<h2 id="voice">Voice</h2>
+<p>Set <code>voice</code> to a short sound (a blip, a key click, a syllable). It plays for letters and
+digits in any script, Latin, Cyrillic, Japanese, Arabic... (not spaces or punctuation), every <code>voice_every</code> letters, with a random pitch
+(<code>voice_pitch_variation</code>) so it sounds like speech rather than a machine gun. Give each
+character their own sound and pitch range. The demo makes its blip in code, see
+<code>_make_blip()</code> in <code>demo/demo.gd</code>.</p>
+<p>A longer voice sound (a word, a mumble) is cut by the next blip. Tick <code>voice_overlap</code> and up
+to 6 blips play at once, each with its own pitch, so a long sound ends naturally; past 6 the
+oldest is cut (at the default speed and <code>voice_every</code>, 6 blips cover a sound of about 0.3 s:
+raise <code>voice_every</code> for longer ones). Off by default: nothing changes.</p>
+<h2 id="accessibility">Accessibility</h2>
+<p><code>motion_intensity</code> scales every movement (0 = letters stay still, colours remain). Wire it
+to your options menu.</p>
+<h2 id="performance">Performance</h2>
+<p>Every effect is measured in GDScript for speed: 20 dialogue boxes with 1440 animated letters
+in total cost about 1.7 ms per frame more than plain text (1.6 ms in Forward+; desktop
+CPU, RTX 4070 Ti at 2865 MHz, V-Sync off, 07/10).
+A usual dialogue box of 100 letters costs about 0.1 ms. Once a line is fully shown, if it has no
+animated Text FX tag, it costs nothing more than a plain label (10 still labels of 200
+letters: 0.16 ms per frame, the same as plain RichTextLabels).</p>
+<h2 id="your-own-effect">Your own effect</h2>
+<p>Extend <code>TextFXEffect</code> to get the font size (<code>em</code>), the accessibility <code>intensity</code>,
+<code>pivot()</code> (scale or rotate a letter around its centre, combined with other effects) and
+<code>since_shown(c)</code> (seconds since that letter appeared):</p>
+<pre><code class="language-gdscript">@tool
+extends TextFXEffect
+var bbcode := &quot;grow&quot;
+func _process_custom_fx(c: CharFXTransform) -&gt; bool:
+    var s := 1.0 + 0.2 * sin(c.elapsed_time * 4.0) * intensity
+    pivot(c, Vector2(s, s), 0.0)
+    return true
+</code></pre>
+<p>Then <code>$Dialogue.install_effect(preload("res://grow.gd").new())</code> before <code>show_text()</code> (the
+next line picks it up), or add it to <code>custom_effects</code> in the Inspector: the label then
+feeds it the font size and <code>motion_intensity</code>. Give each label its own copy of the effect
+(a new instance in code, or Make Unique on each label's effect in the Inspector): one
+shared instance takes the font size and the timings of whichever label used it last. Local
+to Scene is not enough for two labels of one scene: it only separates the copies of a scene
+instanced several times.</p>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Commands (<code>[pause]</code>, <code>[speed]</code>, <code>[event]</code>) are read by <code>show_text()</code>. In the editor
+  preview they show as plain text.</li>
+<li>Text set in the Inspector is typed when the scene starts (<code>type_on_ready</code>).</li>
+<li>Text in brackets that is not a tag (<code>Press [A] to jump</code>) is shown as it is, and typed
+  like the rest.</li>
+<li>Images (<code>[img]</code>) appear at once: Godot does not run text effects on images.</li>
+<li>The label does not clip its content by default, so bouncing or growing letters can
+  leave its box. Turn <code>clip_contents</code> back on if you need a hard edge.</li>
+</ul>
+<h2 id="compatibility">Compatibility</h2>
+<p>Godot 4.3 and later (tested on 4.3 and 4.7). Forward+, Mobile and Compatibility, desktop and web.</p>
+<h2 id="license">License</h2>
+<p>See LICENSE.txt. Made by Dimension Almios: https://dimensionalmios.itch.io</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rope and Cloth 2D | Dimension Almios docs</title><meta name="description" content="Ropes, chains, vines, cables, rope bridges, grappling hooks, capes, flags, banners, tails and hair for 2D games in Godot 4.3 and later."><link rel="canonical" href="https://dimensionalmios.github.io/almios-rope-cloth-2d/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Rope and Cloth 2D | Dimension Almios docs"><meta property="og:description" content="Ropes, chains, vines, cables, rope bridges, grappling hooks, capes, flags, banners, tails and hair for 2D games in Godot 4.3 and later."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-rope-cloth-2d.jpg" width="630" height="500" alt="Cover of Rope and Cloth 2D"><div><span class="tag">Paid pack</span><h1>Rope and Cloth 2D</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-rope-cloth-2d">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Ropes, chains, vines, cables, rope bridges, grappling hooks, capes, flags, banners, tails
+and hair for 2D games in Godot 4.3 and later. Two nodes, <code>Rope2D</code> and <code>Cloth2D</code>, simulated
+in pure GDScript: no binary, no plugin to compile, nothing platform-specific. Tested on
+Godot 4.3 and 4.7 with the Forward+, Mobile and Compatibility renderers, and in a Web
+export.</p>
+<h2 id="install">Install</h2>
+<p>Copy <code>addons/almios_rope_cloth</code> into your project. The nodes <code>Rope2D</code> and <code>Cloth2D</code>
+appear in the Add Node dialog. Enabling the plugin (Project Settings &gt; Plugins) is
+optional. The demo is <code>demo/main.tscn</code>.</p>
+<h2 id="a-rope-in-three-lines">A rope in three lines</h2>
+<p>Add a <code>Rope2D</code> where the rope is tied. It hangs down, swings, and draws itself.</p>
+<pre><code class="language-gdscript">var rope := Rope2D.new()
+rope.length = 240.0
+add_child(rope)
+</code></pre>
+<p>Tie its end to something with <code>end_anchor</code> (any Node2D: a lamp, a crate, the player):</p>
+<pre><code class="language-gdscript">var lamp_rope := Rope2D.new()
+lamp_rope.pattern = Rope2D.Pattern.CHAIN
+lamp_rope.length = 180.0
+add_child(lamp_rope)
+lamp_rope.end_anchor = lamp_rope.get_path_to($Lamp)
+</code></pre>
+<p>When the end anchor is a <code>RigidBody2D</code> or a <code>CharacterBody2D</code>, the rope holds it
+(<code>hold_end_body</code>): a crate swings on it, a player hangs from a grappling hook. The rope
+pulls only when it is taut, like a real one; a stretchy one (<code>stretch</code>) pulls like a
+spring, harder the further it is drawn (a bungee). A character holding the start of a
+rope that drags a <code>RigidBody2D</code> feels its weight: it walks slower while the rope pulls,
+more for a heavier load (a ball and chain), and is held back when the load cannot follow
+(the ball wedged under a step). A slack rope does not slow it down.</p>
+<h2 id="rope2d">Rope2D</h2>
+<p><strong>Shape</strong>
+- <code>length</code>, <code>segment_length</code> (smaller: smoother bends, more cost).
+- <code>bend_stiffness</code>: 0 and the default 0.1 a soft rope that coils as it falls, 0.5 a
+  stiff rope, 1 a cable that falls like a rod. Above 0.3 it costs more (30 ropes at 1:
+  about 4.2 ms instead of 1.6).
+- <code>stretch</code>: 0 never stretches (rope, chain); 0.3 and 0.6 a little (+6 %, +9 % under its
+  own weight), 1 a bungee (+30 %, more under a load).
+- <code>shape_memory</code>, <code>rest_angle</code>, <code>rest_curl</code>: keeps a shape of its own and only sways
+  (a tail, a ponytail, an antenna, a plant). The rest shape turns with the start
+  anchor, and mirrors when the anchor is flipped (<code>scale.x = -1</code>). The demo's ponytail,
+  fox tail and gallery tentacles all use it.</p>
+<p><strong>Anchors</strong>
+- <code>start_anchor</code> (empty: the node itself), <code>start_offset</code>, <code>start_pinned</code>. A rope added
+  as a child of a CharacterBody2D (a ball and chain on the hero) makes that character feel
+  the weight of a RigidBody2D at its end. A RigidBody2D at the start is not pulled: put it
+  at the end (<code>end_anchor</code>) instead.
+- <code>end_anchor</code>, <code>end_offset</code>, or <code>end_pinned</code> with a fixed <code>end_position</code>.
+- A new <code>start_offset</code> carries the rope along to the new tie point. An anchor that jumps
+  further than 100 pixels in one frame (a teleport, a respawn) carries the rope with it
+  instead of dragging it across the level; so does a cloth.</p>
+<p><strong>Walkable</strong> (a rope bridge, a slackline)
+- <code>walkable</code>: characters and bodies stand and walk on it, and it bends under their
+  weight (<code>body_weight</code>: on a deck that does not stretch it shapes the dip and the
+  bounce; add some <code>stretch</code> for a deeper sag). It adds an internal one-way StaticBody2D
+  on <code>walk_layer</code>.</p>
+<p><strong>Load</strong>
+- <code>hold_end_body</code>: the body at the end cannot go further than the rope allows.
+- <code>break_strain</code>: snaps when pulled longer than its length by this share (0.2: 20 %).
+  Emits <code>snapped</code>, then <code>cut_made</code>.</p>
+<p><strong>Rope contact</strong>
+- <code>collide_with_ropes</code>: ropes with it on push each other aside instead of passing through:
+  a rope dropped on a clothesline stays on it, chains swung into each other knock,
+  cut ropes heap up on the floor. Two ropes touch only when both have it on; the rope's
+  <code>width</code> is its thickness. Off by default.
+- One pass for all those ropes, once a physics tick. Only ropes whose boxes overlap a
+  moving one are looked at, so ropes apart from each other, or all asleep, cost next to
+  nothing. A rope fast enough to go through another between two passes is brought back
+  to the side it came from. Two ropes already crossed in an X are left so (as if one
+  passed in front of the other there), and a rope does not collide with itself.</p>
+<p><strong>Look</strong>
+- <code>style</code>: DETAILED (the default: a lit tube, braided strands), CEL (flat tones and an
+  outline), PIXEL (hard pixels, three tones, for low-resolution games). On a twisted rope
+  thinner than about 11 px the strands get longer, so the twist still reads at 6 px.
+- <code>pattern</code>: TWISTED, CABLE, CHAIN, VINE, SMOOTH (tails, hair, tentacles), PLANKS
+  (a bridge deck).
+- <code>smoothing</code>: draws the rope along a smooth curve through its points (drawing only).
+  With long segments (<code>segment_length</code> 20 and more, cheaper to simulate) it keeps the
+  rope round.
+- <code>width</code>, <code>end_width</code> (a tapered tail or vine), <code>color</code>, <code>tip_color</code> and <code>tip_length</code>
+  (a fox tail's white tip), <code>pattern_scale</code>. A free end is rounded off. After a cut,
+  each piece keeps its share of the taper and only the last one has the tip.
+- <code>exact_min_width</code> (off by default): a floor for thin ropes, about 1.5 screen pixels
+  (thinner breaks into dashes). On, that floor is 1.5 pixels at any camera zoom; off, it keeps the reading of
+  earlier versions: thicker when the camera zooms out (3.75 pixels at zoom 0.4), thinner
+  when it zooms in (0.75 pixels at zoom 2).
+- <code>pennant_spacing</code>, <code>pennant_size</code>, <code>pennant_colors</code>: pennants hanging along the rope
+  (festival bunting), turned with it and weighed down a little. Each one keeps its side
+  (they never flick across a rope hanging straight down), also on a cut piece. On a rope
+  lying on the ground they lie down.</p>
+<p><strong>Methods</strong>
+- <code>cut(i)</code>: cuts after point <code>i</code>, returns the new piece (it falls, or stays held by the
+  end anchor). <code>get_nearest_point(at, max_distance)</code> finds where to cut from a click.
+- <code>reel_to(length)</code>: changes the length without rebuilding (a winch, reeling in a hook).
+  A RigidBody2D held at the end comes up at the speed the rope is reeled in. The length
+  comes and goes at the start (the winch), or at the end when a CharacterBody2D holds it
+  (a grappling hook reeled in at the hand).
+- <code>impulse(at, velocity, radius)</code>: a gust, a sword swing, an explosion.
+- <code>get_point(i)</code>, <code>get_point_velocity(i)</code>, <code>get_point_count()</code>, <code>get_current_length()</code>.</p>
+<p>A grappling hook is a rope from the hit point to the player:</p>
+<pre><code class="language-gdscript">func fire_hook(hit: Vector2) -&gt; Rope2D:
+    var hook := Rope2D.new()
+    hook.position = get_parent().to_local(hit)   # (hit is a global point)
+    hook.length = hit.distance_to($Player.global_position)
+    get_parent().add_child(hook)
+    hook.end_anchor = hook.get_path_to($Player)
+    return hook   # reel with hook.reel_to(), let go with hook.queue_free()
+</code></pre>
+<h2 id="cloth2d">Cloth2D</h2>
+<p>A cape, a flag, a banner, a curtain, a sail. The cloth is simulated with a hidden depth,
+so it waves toward and away from the viewer and folds, and is drawn flat in 2D, lit from
+its real shape.</p>
+<ul>
+<li><code>pin</code>: TOP_EDGE (a cape, a banner), TOP_CORNERS (laundry on a line), LEFT_EDGE
+  (a flag on a pole), NONE (a falling sheet).</li>
+<li><code>size</code>, <code>grid</code> (points across and down: more is finer and costs more), <code>stiffness</code>
+  (0 silk, 1 canvas), <code>flare</code> (wider at the hem), <code>curve</code> (a cape round the shoulders).</li>
+<li><code>side_view</code>: for a side-view character. The sheet is turned into the screen (the
+  three-quarter view side-view games draw capes in) and hangs round the back of the
+  anchor, which faces +x. Off, the sheet faces the viewer (a banner, a cape seen from
+  the back).</li>
+<li><code>anchor</code>, <code>anchor_offset</code>: the node the pinned edge follows. A cape follows the
+  character, and turns when the character is flipped (<code>scale.x = -1</code>). Anchored to a
+  <code>Rope2D</code>, each pinned point is tied to the rope where it lies (laundry on a line by its
+  two corners, a banner along a garland) and follows it; cut the rope and each point
+  stays with its piece.</li>
+<li><code>color</code>, <code>back_color</code>, <code>fold_shading</code>, <code>texture</code> (a crest, a flag's picture).</li>
+<li><code>tear_strain</code>: tears where it is stretched past this share of its size (a banner in a
+  gale; a flag with no wind never tears by itself). <code>tear(at, radius)</code> tears it at a
+  point: call it along a sword's path to slash it. Emits <code>torn</code>. A tear follows the
+  cloth's grid: more points in <code>grid</code>, finer tears. A torn-off piece falls, piles up
+  where it lands (it stays in sight) and stays there: it no longer follows the anchor.</li>
+<li><code>self_collision</code> (off by default): the sheet does not pass through itself at normal
+  speeds (a point moving more than a thread in one step can still get through), its folds
+  stay one in front of the other (a flag hanging with no wind folded its edge through its
+  own face). It makes the cloth about 2.5 times as costly: turn it on for the cloths in
+  view that fold a lot, flags and banners.</li>
+</ul>
+<pre><code class="language-gdscript">var cape := Cloth2D.new()
+cape.size = Vector2(36, 60)
+cape.flare = 0.6
+cape.curve = 0.6
+cape.side_view = true
+add_child(cape)
+cape.anchor = cape.get_path_to($Hero/Shoulders)
+</code></pre>
+<p>Colour a cloth with <code>color</code> and <code>back_color</code>. <code>modulate</code> works as on any node (a hit
+flash, a pause menu dimming the scene, fading out with its alpha).</p>
+<h2 id="recipes">Recipes</h2>
+<p>Cut the rope under the mouse (the demo's left click), in a script on a Node2D, with your
+ropes in a group named "ropes":</p>
+<pre><code class="language-gdscript">extends Node2D
+
+func _unhandled_input(event: InputEvent) -&gt; void:
+    if event is InputEventMouseButton and event.pressed:
+        var at := get_global_mouse_position()
+        for rope in get_tree().get_nodes_in_group(&quot;ropes&quot;):
+            var i: int = rope.get_nearest_point(at, 20.0)
+            if i &gt; 0:
+                rope.cut(i)
+                return
+</code></pre>
+<p>Slash a banner along a sword's path (call it every frame of the swing):</p>
+<pre><code class="language-gdscript">func slash(banner: Cloth2D, from: Vector2, to: Vector2) -&gt; void:
+    var steps := maxi(int(from.distance_to(to) / 6.0), 1)
+    for k in steps + 1:
+        banner.tear(from.lerp(to, float(k) / float(steps)), 9.0)
+</code></pre>
+<p>A rope bridge between two posts that characters walk on:</p>
+<pre><code class="language-gdscript">func make_bridge(left: Node2D, right: Node2D) -&gt; Rope2D:
+    var deck := Rope2D.new()
+    deck.pattern = Rope2D.Pattern.PLANKS
+    deck.width = 14.0
+    deck.length = left.global_position.distance_to(right.global_position) * 1.03
+    deck.segment_length = 16.0
+    deck.walkable = true
+    left.add_child(deck)
+    deck.end_anchor = deck.get_path_to(right)
+    return deck
+</code></pre>
+<h2 id="shared-settings-both-nodes">Shared settings (both nodes)</h2>
+<p>Both nodes extend <code>VerletBody2D</code>, the shared simulation. It also shows in the Add Node
+dialog but does nothing on its own: add a <code>Rope2D</code> or a <code>Cloth2D</code>.</p>
+<ul>
+<li><strong>Motion</strong>: <code>gravity</code>, <code>wind</code>, <code>wind_gusts</code>, <code>damping</code> (0.6: settles at once, as in
+  honey), <code>iterations</code> (how true the lengths stay in a fast move: 1 is rubbery, 16 tight;
+  at rest a rope never stretches anyway), <code>step_rate</code> (60, 120 or 240 steps a second;
+  60 costs half and looks the same at rest).</li>
+<li><strong>Collision</strong>: <code>collision_mask</code> (points stop against physics bodies, so a rope wraps
+  around a corner), <code>collision_radius</code>, <code>friction</code> (it grows with how hard a point
+  presses on a surface, up to a few times its weight: a rope draped evenly over a peg
+  stays put, one hanging much longer on one side slides off, one hanging along a wall
+  slides down it; fabric grips more: on a cloth, <code>friction</code> 0 to 1 acts as 0.6 to 1),
+  <code>pushers</code> (nodes that push the points aside, like a player walking through vines; for
+  a tall body, put two or three of them down its height; the push is soft, so a vine
+  moves aside and hardly stretches) and <code>push_radius</code>. Keep <code>segment_length</code> under half
+  the size of the smallest box a rope wraps around: longer links can catch across its
+  corners.</li>
+<li><strong>Snags</strong>: a point caught on a collider while the rest goes on (a cape hem on a ledge
+  as the hero drops, a rope caught behind a crate) goes through the colliders for a
+  quarter of a second once a thread of a held cloth, or a whole rope, is pulled past
+  twice its length (more for a stretchy rope), and comes back to its anchor.
+  A cloth with a <code>tear_strain</code> under 1 tears first.</li>
+<li><strong>Sleep</strong>: <code>can_sleep</code> (no cost at rest). It wakes when an anchor moves or its node is
+  freed, on wind, an impulse, a pusher, a setting changed, and when a collider it rests
+  on or overlaps is freed, moves, is switched off, or a new one comes in (a box pulled
+  away, a crumbling floor, a character walking into it; TileMaps count too: tiles erased
+  or swapped for other tiles under it wake it). With
+  <code>collide_with_ropes</code>, a rope asleep on another rope wakes when that rope is cut, freed,
+  switched off or moves away, and when a rope hits it or is carried into it.
+  <code>pause_offscreen</code> (no cost off screen; it catches up with its anchors when it comes
+  back; a cut piece falling away pauses too), <code>offscreen_margin</code>.</li>
+<li><strong>Anchors</strong>: when an anchor node is freed, that end lets go and falls (a rope tied to a
+  crate that breaks, a cape whose wearer is removed); a <code>RigidBody2D</code> the rope held is
+  woken so it falls too.</li>
+<li>Time follows the game: it pauses with the tree and follows <code>Engine.time_scale</code>. A
+  body whose anchor (or the node itself, with no anchor) is or rides on a
+  <code>CharacterBody2D</code>, <code>RigidBody2D</code> or <code>AnimatableBody2D</code> steps in the physics step, with
+  its anchor (no shaking against a moving character at high frame rates); the others
+  step with the frames.</li>
+<li>Physics interpolation (Project Settings, Physics, Common): a rope or cloth tied to a
+  moving body is drawn where the body was at the last physics step, so with
+  interpolation on it can trail the body's drawn position by up to one step. Turn
+  interpolation off on that body (<code>physics_interpolation_mode</code> Off) to keep them together.</li>
+<li>Loose pieces settle: a cut rope standing on its end tips over, a torn-off piece of
+  cloth piles up on itself instead of folding flat out of sight, and a chain with a free
+  end ends on a whole link.</li>
+<li>The look of a style can be tuned on <code>get_style_material()</code> (shadow tint, outline,
+  strands, weave). A curtain looks sewn with <code>pleats</code> 6 on its cloth material (off by default; the
+  demo's Curtain scene shows it). Ropes of one style and pattern share that material (a chain with a
+free end gets a copy of its own, to draw whole links only). Set your own
+  <code>material</code> on the node to replace it.</li>
+</ul>
+<h2 id="cost">Cost</h2>
+<p>Measured on the CPU, Godot 4.7, a Ryzen 9 7950X desktop (one core runs the
+simulation). On the GPU, drawing costs about 0.02 to 0.05 ms in every style.
+- 30 ropes of 21 points, all swinging in the wind: 1.58 ms a frame of simulation at 120
+  steps a second (1.01 ms at 60), plus 0.31 ms to build their strips for drawing.
+- One cloth of 12 x 12 points in the wind: 0.59 ms (60 steps a second, its default),
+  plus 0.07 ms for drawing, and 0.04 ms each step it is folded in depth (its triangles
+  are put in order, back to front). A cloth of 8 x 8, a cape for example: 0.29 ms.
+- <code>self_collision</code> makes a cloth's step about 2.5 times as costly: 1.14 ms instead of
+  0.43 for a flag of 14 x 9 points, 0.64 instead of 0.23 for a cape of 6 x 10 (nothing
+  while it sleeps).
+- Collision with the physics world (<code>collision_mask</code>) adds about a third: 2.14 ms for
+  the same 30 ropes. It is off by default.
+- At rest: a sleeping rope or cloth costs about 2 microseconds a frame, with collision
+  (it keeps an eye on what it rests on), less without.
+- Rope contact (<code>collide_with_ropes</code>): nothing for ropes apart from each other or at rest
+  (a sleeping heap: about 8 microseconds a pass). The busiest test scene, 80 ropes
+  hanging over each other in the chaos case, all with contact: 1.6 ms a frame instead of
+  0.6 (simulation and drawing), because fewer of them fall asleep.
+- <code>smoothing</code> 1 roughly doubles the drawing cost (0.70 ms for the 30 ropes).
+- The whole demo level (15 ropes and cloths, the hero walking and swinging, the cape and
+  cut pieces colliding with the rocks): about 3.8 ms, simulation and drawing.
+- A rope or cloth at rest or off screen: nothing.</p>
+<p>For many ropes, prefer <code>step_rate</code> 60 and fewer points (<code>segment_length</code>).</p>
+<h2 id="demo">Demo</h2>
+<p><code>demo/main.tscn</code>: a cliff path in Almios.
+- A D (Q D on AZERTY) or the arrows walk, Space jumps.
+- The right mouse button fires the grappling hook at the ring that lights up (the one
+  in reach nearest the mouse). Up and Down reel, Space lets go.
+- The left mouse button cuts any rope; dragging with it held slashes the ropes it
+  crosses, the flag and the banner. F swings the hero's sword: whatever the blade crosses
+  is cut.
+- 1 2 3 switch the style, V the wind, Tab picks the object shown in the settings panel,
+  G opens the gallery, R resets, H hides the help and the panel.</p>
+<p><code>demo/gallery.tscn</code> (G from the level): a pendulum wave, a wrecking ball on a chain
+knocking over crates, a curtain pushed aside by a walker, moving tentacles, a swing on
+two ropes. Each scene is one short function in <code>demo/gallery.gd</code>, ready to copy.</p>
+<p><code>demo/examples.tscn</code> is set up in the Inspector only, with no code: a sign hanging on
+two ropes, a crate on a chain, a vine, a sheet pinned by two corners, festival bunting,
+a banner, a rope draped over pegs (collision), hair and a tail. Open it in the editor to
+see each setting.</p>
+<h2 id="support">Support</h2>
+<p>Questions and bug reports: the comments of the itch.io page (Dimension Almios).</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

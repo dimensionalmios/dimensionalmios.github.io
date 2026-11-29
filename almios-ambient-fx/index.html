@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aura &amp; Ambient FX - Shader Pack for Godot 4 | Dimension Almios docs</title><meta name="description" content="Ten animated effects for atmosphere and buffs: fire, smoke, an ember zone, a shield, a heal aura, god rays, ground fog, fireflies, falling leaves and snow."><link rel="canonical" href="https://dimensionalmios.github.io/almios-ambient-fx/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Aura &amp; Ambient FX - Shader Pack for Godot 4 | Dimension Almios docs"><meta property="og:description" content="Ten animated effects for atmosphere and buffs: fire, smoke, an ember zone, a shield, a heal aura, god rays, ground fog, fireflies, falling leaves and snow."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-ambient-fx.jpg" width="630" height="500" alt="Cover of Aura &amp; Ambient FX - Shader Pack for Godot 4"><div><span class="tag">Paid pack</span><h1>Aura &amp; Ambient FX - Shader Pack for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-ambient-fx">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Ten animated effects for atmosphere and buffs: <strong>fire, smoke, an ember zone, a
+shield, a heal aura, god rays, ground fog, fireflies, falling leaves and snow</strong>. Each one comes as a <strong>ready-made scene</strong> you drag
+into your project, resize and tune in the Inspector. Pure <code>canvas_item</code> shaders (plus
+particles for the ember zone): tiny, cheap to stack, and they run everywhere.</p>
+<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3 and 4.7 (Godot 4.3 and newer, Forward+,
+Mobile and Compatibility renderers).</p>
+<hr />
+<h2 id="install-one-step">Install (one step)</h2>
+<p>Copy the <code>shaders/</code> and <code>scenes/</code> folders into your project, side by side: at the root or in a folder of your own (<code>res://fx/ambient/</code>), the scenes find their shaders either way. That is it.</p>
+<h2 id="use-it-drag-and-drop">Use it (drag and drop)</h2>
+<p>Instance a scene from <code>scenes/</code>, move it, drag its handles to resize it and tweak
+the values in the Inspector. No material to wire up, no code.</p>
+<ul>
+<li><code>scenes/fire.tscn</code>, <code>scenes/smoke.tscn</code> - a plume; make the box tall.</li>
+<li><code>scenes/shield.tscn</code> - drop over the character. It stays round at <strong>any</strong> box size.</li>
+<li><code>scenes/heal_aura.tscn</code> - put it around the character with the <strong>feet at 12 % of the
+  box height from its bottom edge</strong> (the ground ring sits there; see <code>feet_level</code>).
+  For real depth, use <strong>two</strong> instances at the same place: one <strong>behind</strong> the character
+  with <code>draw_layer = 1</code> (back half) and one <strong>in front</strong> with <code>draw_layer = 2</code> (front
+  half). The ribbons then pass behind the character and come back in front of it.</li>
+<li><code>scenes/god_rays.tscn</code> - stretch it over the area you want lit; the beams keep their
+  angle at any size and the edges fade so it blends in.</li>
+<li><code>scenes/ember_zone.tscn</code> - drop where the heat should be (its origin sits at the
+  centre of the coal bed). It previews in the editor: change a value and you see it
+  at once.</li>
+<li><code>scenes/fog.tscn</code> - make the box wide and low and let its bottom go about 12 % of its
+  height below the ground line (the bank thins out in that last strip);
+  <code>height</code> sets how high the bank rises inside it. Draw it behind your characters
+  for a mist on the grass, or in front of them for a thick fog.</li>
+<li><code>scenes/fireflies.tscn</code> - stretch it over the area where they should wander (a
+  meadow, a clearing, around a character). <code>spacing</code> is in pixels, so a bigger box
+  simply holds more of them.</li>
+<li><code>scenes/leaves.tscn</code>, <code>scenes/snow.tscn</code> - stretch them over the screen or the
+  area. For full-screen weather, make the box a little larger than the screen so
+  the soft edges stay out of view. Both repeat seamlessly at any size.</li>
+<li>Fireflies, leaves and snow keep their size on screen when a Camera2D zooms. Tick
+  <code>world_units</code> to make them part of the world instead: zoom in and they grow, like
+  the rest of the level. It is meant for a rect placed in the level and sized to cover it
+  (in a CanvasLayer or under the camera the zoom never reaches the rect).
+  The same goes for the window: without <code>world_units</code> they are measured in screen pixels, so
+  with the canvas_items stretch mode a bigger window shows more of them, at the same size
+  each. With <code>world_units</code> the rect looks the same at any window size.</li>
+</ul>
+<p>Prefer to build it yourself? Add a <code>ColorRect</code>, give it a <code>ShaderMaterial</code> with the
+shader you want, and size it. The ready-made scenes are just that, pre-wired.</p>
+<p>Open <code>demo/</code> in Godot and press Play: a night camp built only from the ready-made
+scenes. <strong>Click the shield</strong> to hit it, press <strong>H</strong> to apply or remove the heal aura,
+<strong>F / S / A</strong> to cycle fire, shield and aura styles (every style is just a few
+Inspector values), <strong>G</strong> and <strong>L</strong> to toggle the fog and the fireflies, <strong>W</strong> to
+switch the weather between clear, falling leaves and snow, and <strong>R</strong> to reset everything.</p>
+<hr />
+<h2 id="the-effects">The effects</h2>
+<table>
+<thead>
+<tr>
+<th>Effect</th>
+<th>Put on</th>
+<th>What it does</th>
+<th>Key parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fire.gdshader</code></td>
+<td>ColorRect, bottom edge on the source</td>
+<td>Stylised fire: five tongues that lick in S-curves, small flames tearing off above them, optional wind, a warm glow that fades out inside the box, colour bands or soft blend</td>
+<td><code>speed</code>, <code>turbulence</code>, <code>width</code>, <code>stylize</code>, <code>color_hot</code>, <code>color_mid</code>, <code>color_cold</code>, <code>glow</code>, <code>wind</code>, <code>flamelets</code></td>
+</tr>
+<tr>
+<td><code>smoke.gdshader</code></td>
+<td>ColorRect, bottom centre on the source</td>
+<td>Billowing puffs that rise, swell, drift and break apart, overlapping in depth, each lit on one side</td>
+<td><code>speed</code>, <code>smoke_color</code>, <code>shadow_color</code>, <code>light_dir</code> (negative y = light from above), <code>density</code> (18 puffs at most, reached at 4.5), <code>billow</code>, <code>column_width</code>, <code>spread</code>, <code>drift</code>, <code>stylize</code></td>
+</tr>
+<tr>
+<td><code>ember_zone.tscn</code></td>
+<td>Instance in the world</td>
+<td>Hot ember zone: a flaring coal bed and warm red haze (shader) with rising sparks that cool and burn out into fine dust (particles); soft edges so it blends anywhere</td>
+<td><code>zone_width</code>, <code>zone_height</code>, <code>intensity</code>, <code>glow_color</code>, <code>atmos_color</code> (the haze above the embers), <code>spark_color</code> (the sparks and the hot coal cores), <code>spark_count</code>, <code>dust_count</code>, <code>add_light</code> (on a bright background: the glow adds light instead of tinting)</td>
+</tr>
+<tr>
+<td><code>shield.gdshader</code></td>
+<td>ColorRect over the character</td>
+<td>Hex energy bubble with a fresnel rim, scan sweep and an <strong>impact ripple</strong> you trigger from code; the interior stays clear</td>
+<td><code>speed</code>, <code>shield_color</code>, <code>opacity</code>, <code>rim_power</code>, <code>rim_intensity</code>, <code>hex_scale</code>, <code>hex_glow</code>, <code>scan_amount</code>, <code>hit_point</code>, <code>hit_age</code>, <code>hit_color</code></td>
+</tr>
+<tr>
+<td><code>heal_aura.gdshader</code></td>
+<td>ColorRect around the character</td>
+<td>A column of light rising from a ground ring, two spiralling ribbons and rising plus signs or stars; <code>shape</code> 0 gives a round orb instead (values between are for a tween)</td>
+<td><code>speed</code>, <code>heal_color</code>, <code>spark_color</code>, <code>intensity</code>, <code>shape</code>, <code>radius</code>, <code>ribbons</code>, <code>ground_ring</code>, <code>feet_level</code>, <code>draw_layer</code>, <code>ribbon_turns</code>, <code>ribbon_width</code>, <code>core_clear</code>, <code>symbol</code> (0 stars, 1 plus signs), <code>stylize</code>, <code>density</code>, <code>rise</code>, <code>sparkle_amount</code></td>
+</tr>
+<tr>
+<td><code>god_rays.gdshader</code></td>
+<td>ColorRect over the area</td>
+<td>Volumetric light shafts (still, with a slow brightness shimmer) and floating dust in three depth layers (drifts and wanders; <code>dust_amount</code> sets how many motes); <code>fan</code> makes a cone from an opening, edges fade so there is no hard border</td>
+<td><code>speed</code> (the shimmer only), <code>ray_color</code>, <code>intensity</code>, <code>angle</code>, <code>ray_count</code>, <code>sharpness</code>, <code>length_fade</code>, <code>fan</code>, <code>dust_amount</code>, <code>dust_size</code>, <code>dust_speed</code></td>
+</tr>
+<tr>
+<td><code>fog.gdshader</code></td>
+<td>ColorRect, wide and low, bottom on the ground</td>
+<td>A bank of mist in up to three layers that drift at their own speed and churn slowly; dense near the ground, torn into wisps at the top, soft edges all round</td>
+<td><code>speed</code>, <code>fog_color</code>, <code>density</code>, <code>height</code>, <code>layers</code>, <code>stylize</code>, <code>wisps</code>, <code>scale</code>, <code>direction</code></td>
+</tr>
+<tr>
+<td><code>fireflies.gdshader</code></td>
+<td>ColorRect over the area</td>
+<td>Small lights wandering slowly in two depths, each blinking at its own rhythm with a bright core and a wide glow; additive, so they light what is behind them</td>
+<td><code>speed</code>, <code>glow_color</code>, <code>count</code>, <code>size</code>, <code>blink</code>, <code>glow</code>, <code>intensity</code>, <code>spacing</code></td>
+</tr>
+<tr>
+<td><code>leaves.gdshader</code></td>
+<td>ColorRect over the area or the screen</td>
+<td>Falling leaves in three depths: they sway, spin and tumble (showing their darker back as they turn over), with a central vein and a stem; two colours mixed per leaf</td>
+<td><code>speed</code>, <code>density</code>, <code>fall_speed</code>, <code>wind</code>, <code>flutter</code>, <code>size</code>, <code>leaf_color_a</code>, <code>leaf_color_b</code></td>
+</tr>
+<tr>
+<td><code>snow.gdshader</code></td>
+<td>ColorRect over the area or the screen</td>
+<td>Snowfall in three parallax layers: small, dim, slow flakes far away, bigger and softer ones close up, all swaying and drifting with the wind</td>
+<td><code>speed</code>, <code>snow_color</code>, <code>density</code>, <code>fall_speed</code>, <code>wind</code>, <code>sway</code>, <code>flake_size</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Every look is a few values away.</strong> Fire, smoke, the heal aura and the fog have a
+<code>stylize</code> switch: 1 gives crisp colour bands that sit well with flat 2D art, 0 a soft, glowing
+blend. Colours are free, so the same fire is a campfire, a blue magic flame or a
+cursed green blaze. <code>wind</code> on the leaves and the snow is signed: positive blows to
+the right, negative to the left.</p>
+<p>The shaders draw everything themselves from the <code>ColorRect</code>'s UVs, so a plain
+<code>ColorRect</code> is all you need. <code>shield</code>, <code>heal_aura</code>, <code>god_rays</code> and <code>fog</code> keep their shapes
+on a rect of any proportions on their own (<code>aspect</code> 0); set <code>aspect</code> (width / height)
+only to force a value.</p>
+<h3 id="driving-them-from-code">Driving them from code</h3>
+<p>Every effect animates on its own via <code>TIME</code>. To fade a shield or aura in and out on
+a buff, tween a parameter:</p>
+<pre><code class="language-gdscript"># Raise a heal aura (tween back to 0.0 when the buff ends). With the two instances for
+# depth (behind and in front), tween both, or one half stays lit.
+func raise_aura() -&gt; void:
+    var tw := create_tween().set_parallel()
+    for aura in [$AuraBack, $AuraFront]:
+        var mat := (aura as CanvasItem).material as ShaderMaterial
+        mat.set_shader_parameter(&quot;intensity&quot;, 0.0)
+        tw.tween_property(mat, &quot;shader_parameter/intensity&quot;, 1.0, 0.3)
+
+# Something hits the shield at a world position: ripple from that point.
+func hit_shield(world_pos: Vector2) -&gt; void:
+    # in the shield's own space, so a flipped, scaled or rotated character works too
+    var local: Vector2 = $Shield.get_global_transform().affine_inverse() * world_pos
+    var size: Vector2 = $Shield.size
+    var m := $Shield.material as ShaderMaterial
+    # -1..1 across the bubble (it fills 92 % of the box's shorter side)
+    var radius := minf(size.x, size.y) * 0.5 * 0.92
+    m.set_shader_parameter(&quot;hit_point&quot;, (local - size * 0.5) / radius)
+    create_tween().tween_method(func(v): m.set_shader_parameter(&quot;hit_age&quot;, v), 0.0, 1.0, 0.7)
+</code></pre>
+<p>Every effect also follows the node's <code>modulate</code>, so fading weather in or out is
+one line: <code>create_tween().tween_property($Snow, "modulate:a", 1.0, 1.5)</code>.</p>
+<p>For fire and smoke, scale the <code>ColorRect</code> to grow or shrink the plume; for the ember
+zone, set <code>zone_width</code> / <code>zone_height</code> and <code>spark_count</code>.
+Each <code>ColorRect</code> instance needs its own material to be tuned independently
+(every instance of a scene already has its own material; <code>material.duplicate()</code> in code for a node you build yourself).</p>
+<p>The effects follow Godot's shader clock: they keep moving while the game is paused (the
+ember zone's sparks and dust are particles: they stop on pause and follow the time
+scale), and
+after an hour of play everything gives one small jump as the clock starts over. For
+sessions of a few hours raise <strong>Project Settings &gt; Rendering &gt; Limits &gt; Time &gt; Time Rollover
+Secs</strong> (much longer and the slow, fine motions start to move in steps).</p>
+<hr />
+<p>Two copies of the same effect at the same size move in step (two torches, two shields).
+Give each a different <code>time_offset</code> (seconds, any value) and they no longer do; at 0 (the
+default) nothing changes.</p>
+<p>Godot's shader clock (TIME) starts again from 0 every hour, so an effect left on screen
+for more than an hour jumps once. If your game can run that long (a menu, an idle
+game), add one <code>AmbientClock</code> node (<code>scenes/ambient_clock.gd</code>) and put the effects in its
+group, <code>ambient_fx</code> (the effect's ColorRect, or the EmberZone node): they then run on a
+clock that pauses with the game, follows <code>Engine.time_scale</code> and starts again only every
+10 hours (<code>wrap_after</code>: past that, a 32-bit clock makes the fastest motions step, first
+in the fire and the heal aura; with an effect's <code>speed</code> above 1, divide <code>wrap_after</code> by
+it). Freed,
+it hands the effects back to TIME. Without it nothing changes.</p>
+<p>In a night scene darkened by a <code>CanvasModulate</code>, the fire, fireflies, god rays, heal aura
+and shield are darkened like everything else. To keep one glowing, add
+<code>render_mode unshaded;</code> on the line after <code>shader_type canvas_item;</code> in a copy of its
+shader. The EmberZone builds its sparks and glow in code, so it takes two lines in a copy
+of its files: in <code>scenes/ember_zone.gd</code>, <code>cim.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED</code>
+in <code>_additive()</code> (the sparks), and for the glow <code>render_mode unshaded;</code> after the first
+line of <code>ember_zone.gdshader</code> (<code>render_mode blend_add, unshaded;</code> in <code>ember_zone_add.gdshader</code>,
+used with <code>add_light</code>).</p>
+<h2 id="credits">Credits</h2>
+<p>Everything in this pack, including the example scenes, is original work by Dimension
+Almios. No third-party assets are included. See <code>CREDITS.txt</code>.</p>
+<h2 id="license">License</h2>
+<p>See <code>LICENSE.txt</code>. Use in unlimited personal and commercial games, modify freely.
+Do not resell or redistribute the pack itself.</p>
+<h2 id="more-from-dimension-almios">More from Dimension Almios</h2>
+<p>Try the whole catalog live in your browser on the free <strong>2D FX Essentials</strong> page.
+Follow for new packs.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

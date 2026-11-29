@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Typewriter Lite (free) - Godot 4 | Dimension Almios docs</title><meta name="description" content="Dialogue text that types itself letter by letter, each letter rising and fading in, with a natural rhythm. One node, one line. Made by Dimension Almios, MIT licence."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-typewriter/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Typewriter Lite (free) - Godot 4 | Dimension Almios docs"><meta property="og:description" content="Dialogue text that types itself letter by letter, each letter rising and fading in, with a natural rhythm. One node, one line. Made by Dimension Almios, MIT licence."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-typewriter.jpg" width="630" height="500" alt="Cover of Typewriter Lite (free) - Godot 4"><div><span class="tag free">Free</span><h1>Typewriter Lite (free) - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-typewriter">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Dialogue text that types itself letter by letter, each letter rising and fading in,
+with a natural rhythm. One node, one line. Made by Dimension Almios, MIT licence.</p>
+<pre><code class="language-gdscript">$Dialogue.show_text(&quot;Hello there... [pause=0.5]Welcome!&quot;)
+</code></pre>
+<h2 id="install">Install</h2>
+<p>Copy <code>addons/almios_typewriter</code> into your project and add a <strong>TypewriterLabel</strong> node
+(it is a RichTextLabel: your fonts, theme and BBCode keep working). To try it first,
+open this folder as a project in Godot 4.3 or later and press F5.</p>
+<h2 id="commands-removed-from-the-text-before-it-is-shown">Commands (removed from the text before it is shown)</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[pause=0.5]</code></td>
+<td>Waits half a second at this point.</td>
+</tr>
+<tr>
+<td><code>[speed=2]...[/speed]</code></td>
+<td>Types this part twice as fast (0.5 = half speed).</td>
+</tr>
+</tbody>
+</table>
+<p>A short breath is added after <code>. ! ?</code> and after <code>, ; :</code>, but not inside "...".</p>
+<h2 id="script">Script</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>show_text(bbcode)</code></td>
+<td>Types a new line from the start.</td>
+</tr>
+<tr>
+<td><code>skip()</code></td>
+<td>Shows the rest at once (a click during a line).</td>
+</tr>
+<tr>
+<td><code>is_typing()</code></td>
+<td>True while letters are still coming.</td>
+</tr>
+<tr>
+<td>signal <code>typing_finished</code></td>
+<td>The last letter has appeared (after a final <code>[pause]</code>, if any).</td>
+</tr>
+</tbody>
+</table>
+<p>Settings: <code>characters_per_second</code>, <code>sentence_pause</code>, <code>comma_pause</code>, <code>reveal_duration</code>,
+<code>type_on_ready</code> (types the text set in the Inspector when the scene starts).</p>
+<h2 id="want-more">Want more?</h2>
+<p><strong>Text FX</strong> is the full version: 22 living text effects written as tags (bounce, shout,
+glitch, ghost, heartbeat, prism (a rainbow), neon, fire...), 12 letter entrances, <code>[event=name]</code> in the text to
+trigger your game, voice blips, accessibility settings and a ready dialogue box with
+portraits. https://dimensionalmios.itch.io/almios-text-fx</p>
+<h2 id="compatibility">Compatibility</h2>
+<p>Godot 4.3 and newer (tested on 4.3 and 4.7). Forward+, Mobile and Compatibility
+renderers, desktop and web.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

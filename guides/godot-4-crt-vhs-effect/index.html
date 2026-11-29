@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How to make a CRT or VHS screen effect in Godot 4 | Dimension Almios docs</title><meta name="description" content="Put a full-screen ColorRect on a top CanvasLayer and give it a canvas_item shader that reads hint_screen_texture."><link rel="canonical" href="https://dimensionalmios.github.io/guides/godot-4-crt-vhs-effect/"><link rel="stylesheet" href="../../style.css"><meta property="og:title" content="How to make a CRT or VHS screen effect in Godot 4 | Dimension Almios docs"><meta property="og:description" content="Put a full-screen ColorRect on a top CanvasLayer and give it a canvas_item shader that reads hint_screen_texture."></head><body><header class="top"><div><a class="brand" href="../../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><h1>How to make a CRT or VHS screen effect in Godot 4</h1>
+<p>Put a full-screen <code>ColorRect</code> on a top <code>CanvasLayer</code> and give it a <code>canvas_item</code> shader that reads <code>hint_screen_texture</code>. The shader bends the picture, splits the colour channels slightly and darkens every other line.</p>
+<p>The script below builds the layer, the rect and the shader from code, so you can paste it on a node in your main scene without making any resource files.</p>
+<pre><code class="language-gdscript">extends CanvasLayer
+
+const CRT_SHADER := &quot;&quot;&quot;
+shader_type canvas_item;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
+uniform float curvature = 0.1;
+uniform float scanline = 0.3;
+uniform float aberration = 0.002;
+uniform float lines = 360.0;
+
+void fragment() {
+    vec2 p = SCREEN_UV * 2.0 - 1.0;
+    p *= 1.0 + dot(p, p) * curvature;
+    vec2 uv = p * 0.5 + 0.5;
+    float r = texture(screen_tex, uv + vec2(aberration, 0.0)).r;
+    float g = texture(screen_tex, uv).g;
+    float b = texture(screen_tex, uv - vec2(aberration, 0.0)).b;
+    vec3 col = vec3(r, g, b);
+    col *= 1.0 - scanline * (0.5 + 0.5 * sin(uv.y * lines * 6.28318));
+    vec2 inside = step(abs(p), vec2(1.0));
+    COLOR = vec4(col * inside.x * inside.y, 1.0);
+}
+&quot;&quot;&quot;
+
+func _ready() -&gt; void:
+    layer = 100
+    var shader := Shader.new()
+    shader.code = CRT_SHADER
+    var rect := ColorRect.new()
+    rect.material = ShaderMaterial.new()
+    (rect.material as ShaderMaterial).shader = shader
+    rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+    add_child(rect)
+</code></pre>
+<p>What each part does:</p>
+<ul>
+<li><code>curvature</code> pushes the sampling point outward toward the corners, which bends the picture like glass. Outside the bent edge the shader paints black.</li>
+<li><code>aberration</code> reads red and blue from slightly shifted positions. 0.002 is about 2 pixels on a 1000 pixel wide screen.</li>
+<li><code>lines</code> is the number of dark and light line pairs over the screen height. Match it to your game's pixel rows for pixel art.</li>
+<li><code>mouse_filter</code> set to ignore keeps your buttons clickable.</li>
+</ul>
+<p>For a VHS look, keep the same structure and add a horizontal offset to <code>uv.x</code> that changes per line and with <code>TIME</code>, a slow band that rolls down the screen, and some noise. It is the same layer, only a different shader.</p>
+<p>On a very bent screen the cursor and what it points at drift apart near the edges, because only the picture is bent. Keep the curvature low if your game is mouse driven.</p>
+<h2>With Retro Display FX</h2>
+<p>Retro Display FX by Dimension Almios has ten full-screen effects: CRT, Game Boy, VHS, dither, glitch, LCD, composite, arcade, palette and terminal. Add a <code>RetroScreen</code> node to your main scene and pick the <code>effect</code> in the Inspector, or from code:</p>
+<p><code>var retro := RetroScreen.new()</code>, then <code>retro.effect = RetroScreen.Effect.CRT</code>, <code>add_child(retro)</code>.</p>
+<p>Settings such as <code>curvature</code>, <code>scanline</code> and <code>aberration</code> are in the Inspector. CRT costs about 0.04 ms per frame at 1280x720 (RTX 4070 Ti). Tested on Godot 4.3 and 4.7.</p>
+<p><a class="btn" href="https://dimensionalmios.itch.io/almios-retro-display-fx">See it on itch.io</a></p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

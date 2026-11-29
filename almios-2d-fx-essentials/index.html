@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2D FX Essentials - Shader Pack for Godot 4 | Dimension Almios docs</title><meta name="description" content="Nine drag-and-drop canvas_item shaders that cover the effects almost every 2D game needs: outline, dissolve, hit flash, shine, grayscale, tint, pixelate, wind and..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-2d-fx-essentials/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="2D FX Essentials - Shader Pack for Godot 4 | Dimension Almios docs"><meta property="og:description" content="Nine drag-and-drop canvas_item shaders that cover the effects almost every 2D game needs: outline, dissolve, hit flash, shine, grayscale, tint, pixelate, wind and..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-2d-fx-essentials.jpg" width="630" height="500" alt="Cover of 2D FX Essentials - Shader Pack for Godot 4"><div><span class="tag free">Free</span><h1>2D FX Essentials - Shader Pack for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-2d-fx-essentials">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Nine drag-and-drop <code>canvas_item</code> shaders that cover the effects almost every 2D
+game needs: outline, dissolve, hit flash, shine, grayscale, tint, pixelate, wind
+and silhouette. No setup, no dependencies: assign a shader to any <code>Sprite2D</code>,
+<code>TextureRect</code> or <code>AnimatedSprite2D</code> and tune it in the Inspector.</p>
+<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3 and 4.7 (Godot 4.3 and newer).</p>
+<hr />
+<h2 id="install">Install</h2>
+<ol>
+<li>Copy the <code>shaders/</code> folder into your Godot project.</li>
+<li>Select a node with a texture (<code>Sprite2D</code>, <code>TextureRect</code>, <code>AnimatedSprite2D</code>...).</li>
+<li>In the inspector: <strong>CanvasItem &gt; Material &gt; New ShaderMaterial</strong>, then open it
+   and set <strong>Shader &gt; Load</strong> to the <code>.gdshader</code> you want.</li>
+<li>Tweak the <strong>Shader Parameters</strong> shown in the inspector.</li>
+</ol>
+<p>To animate a parameter from code:</p>
+<pre><code class="language-gdscript"># Example: a punchy hit flash when the player takes damage.
+var mat := $Sprite2D.material as ShaderMaterial
+mat.set_shader_parameter(&quot;pattern&quot;, 1.0)          # 1 = Punch (see hit_flash below)
+mat.set_shader_parameter(&quot;progress&quot;, 0.0)
+create_tween().tween_property(mat, &quot;shader_parameter/progress&quot;, 1.0, 0.25)
+</code></pre>
+<p>A runnable showcase is in <code>demo/</code>: open it in Godot and press Play.</p>
+<p><strong>Several sprites with the same material</strong> (enemies made from one scene) flash and
+dissolve together: tick <strong>Resource &gt; Local To Scene</strong> on the material, or call
+<code>material = material.duplicate()</code> in <code>_ready()</code>, so each one has its own.</p>
+<p><strong>Sprite sheets</strong> (<code>hframes</code> / <code>vframes</code>, AnimatedSprite2D frames cut from one sheet): set
+<code>sheet_frames</code> on Dissolve, Shine and Wind to the sheet's columns and rows (for example
+<code>Vector2(8, 1)</code>), and they work per frame. Set <code>sheet_frames</code> on Pixelate too, or
+its blocks count from the corner of the whole sheet and shift a little from frame to frame
+(on frames whose size is not a multiple of <code>amount</code>). A sprite cut from a packed atlas with <code>region</code> (not a grid) is not
+covered: give Wind, Dissolve and Shine a texture of their own. Wind needs some transparent room on both sides of the sprite
+(<code>strength</code> times its width), or the sway is cut at its edge.</p>
+<p><strong>Starting values:</strong> Dissolve starts half dissolved (<code>dissolve</code> 0.5) and Shine with its
+band in the middle (<code>progress</code> 0.55), so you see them at once in the editor. For a death
+or a pickup that plays later, set them to 0 and -0.5 on the material before the game
+starts. Wind, the pulse of Shine and its automatic sweep keep moving while the game is
+paused.</p>
+<hr />
+<h2 id="the-shaders">The shaders</h2>
+<h3 id="outlinegdshader">outline.gdshader</h3>
+<p>Smooth, anti-aliased border around the sprite silhouette.
+- <code>outline_color</code> (Color), <code>outline_width</code> (0-8, in texture pixels).
+- <code>softness</code> (0-1): 0 gives a hard edge, higher a gentler falloff.</p>
+<blockquote>
+<p>Give the sprite texture a few pixels of transparent padding so the outline has
+room. With a sprite sheet (<code>hframes</code>/<code>vframes</code>, an atlas region, or
+AnimatedSprite2D frames cut from one sheet), each frame needs that padding inside
+its own cell: the shaders read the texture around the pixel, and without padding
+they would pick up the neighbouring frame.</p>
+</blockquote>
+<h3 id="dissolvegdshader">dissolve.gdshader</h3>
+<p>Disintegration with organic, curly holes and a glowing burn edge. Animate <code>dissolve</code>
+from 0 to 1: at 1 the sprite is completely gone.
+- <code>dissolve</code> (0-1): how much has burnt away.
+- <code>noise_scale</code>: how fine the burnt patches are (higher: smaller patches). <code>warp</code>: how curly their edges are.
+- <code>sweep</code> (0-1), <code>sweep_angle</code>: burn from one side toward the other instead of all
+  over at once (0 everywhere, 1 a pure sweep).
+- <code>edge_width</code>, <code>edge_color</code>, <code>edge_hot</code>: the glowing rim, from its outer colour to
+  its white-hot line.</p>
+<h3 id="hit_flashgdshader">hit_flash.gdshader</h3>
+<p>Damage / hit feedback with a real rhythm. Pick a <code>pattern</code>, then tween <code>progress</code>
+from 0 to 1 on each hit (0.2 to 0.4 s feels good).
+- <code>pattern</code>: 0 Manual (you drive <code>flash_amount</code> yourself), 1 Punch (instant, then
+  fades), 2 Blink (one very brief flash), 3 Double (two quick flashes), 4 Strobe
+  (<code>blinks</code> flashes that fade out), 5 Pulse (loops at <code>pulse_speed</code>, ignores
+  <code>progress</code>).
+- <code>flash_color</code> (Color), <code>flash_amount</code> (0-1): colour and strength.
+- <code>edge_glow</code> (0-1): a brighter rim while flashing.</p>
+<h3 id="shinegdshader">shine.gdshader</h3>
+<p>Glint sweep for items, cards, UI and collectibles. Animate <code>progress</code> from 0 (the
+bands have not reached the sprite) to 1 (they have left it), at any angle, or set
+<code>auto_speed</code> and it sweeps on its own.
+- <code>shine_color</code>, <code>progress</code>, <code>width</code>, <code>angle</code>, <code>intensity</code>.
+- <code>bands</code> (1-3), <code>band_gap</code>, <code>band_falloff</code>: extra parallel bands, thinner and
+  fainter.
+- <code>hardness</code> (0 soft glow, 1 crisp stylised stripe), <code>tail_color</code> (colour at the
+  edges of the band).
+- <code>auto_speed</code> (sweeps per second, 0 = use <code>progress</code>), <code>auto_pause</code> (seconds
+  between sweeps).</p>
+<h3 id="grayscalegdshader">grayscale.gdshader</h3>
+<p>Desaturate for frozen / disabled / stunned states.
+- <code>amount</code> (0-1), <code>brightness</code> (0-2).</p>
+<h3 id="tintgdshader">tint.gdshader</h3>
+<p>Recolor for team colors, day/night, poison or fire washes.
+- <code>tint_color</code> (Color), <code>amount</code> (0-1), <code>multiply_mode</code> (on keeps the sprite's
+  shading, off paints a flat colour).</p>
+<h3 id="pixelategdshader">pixelate.gdshader</h3>
+<p>Mosaic a sprite: retro looks, censor blocks, or a pixelate transition.
+- <code>amount</code> (1-32): block size in texture pixels. Animate it to dissolve into pixels.</p>
+<h3 id="silhouettegdshader">silhouette.gdshader</h3>
+<p>Solid-colour silhouette. A bright fill makes an X-ray "seen through walls" view;
+black at about 45% alpha on a squashed duplicate makes a drop shadow.
+- <code>fill_color</code> (Color), <code>softness</code> (0.5-3), <code>amount</code> (0-1, tween it to fade the
+  silhouette in and out).</p>
+<h3 id="windgdshader">wind.gdshader</h3>
+<p>Gentle sway for foliage, flags, hair and banners. The top sways most.
+- <code>strength</code> (0-0.15), <code>speed</code>. It animates on its own.
+- <code>position_phase</code> (0-1, 0 by default): shifts each sprite's sway by where it stands, so a
+  row of bushes sharing one material does not sway in step.</p>
+<hr />
+<h2 id="license">License</h2>
+<p>See <code>LICENSE.txt</code>. Short version: free to use in your own personal and
+commercial games, modify freely. Please don't resell or redistribute the pack
+itself.</p>
+<h2 id="more-from-dimension-almios">More from Dimension Almios</h2>
+<p>Liked these? The next step for each shader, on dimensionalmios.itch.io:
+- Tint, Dissolve: <strong>Elemental Combat FX</strong>, nine status effects ready to use (burn, frost,
+  electric, poison, petrify, curse...) plus a shockwave.
+  https://dimensionalmios.itch.io/almios-elemental-combat-fx
+- Hit Flash: the <strong>Game Feel Kit</strong>, hitstop, screen shake, squash, sparks and damage
+  numbers in one line per hit. https://dimensionalmios.itch.io/almios-game-feel-kit
+- Wind: <strong>Rope and Cloth 2D</strong>, real ropes, chains, capes and flags that move with the
+  wind. https://dimensionalmios.itch.io/almios-rope-cloth-2d</p>
+<p>And more: Aura &amp; Ambient FX, Water &amp; Liquids FX, Retro Display FX, Magic Circle FX,
+Scene Transition FX, Lightning FX, Trails FX, Text FX, Surface Marks FX and Nature 2D.</p>
+<p>Found a bug or have a request? Leave a comment on the itch.io page.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

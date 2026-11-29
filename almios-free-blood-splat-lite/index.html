@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Blood Splat Lite - Godot 4 (free) | Dimension Almios docs</title><meta name="description" content="Blood that stays on the floor in 2D: splats thrown along the hit, droplets, and pools that spread under a body."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-blood-splat-lite/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Blood Splat Lite - Godot 4 (free) | Dimension Almios docs"><meta property="og:description" content="Blood that stays on the floor in 2D: splats thrown along the hit, droplets, and pools that spread under a body."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-blood-splat-lite.jpg" width="630" height="500" alt="Cover of Blood Splat Lite - Godot 4 (free)"><div><span class="tag free">Free</span><h1>Blood Splat Lite - Godot 4 (free)</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-blood-splat-lite">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Blood that stays on the floor in 2D: splats thrown along the hit, droplets, and pools
+that spread under a body. The marks are painted into tiles that the GPU never clears,
+so there is no limit on how many you make and nothing to pay per frame once drawn.</p>
+<pre><code class="language-gdscript">$Splatter.splat(enemy.global_position, bullet_direction)
+$Splatter.pool(enemy.global_position)
+</code></pre>
+<h2 id="install">Install</h2>
+<p>Copy <code>addons/almios_blood_splat_lite</code> into your project. No plugin to enable. To try it
+first, open this folder as a project in Godot 4.3 or later and press F5.</p>
+<ol>
+<li>Add a <strong>BloodSplatLayer2D</strong> between your floor and your characters (after the floor and
+   before the characters in the scene tree, or with a lower <code>z_index</code>).</li>
+<li>Add a <strong>BloodSplatter2D</strong> anywhere and call <code>splat(at, direction, strength)</code> when
+   something is hit, <code>pool(at)</code> when it stays down. It finds the layer by itself; set
+   its <code>layer</code> to pick another one.</li>
+</ol>
+<p>Or stamp the layer directly, with global positions and sizes in world pixels:</p>
+<pre><code class="language-gdscript">var blood := BloodSplatLayer2D.find_layer(self)
+blood.stamp(BloodSplatLayer2D.Brush.SPLAT, hit_pos, randf() * TAU, 80.0)
+blood.stamp_towards(BloodSplatLayer2D.Brush.SPLAT, hit_pos, bullet_dir, 70.0)
+blood.erase_at(mop_pos, 40.0)
+blood.clear()
+</code></pre>
+<p>Brushes: <strong>SPLAT</strong>, <strong>POOL</strong>, <strong>DRIP</strong>, four shapes each (<code>variant</code> 0 to 3, or -1 for a
+random one). The colour you pass tints the brush; without one (or with alpha 0), the
+layer's <code>color</code>. BloodSplatter2D always uses its own <code>color</code>.</p>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BloodSplatLayer2D</td>
+<td><code>color</code></td>
+<td>Colour when stamp() gets none.</td>
+<td>dark red</td>
+</tr>
+<tr>
+<td>BloodSplatLayer2D</td>
+<td><code>tile_size</code></td>
+<td>Size of one tile in world pixels (tiles exist only where something was drawn, 1 MB each at 512).</td>
+<td>512</td>
+</tr>
+<tr>
+<td>BloodSplatLayer2D</td>
+<td><code>fade_time</code></td>
+<td>Marks fade out over this many seconds, older ones first (0 = forever).</td>
+<td>0</td>
+</tr>
+<tr>
+<td>BloodSplatLayer2D</td>
+<td><code>allowed_area</code></td>
+<td>A Polygon2D: marks are only made over it.</td>
+<td>none</td>
+</tr>
+<tr>
+<td>BloodSplatter2D</td>
+<td><code>color</code>, <code>size</code>, <code>droplets</code></td>
+<td>The splash.</td>
+<td>dark red, 70, 5</td>
+</tr>
+<tr>
+<td>BloodSplatter2D</td>
+<td><code>pool_time</code></td>
+<td>Seconds for a pool to spread.</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>The layer can sit under a scaled or rotated parent: sizes and angles stay in world
+units. The signal <code>stamped(brush, position)</code> fires for every mark.</p>
+<h2 id="saving">Saving</h2>
+<pre><code class="language-gdscript">var file := FileAccess.open(&quot;user://blood.save&quot;, FileAccess.WRITE)
+file.store_var($BloodLayer.save_state())     # store_var, not JSON
+file.close()
+$BloodLayer.load_state(FileAccess.open(&quot;user://blood.save&quot;, FileAccess.READ).get_var())
+</code></pre>
+<h2 id="more">More</h2>
+<p>Blood Splat Lite is the free part of <strong>Surface Marks FX</strong> by Dimension Almios, which adds
+13 more brushes (scorch, cracks, footprints, paw and hoof prints, tyre tracks, paint,
+slime, a bloody handprint, claw marks), footprints that turn red after walking through
+blood, skid marks, marks that dry and fade one by one, 3D decals, cartoon and pixel art
+styles, and a painter to place marks by hand in the editor:
+https://dimensionalmios.itch.io/almios-surface-marks
+Its nodes have other names (<code>SurfaceMarks2D</code> for BloodSplatLayer2D, <code>SplatterEmitter2D</code>
+for BloodSplatter2D), so moving a game over to it means renaming those calls.</p>
+<h2 id="compatibility">Compatibility</h2>
+<p>Godot 4.3 and later (tested on 4.3 and 4.7). Forward+, Mobile and Compatibility.</p>
+<p>Blood Splat Lite by Dimension Almios. MIT License, see LICENSE.txt.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

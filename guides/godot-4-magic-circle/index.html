@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How to draw a magic circle under a character in Godot 4 | Dimension Almios docs</title><meta name="description" content="Make a Node2D that draws rings and a pentagram with _draw(), add it as a child of your character, and turn on show_behind_parent so it sits under the sprite."><link rel="canonical" href="https://dimensionalmios.github.io/guides/godot-4-magic-circle/"><link rel="stylesheet" href="../../style.css"><meta property="og:title" content="How to draw a magic circle under a character in Godot 4 | Dimension Almios docs"><meta property="og:description" content="Make a Node2D that draws rings and a pentagram with _draw(), add it as a child of your character, and turn on show_behind_parent so it sits under the sprite."></head><body><header class="top"><div><a class="brand" href="../../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><h1>How to draw a magic circle under a character in Godot 4</h1>
+<p>Make a <code>Node2D</code> that draws rings and a pentagram with <code>_draw()</code>, add it as a child of your character, and turn on <code>show_behind_parent</code> so it sits under the sprite. Squash it vertically to make it look like it lies on the ground.</p>
+<p>Save this as <code>magic_circle.gd</code> and attach it to a <code>Node2D</code> child of the character.</p>
+<pre><code class="language-gdscript">extends Node2D
+
+@export var radius := 90.0
+@export var color := Color(0.6, 0.4, 1.0)
+@export var spin := 0.4   # turns per second
+
+func _ready() -&gt; void:
+    show_behind_parent = true   # draw under the parent sprite
+    scale.y = 0.4               # seen from above at an angle
+
+var _angle := 0.0
+
+func _process(delta: float) -&gt; void:
+    _angle += TAU * spin * delta
+    queue_redraw()
+
+func _draw() -&gt; void:
+    draw_set_transform(Vector2.ZERO, _angle)
+    draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, color, 3.0, true)
+    draw_arc(Vector2.ZERO, radius * 0.82, 0.0, TAU, 64, color, 1.5, true)
+    var points := PackedVector2Array()
+    for i in 5:
+        var a := TAU * i / 5.0 - PI / 2.0
+        points.append(Vector2.from_angle(a) * radius * 0.82)
+    # a pentagram joins every second corner
+    for i in 5:
+        draw_line(points[i], points[(i + 2) % 5], color, 2.0, true)
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The spin is done inside <code>_draw()</code> with <code>draw_set_transform()</code>, not by rotating the node. Rotating a node that is squashed with <code>scale.y</code> would make the ellipse wobble instead of turning flat on the ground.</li>
+<li>To summon it, tween <code>modulate:a</code> from 0 to 1 and <code>scale</code> from zero to <code>Vector2(1, 0.4)</code>.</li>
+<li>In a night scene with a <code>CanvasModulate</code>, the circle is darkened like everything else.</li>
+<li>This redraws every frame, which is fine for one circle. For many, a shader is cheaper.</li>
+</ul>
+<p>Runes, text around the ring and glow take more drawing code, and glow is easier in a shader.</p>
+<h2>With Magic Circle FX</h2>
+<p>Magic Circle FX by Dimension Almios has 15 ready presets built on one shader, plus a <code>MagicCircle</code> node. Add one under a mage in four lines:</p>
+<p><code>var circle := MagicCircle.new()</code>, set <code>circle.preset = "summon"</code> and a <code>size</code>, add it as a child, call <code>circle.summon()</code>. Turn on <code>show_behind_parent</code> for a circle on the ground. <code>MagicSigil</code> stacks your own layers or generates a seal from a seed, and <code>MagicCircle3D</code> projects one onto slopes and steps. Tested on Godot 4.3 and 4.7.</p>
+<p><a class="btn" href="https://dimensionalmios.itch.io/almios-magic-circles">See it on itch.io</a></p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

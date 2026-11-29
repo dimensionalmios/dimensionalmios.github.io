@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Elemental Combat FX - Shader Pack for Godot 4 | Dimension Almios docs</title><meta name="description" content="Ten animated shaders for combat feedback and status effects: burn, frost, electric, poison, bleed, petrify, curse, holy, cloak and a shockwave."><link rel="canonical" href="https://dimensionalmios.github.io/almios-elemental-combat-fx/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Elemental Combat FX - Shader Pack for Godot 4 | Dimension Almios docs"><meta property="og:description" content="Ten animated shaders for combat feedback and status effects: burn, frost, electric, poison, bleed, petrify, curse, holy, cloak and a shockwave."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-elemental-combat-fx.jpg" width="630" height="500" alt="Cover of Elemental Combat FX - Shader Pack for Godot 4"><div><span class="tag">Paid pack</span><h1>Elemental Combat FX - Shader Pack for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-elemental-combat-fx">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Ten animated shaders for combat feedback and status effects: <strong>burn, frost,
+electric, poison, bleed, petrify, curse, holy, cloak and a shockwave</strong>. The nine
+status effects go straight on
+your character's <code>Sprite2D</code> (or <code>TextureRect</code>, <code>AnimatedSprite2D</code>): they keep the
+sprite's own light and shade and add their effect on top and around it. Tween one
+<code>amount</code> value to apply or remove a status.</p>
+<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3 and 4.7 (Godot 4.3 and newer, Forward+, Mobile and
+Compatibility renderers).</p>
+<hr />
+<h2 id="install">Install</h2>
+<ol>
+<li>Copy the <code>shaders/</code> folder into your Godot project.</li>
+<li>Status effects: give the sprite a <code>ShaderMaterial</code> with the shader. In an enemy scene
+   used many times, tick the material's <strong>Resource &gt; Local To Scene</strong> (or call
+   <code>material = material.duplicate()</code> in <code>_ready()</code>), so burning one goblin does not burn
+   them all, and set <code>amount</code> to 0 there so they start untouched.</li>
+<li>Shockwave: a <code>ColorRect</code> over the blast area with a <code>BackBufferCopy</code> (Copy Mode =
+   Viewport) just before it, then tween <code>age</code> from 0 on each blast.</li>
+</ol>
+<p>Open <code>demo/</code> and press Play: click a character, press <strong>1 to 9</strong> to apply burn,
+frost, electric, poison, bleed, petrify, curse, holy or cloak (press again to
+cure), <strong>right click</strong> for a shockwave. <code>demo/arena.gd</code> shows the exact tween code.</p>
+<hr />
+<h2 id="the-shaders">The shaders</h2>
+<table>
+<thead>
+<tr>
+<th>Shader</th>
+<th>What it does</th>
+<th>Key parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>burn</code></td>
+<td>The sprite chars and cracks with glowing embers while real flames climb out of its silhouette (tall above, thin on the sides), with a warm glow, sparks flying up and a little smoke</td>
+<td><code>amount</code>, <code>speed</code>, <code>flame_height</code>, <code>flame_scale</code>, <code>rise</code>, <code>turbulence</code>, <code>glow</code>, <code>char_amount</code>, <code>stylize</code>, <code>embers</code>, <code>smoke</code> (0.3 by default: a little; 1 to 3 for real smoke), <code>char_color</code>, <code>ember_color</code>, <code>flame_hot</code>, <code>flame_outer</code>, <code>smoke_color</code>, <code>square_cracks</code> (off by default; on: the cracks keep their shape on a texture that is not square, a tall sprite or a sheet padded into one row)</td>
+</tr>
+<tr>
+<td><code>frost</code></td>
+<td>The sprite turns to ice (shading kept, a few ice tones), white frost grows in from the edge, ice crystals spike out, glints twinkle</td>
+<td><code>amount</code>, <code>ice_color</code>, <code>ice_dark</code>, <code>frost_edge</code>, <code>crystals</code>, <code>sparkle</code>, <code>stylize</code></td>
+</tr>
+<tr>
+<td><code>electric</code></td>
+<td>Arcs crawl around the silhouette and jump, a charged glow surrounds it, the rim burns and the sprite flashes</td>
+<td><code>amount</code>, <code>elec_color</code>, <code>width</code>, <code>speed</code>, <code>arcs</code>, <code>glow</code>, <code>flashes</code></td>
+</tr>
+<tr>
+<td><code>poison</code></td>
+<td>The sprite sickens (shading kept), a glow pulses at the rim, bubbles rise and pop, a toxic haze wavers around it</td>
+<td><code>amount</code>, <code>poison_color</code>, <code>tint</code>, <code>bubbles</code>, <code>bubble_size</code>, <code>haze</code>, <code>speed</code></td>
+</tr>
+<tr>
+<td><code>bleed</code></td>
+<td>A heartbeat red pulse, gashes open on the sprite and drops run down from them</td>
+<td><code>amount</code>, <code>blood_color</code>, <code>wound_size</code>, <code>heartbeat</code>, <code>drips</code>, <code>speed</code></td>
+</tr>
+<tr>
+<td><code>petrify</code></td>
+<td>Stone climbs up the body from the feet in grey rock tones (shading kept), cracks spread across it as it sets, stone dust trickles down around it</td>
+<td><code>amount</code>, <code>stone_color</code>, <code>stone_dark</code>, <code>stylize</code>, <code>crack_amount</code>, <code>crack_scale</code>, <code>dust</code>, <code>speed</code></td>
+</tr>
+<tr>
+<td><code>curse</code></td>
+<td>Dark corruption creeps in from the outline, threaded with glowing veins that pulse slowly, while a dark aura of wisps rises off the body</td>
+<td><code>amount</code>, <code>curse_color</code>, <code>glow_color</code>, <code>stylize</code>, <code>veins</code>, <code>vein_scale</code>, <code>pulse</code>, <code>aura</code>, <code>aura_height</code>, <code>speed</code></td>
+</tr>
+<tr>
+<td><code>holy</code></td>
+<td>The character is lit from within: a bright rim light, a soft golden halo, thin rays of light rising from it and twinkling cross glints</td>
+<td><code>amount</code>, <code>holy_color</code>, <code>light_color</code>, <code>rim</code>, <code>halo</code>, <code>halo_size</code>, <code>rays</code>, <code>ray_spacing</code>, <code>sparkle</code>, <code>speed</code></td>
+</tr>
+<tr>
+<td><code>cloak</code></td>
+<td>Invisibility: the body fades out in patches behind a moving shimmer, caustic lines swim over it, it flickers back now and then, a thin bright outline stays readable</td>
+<td><code>amount</code>, <code>edge_color</code>, <code>min_alpha</code>, <code>outline</code>, <code>shimmer</code>, <code>ripple_size</code>, <code>flicker</code>, <code>stylize</code>, <code>speed</code></td>
+</tr>
+<tr>
+<td><code>shockwave</code></td>
+<td>An expanding ring that displaces what is behind it, with a bright crest; only the ring is drawn, never the box</td>
+<td><code>age</code>, <code>strength</code>, <code>ring_speed</code>, <code>thickness</code>, <code>highlight</code>, <code>aspect</code>, <code>rect_units</code>, <code>even_bend</code></td>
+</tr>
+</tbody>
+</table>
+<p>Every colour is free: the same frost is a green crystal curse, the same electric is
+purple void energy, the same poison a purple hex.</p>
+<blockquote>
+<p><strong>Leave some transparent pixels around the sprite.</strong> Electric arcs, frost
+crystals, the poison haze, the burn flames, the curse aura and the holy halo are
+drawn around the silhouette, inside the sprite's own texture. About 10 to 16
+pixels of padding is plenty for most effects; the flames need about
+<code>flame_height</code> pixels above the character, the curse wisps about <code>aura_height</code>
+(lower them if your sprite is tightly cropped). With a sprite sheet (<code>hframes</code>,
+<code>vframes</code>, an atlas region, or AnimatedSprite2D frames cut from one sheet), that
+padding must be inside each frame's cell: let <code>ElementalSheet</code> do it (below).</p>
+</blockquote>
+<h3 id="sprite-sheets-in-one-line">Sprite sheets, in one line</h3>
+<p>Copy <code>addons/almios_elemental/</code> too, then call this once, in <code>_ready()</code> or wherever the
+sprite is made:</p>
+<pre><code class="language-gdscript">ElementalSheet.pad_sprite($Sprite2D)            # a Sprite2D with hframes / vframes (or a region)
+$Anim.sprite_frames = ElementalSheet.pad_frames($Anim.sprite_frames)   # an AnimatedSprite2D
+</code></pre>
+<p>Every frame gets 32 pixels of empty room on each side (pass a second number for more).
+The sprite does not move, <code>frame</code> keeps its numbers (an AnimationPlayer animating <code>frame</code>
+keeps working; animate <code>frame</code>, not <code>frame_coords</code>, as the frames are laid in one row so
+the effects that rise with the height fit each frame). It costs a few milliseconds the
+first time; every other sprite using the same sheet shares the padded texture
+(<code>ElementalSheet.clear_cache()</code> frees them), and a sprite already padded is left alone.
+A pooled sprite that gets another sheet: set its <code>texture</code>, then its <code>hframes</code> and <code>vframes</code>
+(the first pad laid the frames in one row and changed them), then call <code>pad_sprite</code> again.
+If the sprite is not centred, also give it its own <code>offset</code> again at that moment (or leave it
+exactly as the pad left it): an offset your game has nudged since (a bob, a recoil) is taken
+for your own value, and the old pad's shift stays in it.
+Without it, on a tight sheet the flames and frost are cut at the edge of each frame.
+32 pixels suits frost, electric, poison and bleed; for <strong>burn, curse and holy</strong> at their
+default size pass 72 (<code>pad_sprite($Sprite2D, 72)</code>), or the tallest flames and wisps reach
+the edge of the frame. An AnimatedSprite2D with <code>centered</code> off moves by the padding: lower
+its <code>offset</code> by the same number. One sheet per Sprite2D: an AnimationPlayer that swaps
+<code>texture</code> between sheets (idle, run) brings the other sheets in unpadded; use an
+AnimatedSprite2D with <code>pad_frames</code>, or a Sprite2D per sheet.</p>
+<p>On a <strong>Sprite2D sheet</strong> (<code>hframes</code> / <code>vframes</code>), tick <code>frame_local</code> on the status
+material, or the wounds, cracks, veins and bubbles land on another spot of the body at
+every frame (they are placed on the texture, and each frame is another part of it):</p>
+<pre><code class="language-gdscript">$Sprite2D.material.set_shader_parameter(&quot;frame_local&quot;, true)
+</code></pre>
+<p>It places them on the sprite's own pixels instead, the same for every frame. Off by
+default, so a sprite with its own texture draws as before. It follows <code>flip_h</code> and
+<code>flip_v</code> on a centered sprite. An AnimatedSprite2D whose frames went through <code>pad_frames</code>
+does not need it (each frame is its own texture); frames cut from one sheet without it do.</p>
+<h3 id="applying-a-status-from-code">Applying a status from code</h3>
+<pre><code class="language-gdscript">func apply_status(sprite: Sprite2D, shader_path: String) -&gt; void:
+    var mat := ShaderMaterial.new()
+    mat.shader = load(shader_path)
+    mat.set_shader_parameter(&quot;amount&quot;, 0.0)
+    sprite.material = mat
+    var tw := create_tween()
+    tw.tween_method(func(v): mat.set_shader_parameter(&quot;amount&quot;, v), 0.0, 1.0, 0.6)
+    mat.set_meta(&quot;tween&quot;, tw)   # so a cure can stop it
+
+func cure(sprite: Sprite2D) -&gt; void:
+    var mat := sprite.material as ShaderMaterial
+    if mat == null:
+        return   # nothing to cure
+    # cured while it is still coming on: stop that, and fade from where it is
+    if mat.has_meta(&quot;tween&quot;):
+        (mat.get_meta(&quot;tween&quot;) as Tween).kill()
+    var now = mat.get_shader_parameter(&quot;amount&quot;)   # (null if it was never set)
+    var from: float = now if now != null else 1.0
+    var tw := create_tween()
+    tw.tween_method(func(v): mat.set_shader_parameter(&quot;amount&quot;, v), from, 0.0, maxf(0.5 * from, 0.05))
+    mat.set_meta(&quot;tween&quot;, tw)
+    # remove the material only if no other status was put on meanwhile
+    tw.tween_callback(func(): sprite.material = null if sprite.material == mat else sprite.material)
+</code></pre>
+<p>To switch a character from one status to another without a pop, fade the old one out first and
+put the new one on in that tween's callback (<code>demo/arena.gd</code> does it: frost grows once the fire is out).</p>
+<p>For the shockwave, tween <code>age</code> from 0 to about 1.2 on each blast (with a slow
+<code>ring_speed</code>, up to 1.2 x 0.55 / ring_speed so the ring fully leaves), and set <code>age</code> to
+1.5 or more at rest (2.0 from code; the Inspector slider stops at 1.5): the default 0.3
+shows a ring until the first blast. At rest the ring is invisible but the screen copy is
+still made every frame: hide the ColorRect (and its BackBufferCopy) between blasts and
+show it on a blast when you keep several.</p>
+<p><code>strength</code> is a share of the screen by default, so a small blast bends the picture as
+much as a big one: up and down a share of the screen height, sideways a share of its width
+(on a 16:9 screen the ring bends about 1.8 times further left and right). Tick <code>even_bend</code>
+for the same bend both ways on any screen and with any <code>aspect</code> (off by default: nothing
+changes). Tick <code>rect_units</code> and <code>strength</code> becomes a share of the shockwave's own rect: a
+small blast then bends less, evenly both ways (off by default: nothing changes).</p>
+<p>A crowd under the same effect burns, freezes or pulses in step. Give each enemy its own
+copy of the material (tick Local to Scene on it, or <code>material.duplicate()</code> in code) and a
+different <code>time_offset</code> (<code>randf() * 10.0</code>): they go out of step. 0 by default.</p>
+<p>Frost, Electric, Bleed and Poison draw a little outside the sprite. On a sprite with no
+transparent margin, <code>border_fade</code> (in pixels) fades that part out before the edge of the
+sprite's rectangle instead of cutting it with a straight line. 0 by default: nothing
+changes, and on a sprite with a margin it does nothing: it is only for sprites cropped tight. It works on a sprite with its own texture; for a region of a sprite sheet, leave
+a margin with <code>ElementalSheet.pad_sprite()</code> or <code>pad_frames()</code> instead.</p>
+<p>In a dark level lit by a <code>CanvasModulate</code> or 2D lights, the flames, halo and arcs are
+darkened like the sprite. To keep burn, electric or holy glowing at night, add
+<code>render_mode unshaded;</code> on the line after <code>shader_type canvas_item;</code> in a copy of that
+shader (the sprite under it is then unlit too). The halo and glows are laid over the
+picture, not added as light: on a white or pale background they show as a tint (on dark
+levels they look like light). The effects run on Godot's <code>TIME</code>: they keep moving while
+the game is paused and ignore <code>Engine.time_scale</code>. On a non-square
+ColorRect set <code>aspect</code> to width / height so the ring stays round (1 for a square rect);
+<code>rect_units</code> only matters with a zoomed camera or a scaled rect.</p>
+<hr />
+<h2 id="cost">Cost</h2>
+<p>GPU time for sixteen sprites of 128 px, each under the same status (RTX 4070 Ti,
+Forward+, 13/10; Compatibility is about the same): bleed 0.01 ms, cloak 0.02, poison
+0.11, frost 0.12, petrify 0.16, electric 0.2, curse 0.46, holy 0.48, burn 0.83 (its
+flames rise above the sprite, so it draws a larger area). Larger sprites cost more: the
+shaders run for every pixel they cover.</p>
+<h2 id="license">License</h2>
+<p>See <code>LICENSE.txt</code>. Use in unlimited personal and commercial games, modify
+freely. Do not resell or redistribute the pack itself.</p>
+<h2 id="more-from-dimension-almios">More from Dimension Almios</h2>
+<p>Grab the free <strong>2D FX Essentials</strong> pack (outline, dissolve, hit flash, shine and
+more) and the <strong>Game Feel Kit</strong> (hitstop, screen shake and impact effects in one
+line), and follow the page for new packs.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Scene Transition FX - Shader Pack for Godot 4 | Dimension Almios docs</title><meta name="description" content="Twelve scene transitions: fade, directional wipe, circle iris, ink dissolve, radial clock wipe, venetian bars, diamond grid, mosaic, shaped iris (star, heart, diamond,..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-transition-fx/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Scene Transition FX - Shader Pack for Godot 4 | Dimension Almios docs"><meta property="og:description" content="Twelve scene transitions: fade, directional wipe, circle iris, ink dissolve, radial clock wipe, venetian bars, diamond grid, mosaic, shaped iris (star, heart, diamond,..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-transition-fx.jpg" width="630" height="500" alt="Cover of Scene Transition FX - Shader Pack for Godot 4"><div><span class="tag">Paid pack</span><h1>Scene Transition FX - Shader Pack for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-transition-fx">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Twelve scene transitions: fade, directional wipe, circle iris, ink dissolve,
+radial clock wipe, venetian bars, diamond grid, mosaic, shaped iris (star, heart,
+diamond, circle), spiral, closing doors and spreading ink, plus three made of the game's
+own picture (crossfade, pixelate, push). They come with a
+<strong>drop-in transition system</strong>: add one autoload and change scenes in a single line:</p>
+<pre><code class="language-gdscript">Transition.change_scene(&quot;res://levels/level2.tscn&quot;, &quot;circle_wipe&quot;, 0.5)
+</code></pre>
+<p>No external assets, no <code>BackBufferCopy</code>, no boilerplate. Pure <code>canvas_item</code> shaders,
+so they are tiny and run everywhere.</p>
+<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3 and 4.7 (Godot 4.3 and newer, Forward+,
+Mobile and Compatibility renderers).</p>
+<hr />
+<h2 id="install-two-steps">Install (two steps)</h2>
+<ol>
+<li>Copy the <code>shaders/</code> and <code>scenes/</code> folders into your project, side by side (anywhere:
+   the manager finds <code>shaders/</code> next to its <code>scenes/</code> folder).</li>
+<li>Register the manager once: <strong>Project &gt; Project Settings &gt; Globals &gt; Autoload</strong>, add
+   <code>scenes/transition.gd</code> with the name <code>Transition</code>. Coming from Transitions Lite: point
+   its <code>Transition</code> autoload to this <code>transition.gd</code> instead; your calls keep working.</li>
+</ol>
+<p>Your project already has <code>res://scenes/</code> or <code>res://shaders/</code> folders? Copy the two into a
+folder of their own instead (<code>res://addons/transition_fx/</code>), so no file of yours is
+replaced.</p>
+<h2 id="use-it-one-line">Use it (one line)</h2>
+<p>From anywhere:</p>
+<pre><code class="language-gdscript"># cover the screen, load the next scene and reveal it, in one call:
+Transition.change_scene(&quot;res://levels/level2.tscn&quot;, &quot;dissolve&quot;, 0.5)
+
+# or drive the two halves yourself and do work in between:
+if not await Transition.cover(&quot;bars&quot;, 0.4):   # close the curtain
+    return                               # a newer transition took over: leave it
+get_tree().change_scene_to_file(&quot;res://levels/level2.tscn&quot;)
+await get_tree().process_frame           # the change happens at the end of the frame:
+await get_tree().process_frame           # wait for the new scene to draw once
+# place the player at the spawn point, reset state...
+await Transition.reveal(&quot;bars&quot;, 0.4)    # open it again
+</code></pre>
+<p>Run the two-halves version from an autoload or another node that stays: the scene that
+calls <code>change_scene_to_file()</code> is freed at the end of the frame, so the lines after it
+would never run and the screen would stay covered. From a level script, use
+<code>Transition.change_scene()</code> without awaiting it.</p>
+<p><code>change_scene()</code> takes a path or a PackedScene (one you preloaded, or the result of
+<code>ResourceLoader.load_threaded_get()</code>): <code>Transition.change_scene(preload("res://levels/level2.tscn"))</code>.</p>
+<p><code>duration</code> is the time of each half: <code>change_scene(path, "dissolve", 0.5)</code> takes about
+one second in all (0.5 s to cover, 0.5 s to reveal).</p>
+<p>Any transition by name: <code>"fade"</code>, <code>"wipe"</code>, <code>"circle_wipe"</code>, <code>"dissolve"</code>, <code>"radial_wipe"</code>,
+<code>"bars"</code>, <code>"diamonds"</code>, <code>"mosaic"</code>, <code>"shape_iris"</code>, <code>"spiral"</code>, <code>"doors"</code>, <code>"ink"</code>. Pass an optional <code>Color</code> after the duration to
+change the curtain colour (default black). The circle, shaped iris, spiral, ink,
+diamonds and mosaic keep the right proportions on <strong>any</strong> screen size on their own:
+nothing to configure.</p>
+<p>Every call can be awaited: it returns when the transition ends (or at once when a newer
+call takes over, which carries on from where the curtain is, in the same shape, with no
+jump). <code>cover()</code> and <code>reveal()</code> return false when they were cut short that way. Calling
+<code>change_scene()</code> again before the screen is covered (a trigger that fires two frames in a
+row, two game-over signals) is safe: the scene still changes once, behind a closed
+curtain. A new scene may also start its own transition in its <code>_ready</code> (a loader, a
+redirect to the intro): that one takes over and the first gives way. The signals <code>covered</code> and <code>revealed</code> tell you when the screen is fully covered or clear (with <code>change_scene_snapshot()</code>, <code>covered</code> comes right after the scene is swapped), and
+<code>is_busy()</code> whether a transition (or a whole <code>change_scene()</code>) is running. While the
+screen is covered, clicks stop at the curtain. The manager keeps working while the game
+is paused, and a hitstop or slow motion (<code>Engine.time_scale</code>) does not slow it.
+Awaiting <code>change_scene()</code> from a script of the scene being left: that scene is freed
+halfway, so await it from an autoload, or do not await it. Changing scene from a pause
+menu keeps the game paused: set <code>get_tree().paused = false</code> before the call if the new
+scene should run (a "quit to title" button, for example).</p>
+<p>Open <code>demo/</code> in Godot and press Play: it shows the twelve transitions over two pictures
+of Almios, a random one each time you press SPACE, and the three made of the game
+picture on 1, 2 and 3 (the demo swaps pictures behind the curtain with <code>cover()</code> and
+<code>reveal()</code>; in your game, <code>change_scene()</code> does the same with scenes).</p>
+<p>Prefer full manual control? Put a full-screen <code>ColorRect</code> on a top <code>CanvasLayer</code>,
+give it a <code>ShaderMaterial</code> with the transition, and tween its <code>progress</code> from 0 to 1:</p>
+<pre><code class="language-gdscript">var rect: ColorRect = $Curtain/Rect             # full screen, on a CanvasLayer on top
+rect.mouse_filter = Control.MOUSE_FILTER_IGNORE  # or every button under it stops working
+create_tween().tween_property(rect.material, &quot;shader_parameter/progress&quot;, 1.0, 0.5)
+</code></pre>
+<p>A coloured curtain (a white flash) takes its colour on both calls:
+<code>await Transition.cover("fade", 0.2, Color.WHITE)</code> then <code>Transition.reveal("fade", 0.3, Color.WHITE)</code>.</p>
+<h3 id="transitions-made-of-the-game-picture">Transitions made of the game picture</h3>
+<p>No curtain: the old scene itself goes away. It melts into the new one (<code>"crossfade"</code>),
+breaks into growing pixels and fades (<code>"pixelate"</code>), or slides out to the left
+(<code>"push"</code>).</p>
+<pre><code class="language-gdscript"># a scene change, in one line:
+Transition.change_scene_snapshot(&quot;res://levels/level2.tscn&quot;, &quot;crossfade&quot;, 0.6)
+
+# or around any change of your own (a menu opening, a room swap, the time of day):
+Transition.snapshot(&quot;pixelate&quot;, 0.6)   # the screen as it is now stays on top
+_open_shop()                           # change anything: it appears from under it
+</code></pre>
+<p>The screen is copied once, at the call (<code>last_copy_ms</code> tells how long it took: about
+1 to 5 ms on a desktop, a single time). <code>duration</code> is the whole transition here, not a
+half. Like the curtain, it keeps going in pause and ignores <code>Engine.time_scale</code>, and
+<code>revealed</code> fires at the end; await the call to wait for it. Clicks stop at the copy
+while it is on screen.</p>
+<hr />
+<h2 id="the-shaders">The shaders</h2>
+<p>Every shader shares two parameters: <code>progress</code> (0 = scene visible, 1 = fully
+covered) and <code>cover_color</code> (the color the screen fills with, default black).</p>
+<table>
+<thead>
+<tr>
+<th>Shader</th>
+<th>Effect</th>
+<th>Extra parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fade.gdshader</code></td>
+<td>Uniform fade to the cover color</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>wipe.gdshader</code></td>
+<td>Straight wipe at any angle (<code>angle</code> in radians: 0 left to right, 1.57 top to bottom, 3.14 right to left, 4.71 bottom to top; 0.785 runs corner to corner, whatever the screen shape)</td>
+<td><code>angle</code>, <code>softness</code></td>
+</tr>
+<tr>
+<td><code>circle_wipe.gdshader</code></td>
+<td>A circle growing from a point until it covers the screen</td>
+<td><code>center</code>, <code>softness</code>, <code>aspect</code></td>
+</tr>
+<tr>
+<td><code>dissolve.gdshader</code></td>
+<td>Ink-like dissolve: big soft blobs with a fine grainy edge</td>
+<td><code>noise_scale</code> (higher = more, smaller blobs), <code>edge</code></td>
+</tr>
+<tr>
+<td><code>radial_wipe.gdshader</code></td>
+<td>Clock-style sweep around the center (<code>start_angle</code> in turns, 0 to 1, clockwise from 9 o'clock)</td>
+<td><code>start_angle</code>, <code>clockwise</code> (true: the sweep turns clockwise on screen; false, the default: counterclockwise), <code>softness</code></td>
+</tr>
+<tr>
+<td><code>bars.gdshader</code></td>
+<td>Venetian-blind bars growing shut</td>
+<td><code>bar_count</code>, <code>vertical</code>, <code>softness</code></td>
+</tr>
+<tr>
+<td><code>diamonds.gdshader</code></td>
+<td>Grid of diamonds growing to cover</td>
+<td><code>grid</code>, <code>softness</code>, <code>aspect</code></td>
+</tr>
+<tr>
+<td><code>mosaic.gdshader</code></td>
+<td>Blocky tiles popping in at random</td>
+<td><code>blocks</code>, <code>aspect</code></td>
+</tr>
+<tr>
+<td><code>shape_iris.gdshader</code></td>
+<td>Iris in a shape closing on a point: <code>shape</code> 0 circle, 1 diamond, 2 star (default), 3 heart; <code>spin</code> turns it as it closes</td>
+<td><code>shape</code>, <code>center</code>, <code>spin</code>, <code>softness</code>, <code>aspect</code></td>
+</tr>
+<tr>
+<td><code>spiral.gdshader</code></td>
+<td>Curved spiral arms wind in from the edges, then thicken until they cover the screen</td>
+<td><code>center</code>, <code>turns</code> (how tightly the arms wind), <code>arms</code>, <code>clockwise</code> (true: the arms turn clockwise on screen as the screen closes; false, the default: counterclockwise), <code>softness</code>, <code>aspect</code></td>
+</tr>
+<tr>
+<td><code>doors.gdshader</code></td>
+<td>Two doors slide in and meet, the second closing over the first, with cast shadows and lit edges that fade as they shut</td>
+<td><code>vertical</code>, <code>overlap</code>, <code>edge_shade</code>, <code>shadow_size</code>, <code>softness</code></td>
+</tr>
+<tr>
+<td><code>ink.gdshader</code></td>
+<td>A blot of ink spreads with a ragged edge and flings droplets that it then swallows</td>
+<td><code>center</code>, <code>roughness</code>, <code>droplets</code> (above 0.6 the drops also get bigger and fly further: 1 is a splatter), <code>softness</code>, <code>seed</code>, <code>aspect</code></td>
+</tr>
+</tbody>
+</table>
+<p>The shape-based wipes (<code>circle_wipe</code>, <code>shape_iris</code>, <code>spiral</code>, <code>ink</code>, <code>diamonds</code>,
+<code>mosaic</code>) auto-fit the screen, so their <code>aspect</code> is <code>0</code> (auto) by default and you
+never have to set it (0 = auto from the screen, round shapes); give it a value only for a rect
+stretched on purpose: any other value squashes the shape.</p>
+<p>Every transition shows nothing at exactly <code>progress</code> 0 and covers the whole screen
+at exactly 1, whatever its settings, so the scene swap never shows a gap.</p>
+<p>The autoload uses each shader's defaults (a spinning star iris, a spiral,
+side doors, ink from the centre). Any setting of the curtain can be given for one call,
+as the last argument: an iris closing on the player, a heart iris, ink from where the
+player died:</p>
+<pre><code class="language-gdscript">var at: Vector2 = $Player.get_global_transform_with_canvas().origin / get_viewport().get_visible_rect().size
+Transition.change_scene(&quot;res://levels/level2.tscn&quot;, &quot;shape_iris&quot;, 0.6, Color.BLACK, {&quot;center&quot;: at, &quot;shape&quot;: 3})
+</code></pre>
+<p>Simpler, for every call: <code>Transition.focus</code> centres the curtain on a point. The shaped
+iris and the spiral close on it and open from it; the circle and the ink grow from it.
+Give it a node (a Node2D, a Control (its middle), or a Node3D seen by the current camera),
+followed while the curtain moves, or a position in the game's viewport in pixels (what
+<code>get_global_transform_with_canvas().origin</code> gives). Nodes inside a SubViewport are not
+supported:</p>
+<pre><code class="language-gdscript">Transition.focus = $Player
+Transition.change_scene(&quot;res://levels/level2.tscn&quot;, &quot;shape_iris&quot;, 0.6)
+</code></pre>
+<p>When the old scene goes, the curtain keeps the player's last place (until you set another
+focus); the new scene can set its own player as the focus in its <code>_ready()</code> so the curtain
+opens on it. <code>null</code> (the
+default) keeps each shader's own centre, and a <code>"center"</code> in a call's settings wins.</p>
+<p>The other settings go back to the shader's own values on the next call: with <code>cover()</code>
+then <code>reveal()</code> by hand, give the settings to both. A call that takes over a curtain
+already moving keeps that curtain's look and settings (only its direction changes).</p>
+<hr />
+<h2 id="license">License</h2>
+<p>See <code>LICENSE.txt</code>. Use in unlimited personal and commercial games, modify
+freely. Do not resell or redistribute the pack itself.</p>
+<h2 id="more-from-dimension-almios">More from Dimension Almios</h2>
+<p>Themed packs on dimensionalmios.itch.io: 2D FX Essentials (free), Elemental Combat
+FX, Aura &amp; Ambient FX, Water &amp; Liquids FX, Retro Display FX, Magic Circle FX, the
+Game Feel Kit and Nature 2D. Try the shaders live in the browser player on the free
+2D FX Essentials page.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

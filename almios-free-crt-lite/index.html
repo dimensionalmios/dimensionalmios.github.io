@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CRT Lite (free) - Godot 4 | Dimension Almios docs</title><meta name="description" content="A light, clean CRT look for your whole game: one node, six presets. Made by Dimension Almios, MIT licence."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-crt-lite/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="CRT Lite (free) - Godot 4 | Dimension Almios docs"><meta property="og:description" content="A light, clean CRT look for your whole game: one node, six presets. Made by Dimension Almios, MIT licence."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-crt-lite.jpg" width="630" height="500" alt="Cover of CRT Lite (free) - Godot 4"><div><span class="tag free">Free</span><h1>CRT Lite (free) - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-crt-lite">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>A light, clean CRT look for your whole game: one node, six presets. Made by
+Dimension Almios, MIT licence.</p>
+<ul>
+<li><strong>Six presets</strong>: living room TV, old TV (warm, grainy, a rolling bar), arcade (strong
+  scanlines, RGB mask, rich colours), green and amber monitors (a one-colour phosphor
+  tube), and a subtle look that only hints at a screen.</li>
+<li><strong>Curved glass</strong> with anti-aliased rounded corners, a thin frame and an optional soft
+  reflection.</li>
+<li><strong>Scanlines</strong> laid on the screen's own pixel rows: even, soft, and free of moire at
+  any resolution. Bright pixels bloom across the gaps like a real beam.</li>
+<li><strong>RGB mask</strong> in stripes or staggered dots, <strong>vignette</strong>, <strong>colour</strong> settings
+  (saturation, contrast, warmth) and a <strong>monochrome</strong> phosphor mode in any colour.</li>
+<li><strong>A little life</strong>: moving grain, a breathing flicker, a slow rolling bar.</li>
+<li>Drop-in: it reads the screen, so nothing in your game has to change.</li>
+<li>Cheap: about 0.15 ms of GPU time at 1920x1080, with every option on.</li>
+</ul>
+<h2 id="install">Install</h2>
+<p>Copy the <code>addons/almios_crt_lite</code> folder into your project.</p>
+<h2 id="use-the-crtlite-node-easiest">Use: the CRTLite node (easiest)</h2>
+<p>Add a <strong>CRTLite</strong> node anywhere in your main scene. It is a CanvasLayer on layer 100
+that makes the full-screen ColorRect and the shader for you:</p>
+<pre><code class="language-gdscript">$CRTLite.preset = CRTLite.Preset.AMBER_MONITOR
+$CRTLite.enabled = false               # an option in your settings menu
+$CRTLite.set_crt(&quot;scanlines&quot;, 0.5)     # any setting below
+</code></pre>
+<p>Presets: <code>LIVING_ROOM_TV</code>, <code>OLD_TV</code>, <code>ARCADE</code>, <code>GREEN_MONITOR</code>, <code>AMBER_MONITOR</code>,
+<code>SUBTLE</code>. A preset sets every setting; change the ones you like afterwards with
+<code>set_crt()</code> (from code: the node's material is its own and is not saved in your scene).
+To tune every setting in the Inspector instead, use the shader alone, below.</p>
+<h2 id="use-the-shader-alone">Use: the shader alone</h2>
+<p>Add a CanvasLayer (layer 100), put a ColorRect inside with the Full Rect anchor preset
+and Mouse Filter set to Ignore, and give it a ShaderMaterial with <code>crt_lite.gdshader</code>.</p>
+<p>Everything drawn below the CRT's layer goes through it. Put your interface on a higher
+layer if you want it to stay sharp, or below if it belongs to the old screen.</p>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Glass</td>
+<td><code>curvature</code></td>
+<td>0.1</td>
+<td>How much the glass bulges. 0 is a flat screen.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>corner_radius</code></td>
+<td>0.06</td>
+<td>Roundness of the corners, as a share of the screen height.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>border_color</code></td>
+<td>black</td>
+<td>The colour around the glass.</td>
+</tr>
+<tr>
+<td>Scanlines</td>
+<td><code>scanlines</code></td>
+<td>0.35</td>
+<td>How dark the gaps between lines are.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>scanline_size</code></td>
+<td>3</td>
+<td>Height of one line, in screen pixels. For pixel art scaled by a whole number, use that number (or twice it). This holds with the stretch mode <code>canvas_items</code> (or <code>disabled</code>); with <code>viewport</code> the effect runs at your game's own resolution, so its lines are game pixels.</td>
+</tr>
+<tr>
+<td>Look</td>
+<td><code>vignette</code></td>
+<td>0.35</td>
+<td>Darker corners.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>brightness</code></td>
+<td>1.1</td>
+<td>Makes up for the darker gaps.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>rgb_mask</code>, <code>mask_strength</code></td>
+<td>off, 0.3</td>
+<td>Red, green and blue phosphors like a real tube.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>mask_type</code></td>
+<td>0</td>
+<td>0 vertical stripes, 1 staggered dots.</td>
+</tr>
+<tr>
+<td>Color</td>
+<td><code>saturation</code>, <code>contrast</code></td>
+<td>1, 1</td>
+<td>Colour strength and contrast.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>warmth</code></td>
+<td>0</td>
+<td>Positive: warmer, like an old TV. Negative: cooler.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>monochrome</code>, <code>phosphor_color</code></td>
+<td>0, green</td>
+<td>A one-colour monitor: 1 is fully in the phosphor colour.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>phosphor_curve</code></td>
+<td>1.8</td>
+<td>How dark the mid tones stay on the one-colour tube: lower lifts dark sprites off a light background (the monitor presets use 0.7).</td>
+</tr>
+<tr>
+<td>Life</td>
+<td><code>noise</code></td>
+<td>0</td>
+<td>Moving grain.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>flicker</code></td>
+<td>0</td>
+<td>The brightness breathes: subtle up to 0.6 (the presets), strong toward 1.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>rolling_bar</code></td>
+<td>0</td>
+<td>A soft bright band that scrolls down the screen: faint up to 0.6, bold toward 1.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>glass_reflection</code></td>
+<td>0</td>
+<td>A soft sheen on the curved glass.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="demo">Demo</h2>
+<p>Open this folder as a project in Godot 4.3 or later and press F5. P cycles the presets,
+C turns the CRT on and off, M the RGB mask, Up and Down change the curvature.</p>
+<h2 id="want-more-screens">Want more screens?</h2>
+<p><strong>Retro Display FX</strong> has ten screen looks in one pack: a CRT with
+aberration and bloom, arcade monitor with aperture grille, composite video, VHS,
+Game Boy, limited palettes with dithering, LCD, glitch and a glowing terminal.
+https://dimensionalmios.itch.io/almios-retro-display-fx</p>
+<p>More free and paid effects for Godot 4: https://dimensionalmios.itch.io</p>
+<h2 id="compatibility">Compatibility</h2>
+<p>Godot 4.3 and newer (tested on 4.3 and 4.7). Forward+, Mobile and Compatibility
+renderers, desktop and web.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

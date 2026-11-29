@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Coat 2D Lite (free) - Godot 4 | Dimension Almios docs</title><meta name="description" content="Snow on any sprite, found from the picture&#x27;s own alpha: it settles on the heads, shoulders and ledges that face the sky, never on the sides."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-coat-lite/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Coat 2D Lite (free) - Godot 4 | Dimension Almios docs"><meta property="og:description" content="Snow on any sprite, found from the picture&#x27;s own alpha: it settles on the heads, shoulders and ledges that face the sky, never on the sides."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-coat-lite.jpg" width="630" height="500" alt="Cover of Coat 2D Lite (free) - Godot 4"><div><span class="tag free">Free</span><h1>Coat 2D Lite (free) - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-coat-lite">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Snow on any sprite, found from the picture's own alpha: it settles on the heads, shoulders
+and ledges that face the sky, never on the sides. No extra art, no masks to paint.
+One node, <code>CoatLite2D</code>. Made by Dimension Almios, MIT licence.</p>
+<ul>
+<li><strong>Any sprite</strong>: a Sprite2D, an AnimatedSprite2D (every frame), any CanvasItem that draws a
+  texture. A rotated or mirrored sprite still gets its snow from the sky.</li>
+<li><strong>Grows and melts</strong>: <code>amount</code> from 0 to 1, <code>grow(time)</code> and <code>melt(time)</code> tweens.</li>
+<li><strong>Same size on screen</strong>: <code>thickness_px</code> is in screen pixels, whatever the sprite's scale.</li>
+<li><strong>Nothing written into your scene</strong>: the material goes on the parent's canvas item only;
+  removing the node gives the sprite back as drawn.</li>
+<li><strong>Works with your other effects</strong>: when the sprite gets a material of its own (a petrify
+  shader, a hit flash), the snow is drawn over it, and back in place when it is cleared.</li>
+</ul>
+<h2 id="install">Install</h2>
+<p>Copy the <code>addons/almios_coat_2d_lite</code> folder into your project. No plugin to enable: the
+<code>CoatLite2D</code> node appears in the Add Node dialog.</p>
+<h2 id="use">Use</h2>
+<p>Add a <strong>CoatLite2D</strong> node as a child of the sprite, then set <code>amount</code>. In code:</p>
+<pre><code class="language-gdscript">extends Sprite2D
+
+func _ready() -&gt; void:
+    var snow := CoatLite2D.new()
+    snow.amount = 0.0
+    add_child(snow)
+    snow.grow(3.0)     # snow settles over 3 s
+</code></pre>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>amount</code></td>
+<td>0 none, 1 the full thickness.</td>
+</tr>
+<tr>
+<td><code>coat_color</code>, <code>shade_color</code></td>
+<td>The snow on top and the colour deep in it.</td>
+</tr>
+<tr>
+<td><code>thickness_px</code></td>
+<td>Depth at amount 1, in screen pixels.</td>
+</tr>
+<tr>
+<td><code>raggedness</code></td>
+<td>How uneven the inner edge is.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>On a Sprite2D or an AnimatedSprite2D, a material of the sprite's own is fine: the snow is
+  drawn over it. Any other CanvasItem must not have one (a warning says so); <code>refresh()</code>
+  puts the snow back once it is cleared.</li>
+<li>Sprite sheets: leave at least <code>thickness_px</code> of empty space between frames, or the snow of
+  one frame reads its neighbour.</li>
+</ul>
+<h2 id="the-full-coat-2d">The full Coat 2D</h2>
+<p>Coat 2D adds 13 more coats (moss, dust, frost, rust, soot, sand, ash, ice, mud, lichen,
+blight, embers, wet), patches of a second colour, sprouts that grow past the outline (tufts
+of grass with small flowers, lumps of snow, frost needles, icicles, drips) and a weather
+node that drives every coat of a scene at once.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

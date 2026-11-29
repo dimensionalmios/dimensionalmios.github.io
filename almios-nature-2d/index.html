@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nature 2D - Procedural Landscapes for Godot 4 | Dimension Almios docs</title><meta name="description" content="Stylised 2D landscapes generated from a seed: a sky with sun, moon, clouds and stars, layers of hills fading into the distance, a meadow of wind-blown grass and flowers,..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-nature-2d/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Nature 2D - Procedural Landscapes for Godot 4 | Dimension Almios docs"><meta property="og:description" content="Stylised 2D landscapes generated from a seed: a sky with sun, moon, clouds and stars, layers of hills fading into the distance, a meadow of wind-blown grass and flowers,..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-nature-2d.jpg" width="630" height="500" alt="Cover of Nature 2D - Procedural Landscapes for Godot 4"><div><span class="tag">Paid pack</span><h1>Nature 2D - Procedural Landscapes for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-nature-2d">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Stylised 2D landscapes generated from a seed: a sky with sun, moon, clouds and
+stars, layers of hills fading into the distance, a meadow of wind-blown grass and
+flowers, and hand-shaded trees, pines and bushes. <strong>Built for real games:</strong></p>
+<ul>
+<li>a full <strong>day and night cycle</strong>, smooth, with the whole landscape following
+  (sky, sun and moon, stars, hills, trees lit from the sun's side, your characters);</li>
+<li><strong>endless scrolling</strong>: every background layer repeats with no visible join and moves at its
+  own speed behind your camera (parallax);</li>
+<li>a <strong>walkable ground</strong> with collision, grass in front of and behind your
+  characters, grass that parts as they walk through, and your own shapes drawn
+  with a Path2D.</li>
+</ul>
+<p>No image files: it is all polygons and shaders, crisp at any resolution, and light
+(see Good to know for the measured GPU cost).</p>
+<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3 and 4.7 (Godot 4.3 and newer, Forward+,
+Mobile and Compatibility renderers).</p>
+<hr />
+<h2 id="install">Install</h2>
+<p>Copy the <code>nature2d/</code> folder anywhere in your project (the root, or <code>res://addons/</code>): its
+files find each other wherever it is. Open the project once in the editor so Godot registers the new
+node types.</p>
+<h2 id="in-a-game-side-view">In a game (side view)</h2>
+<ol>
+<li><strong>Background:</strong> add a <code>NatureScene</code> node at the root of your level, as the first
+   child (so it is drawn behind everything). It takes the size of the game window on its
+   own (<code>fit_view</code>, on by default). Turn on <code>parallax</code> and, if you like, <code>day_night</code>.</li>
+<li><strong>Ground:</strong> add a <code>NatureGround</code> node where the ground starts. Its origin is the
+   left end of the ground, at surface height. Set its <code>length</code>, the height of the
+   <code>hills</code>, and you have a walkable strip with collision.</li>
+<li><strong>Your own ground shapes:</strong> give a NatureGround a <code>Path2D</code> child named <code>Surface</code>
+   and draw the ground line from left to right. The ground follows it as you edit
+   the curve. Several NatureGround nodes make islands, gaps and ledges.</li>
+<li><strong>Characters:</strong> your player needs a <code>Camera2D</code> as usual; the background follows
+   it on its own. Add the player to the group <code>nature_pushers</code> so the grass bends
+   around it, and to the group <code>nature_lit</code> so it gets the light of the time of day.
+   Keep its <code>z_index</code> below the ground's <code>front_z_index</code> (10) so the tall front grass
+   is drawn in front of it.</li>
+</ol>
+<p>Open <code>demo/</code> and press Play: <code>game.tscn</code> is exactly this setup (walk, jump over the
+gaps, hold T to speed up time).</p>
+<h2 id="as-a-picture-menus-title-screens">As a picture (menus, title screens)</h2>
+<p>Add a <code>NatureScene</code>, leave <code>parallax</code> off: you get one still landscape the size of the
+window (or of <code>size</code>, if you set one),
+with an empty <code>stage</code> in the middle for your title or characters. <code>demo/demo.tscn</code>
+shows it (Space for a new seed, 1 to 4 for the palettes).</p>
+<hr />
+<h2 id="naturescene">NatureScene</h2>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main</td>
+<td><code>size</code> (the view size), <code>palette</code>, <code>seed_value</code> (same seed, same landscape)</td>
+</tr>
+<tr>
+<td>Day and night</td>
+<td><code>day_night</code> (on/off), <code>time_of_day</code> (0 to 24; with <code>day_night</code> on, try the slider in the editor), <code>auto_advance</code>, <code>day_length</code> (seconds for 24 hours), <code>dawn_palette</code>, <code>day_palette</code>, <code>dusk_palette</code>, <code>night_palette</code>, <code>follow_trees</code>, <code>high_sun</code> (off by default: the plain arc; on: the sun stays high until late afternoon and meets the hills near 17:10, as the sky turns to sunset)</td>
+</tr>
+<tr>
+<td>Scrolling</td>
+<td><code>parallax</code> (on/off), <code>repeat_views</code> (width of one repeat, in views), <code>layer_speeds</code> (clouds, far hills, mid hills, near hills, meadow; 0 = fixed on screen, 1 = moves with the world), <code>meadow_fog</code> (fades the background meadow so your ground stands out)</td>
+</tr>
+<tr>
+<td>Layout</td>
+<td><code>stage</code>, <code>ground_y</code>, <code>cloud_zone</code>, <code>sun_override</code></td>
+</tr>
+<tr>
+<td>Content</td>
+<td><code>tree_count</code>, <code>grass_density</code>, <code>flowers</code>, <code>detail_scale</code> (size of the grass, flowers and corner tufts; 0.25 for a 320 x 180 view), <code>foreground</code>, <code>cutaway</code></td>
+</tr>
+<tr>
+<td>Wind</td>
+<td><code>wind_strength</code></td>
+</tr>
+</tbody>
+</table>
+<p>From code:</p>
+<pre><code class="language-gdscript">$NatureScene.time_of_day = 21.5           # jump to the evening
+$NatureScene.night_started.connect(_spawn_fireflies)
+$NatureScene.day_started.connect(_close_the_inn)
+if $NatureScene.is_night():
+    pass
+var light: Color = $NatureScene.ambient_light()   # the light on characters right now
+$NatureScene.palette = NatureScene.preset(&quot;autumn&quot;)
+</code></pre>
+<ul>
+<li>Signals: <code>day_started</code>, <code>night_started</code>, <code>rebuilt</code>.</li>
+<li>Without <code>day_night</code>, the scene uses <code>palette</code>. With it, the four cycle palettes
+  are blended by the hour (empty slots use the shipped presets).</li>
+<li>Changing the time or the palette never rebuilds anything: it is instant.</li>
+</ul>
+<h2 id="natureground">NatureGround</h2>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main</td>
+<td><code>length</code>, <code>seed_value</code></td>
+</tr>
+<tr>
+<td>Shape</td>
+<td><code>hills</code>, <code>hill_width</code>, <code>max_slope</code> (keep it under your character's <code>floor_max_angle</code>, 45 degrees by default, and every hill can be walked up), <code>flat_ends</code>, <code>end_taper</code> (the soil narrows at the ends, like a cliff or an island), <code>depth</code>, <code>rocky_sides</code> (off by default: straight cuts; on: rocky ledges on the cut sides, drawn only, the collision stays straight)</td>
+</tr>
+<tr>
+<td>Grass and decor</td>
+<td><code>grass_density</code>, <code>grass_height</code>, <code>front_grass</code>, <code>front_z_index</code>, <code>tree_density</code> (trees and bushes per 1000 px), <code>wind_strength</code></td>
+</tr>
+<tr>
+<td>Collision</td>
+<td><code>collision</code>, <code>collision_layer</code>, <code>bend_radius</code>; <code>get_body()</code> gives the ground's StaticBody2D (a physics material, a group, a ray's exceptions; ask again after changing a setting, the ground is rebuilt)</td>
+</tr>
+<tr>
+<td>Colours</td>
+<td><code>palette</code> (only when the game has no NatureScene)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-gdscript"># put a chest on the ground, wherever the hills are
+chest.global_position = $Ground.surface_point_global(1850.0)
+var y: float = $Ground.surface_y(400.0)   # local surface height
+</code></pre>
+<h2 id="naturetree">NatureTree</h2>
+<p>One tree, pine or bush: <code>kind</code>, <code>height</code>, <code>seed_value</code>, <code>wind_strength</code>, <code>shadow</code>.
+Its origin is the foot of the trunk. With a NatureScene in the game it takes the
+scene's colours and light; on its own it uses <code>palette</code> and <code>light_from_right</code>.</p>
+<h2 id="palettes">Palettes</h2>
+<p>Four presets ship in <code>nature2d/palettes/</code>: <code>day</code>, <code>sunset</code>, <code>autumn</code> and <code>night</code>.
+Each is a <code>NaturePalette</code> resource with every colour of the landscape, grouped
+(sky, hills, ground, trees) plus <code>ambient</code>, the light given to your characters. To
+make your own, duplicate a <code>.tres</code> file and edit it: the scene updates as you
+change colours.</p>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>Only the clouds, the grass and the trees move on their own (clouds drift, grass
+  and leaves sway in gusts); <code>wind_strength</code> 0 stops the wind.</li>
+<li><code>cutaway</code> turns the picture's meadow into a soil cross-section.</li>
+<li>Small game views (pixel art at 320 x 180, 640 x 360): the sky, hills and trees follow the
+  view's size, but grass blades, flowers and the corner tufts are drawn in pixels. Set
+  <code>detail_scale</code> to the view height over 720 (0.25 for 320 x 180, 0.5 for 640 x 360): they
+  shrink and grow denser, and the meadow's outline, grain and patches follow, so it looks as
+  it does at 1280 x 720, scrolling included. Keep it near the view height over 720: below
+  that, the blade count grows as 1 / <code>detail_scale</code> and the build gets slow.
+  NatureGround is a level piece: its sizes (<code>length</code>, <code>hills</code>, <code>depth</code>, its Surface path,
+  its collision) are already in your level's units, so build it at your game's scale; for
+  its grass (about 6 to 30 px tall), lower <code>grass_height</code> on a small view (0.3 is the least).</li>
+<li>The background never moves up and down with the camera: jumps stay readable and
+  the sky never runs out when the player climbs. It covers the game view and follows a
+  window resize (<code>fit_view</code>); a Camera2D zoomed out below 1 shows more than the view:
+  set a bigger <code>size</code> by hand then (setting <code>size</code> turns <code>fit_view</code> off). Zoomed in above
+  1, it shows less: set <code>size</code> to the view size divided by the zoom, and <code>detail_scale</code> to
+  1 / zoom so the blades keep their size on screen.</li>
+<li>Put the NatureScene in the level itself, not under a CanvasLayer: its <code>parallax</code> layers
+  move against the camera, and a CanvasLayer does not follow the camera.</li>
+<li>Grass, trees and stars keep swaying while the game is paused, and at full speed in slow
+  motion (they run on the shaders' own time); clouds and the hour stop with the game.</li>
+<li>The scene paints its nodes with colour codes carried in the vertex colour, so do not
+  tint the landscape with the colour of <code>modulate</code> (it would scramble the colours): use a
+  <code>CanvasModulate</code> to tint or dim it. Fading with the alpha of <code>modulate</code> works; the
+  layers then show through each other, so for an even fade put the scene in a
+  <code>CanvasGroup</code>, or fade a <code>ColorRect</code> on a <code>CanvasLayer</code> above it.</li>
+<li>In the game, the scene sets the <code>modulate</code> colour of the nodes in the group
+  <code>nature_lit</code> every frame (characters spawned later included). For a hit flash or a
+  team colour on those nodes, use <code>self_modulate</code> (or a child sprite) instead. In the
+  editor it leaves them alone.</li>
+<li>Built from code: add the NatureScene before your NatureGround and NatureTree nodes
+  (or give them the scene's <code>get_palette_texture()</code>), so they follow its colours.</li>
+<li>Keep Project Settings &gt; Rendering &gt; Viewport &gt; HDR 2D off: the pack carries colour
+  codes in the vertex colours, which HDR 2D converts.</li>
+<li>Grass bends around the first 4 nodes of the group <code>nature_pushers</code>: put the player
+  and the most important characters in it, not every enemy.</li>
+<li><code>day_started</code> and <code>night_started</code> fire when the hour crosses dawn or nightfall, not
+  for the hour the game starts at: check <code>is_night()</code> in <code>_ready()</code> for the start.</li>
+<li>The wind, clouds and stars follow Godot's shader clock, which starts over every hour by
+  default: after an hour of play everything gives one small jump. For long sessions
+  raise <strong>Project Settings &gt; Rendering &gt; Limits &gt; Time &gt; Time Rollover Secs</strong>.</li>
+<li>Cost, measured in Godot 4.7 at 1920x1080 on an RTX 4070 Ti held at its lowest clock
+  (210 MHz, so these are high figures): the landscape alone (<code>demo.tscn</code>) takes 1.3 ms
+  of GPU time per frame (1.1 ms in Compatibility), the full side-view game with grass,
+  trees and day and night (<code>game.tscn</code>) 4.3 ms (5.2 ms in Compatibility).</li>
+</ul>
+<h2 id="demo">Demo</h2>
+<ul>
+<li><code>demo/game.tscn</code> (main scene): A/D (Q/D on AZERTY) or arrows to walk, Space to jump, hold T to
+  speed up time, N for night, M for morning.</li>
+<li><code>demo/demo.tscn</code>: the still landscape. Space or click for a new seed, 1 to 4 for
+  the palettes, W for the wind.</li>
+</ul>
+<p>The knight in the demo is a picture with a simple step bob: use your own character. The misty ravine under the gaps is demo scenery (<code>demo/chasm.gd</code>), free to reuse.</p>
+<hr />
+<h2 id="license">License</h2>
+<p>See <code>LICENSE.txt</code>. Use in unlimited personal and commercial games, modify freely.
+Do not resell or redistribute the kit itself. Origin of the content: <code>CREDITS.txt</code>.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

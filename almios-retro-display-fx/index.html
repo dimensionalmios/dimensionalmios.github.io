@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Retro Display FX - Shader Pack for Godot 4 | Dimension Almios docs</title><meta name="description" content="Ten full-screen shaders that give your whole game a retro look: CRT, Game Boy, VHS, ordered dithering, digital glitch, handheld LCD, composite TV, arcade monitor,..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-retro-display-fx/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Retro Display FX - Shader Pack for Godot 4 | Dimension Almios docs"><meta property="og:description" content="Ten full-screen shaders that give your whole game a retro look: CRT, Game Boy, VHS, ordered dithering, digital glitch, handheld LCD, composite TV, arcade monitor,..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-retro-display-fx.jpg" width="630" height="500" alt="Cover of Retro Display FX - Shader Pack for Godot 4"><div><span class="tag">Paid pack</span><h1>Retro Display FX - Shader Pack for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-retro-display-fx">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Ten full-screen shaders that give your whole game a retro look: <strong>CRT, Game Boy,
+VHS, ordered dithering, digital glitch, handheld LCD, composite TV, arcade monitor,
+limited palettes and a text terminal</strong>.</p>
+<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3 and 4.7 (Godot 4.3 and newer, Forward+, Mobile and
+Compatibility renderers).</p>
+<hr />
+<h2 id="apply-one-to-your-whole-game-the-retroscreen-node">Apply one to your whole game: the RetroScreen node</h2>
+<p>Add a <code>RetroScreen</code> node anywhere in your main scene (Add Child Node, search
+"RetroScreen"), pick the <code>effect</code>, done (a game that changes scenes with
+<code>change_scene_to_file()</code> frees it with the scene: keep it in a main scene that stays,
+and load your levels as its children): nothing in your scene has to move. The effect's
+settings are right there in the Inspector, under Effect settings, and saved with your
+scene (only the ones you change). Or from code:</p>
+<pre><code class="language-gdscript">var retro := RetroScreen.new()
+retro.effect = RetroScreen.Effect.CRT
+add_child(retro)
+retro.set_param(&quot;scanline&quot;, 0.5)     # any setting of the effect, same names as below
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>effect</code></td>
+<td>CRT, GAMEBOY, VHS, DITHER, GLITCH, LCD, COMPOSITE, ARCADE, PALETTE, TERMINAL.</td>
+<td>CRT</td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td>Turns the effect off and on (an options menu, a flashback).</td>
+<td>on</td>
+</tr>
+<tr>
+<td><code>virtual_height</code></td>
+<td>0: the effect at the screen's own resolution. 180 or 240: the game is first shown at that many rows, for an old console look.</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>sharp_from_layer</code></td>
+<td>With <code>virtual_height</code>: CanvasLayers numbered this or more keep the full resolution, so the text of a HUD there stays readable (the effect still covers it). 0: every layer is reduced.</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>preview_in_editor</code></td>
+<td>Shows the effect in the 2D editor too; off, the editor shows the plain scene (the game keeps the effect).</td>
+<td>on</td>
+</tr>
+<tr>
+<td><code>layer</code></td>
+<td>The node is a CanvasLayer (100): it covers what is drawn on lower layers. A menu on a higher layer is drawn without the effect.</td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+<p><code>set_param()</code>, <code>get_param()</code> and <code>get_material()</code> (for tweens) reach the effect's
+settings.</p>
+<p><strong>Presets:</strong> <code>apply_preset("gameboy_contrast")</code> switches to the Game Boy effect with four
+greens spread further apart. The default greens are those of the real console, and its two
+light shades are so close that light objects on a light sky can vanish; the demo and the
+page images use this preset. The colours are in <code>RetroScreen.PRESETS</code>, to copy onto a
+gameboy ShaderMaterial of your own (<code>c0</code> to <code>c3</code>). Copy the <code>shaders/</code> folder anywhere in your project, for example to
+<code>res://addons/retro_display_fx/</code> (the node finds its <code>screen/</code> subfolder next to it). If
+your project already has a <code>res://shaders/</code> folder, do not copy over it: file names like
+<code>crt.gdshader</code> are common.</p>
+<p><strong>Readable text with a low virtual height:</strong> put the HUD on its own CanvasLayer, say
+layer 10, and set <code>sharp_from_layer</code> to 10. The game is reduced, the HUD is not, and the
+CRT (or any effect) covers both. The demo's first page shows it (H switches it). The
+effects that draw their own big pixels (<code>gameboy</code>, <code>lcd</code>, <code>dither</code>, <code>palette</code>) shape the
+text too: lower their <code>pixel_size</code> if a HUD must stay readable under them.</p>
+<p>A HUD that the effect must not touch at all (no scanlines, no palette): put it on a
+CanvasLayer numbered above the RetroScreen's own <code>layer</code> (100 by default), for example 101.
+H in the demo shows the three cases.</p>
+<p>Changing <code>effect</code> starts the new effect from its own defaults (settings do not carry
+over: CRT and Arcade both have a <code>curvature</code>, on different scales).</p>
+<p><strong>With <code>virtual_height</code>, match the effect's own grid:</strong> the effects that draw pixels or
+lines count in screen pixels. Set <code>pixel_size</code> (Game Boy, LCD, dither, palette) to the
+screen height divided by <code>virtual_height</code> (6 for 180 rows on a 1080p screen, 4 on 720p),
+and <code>scan_count</code> to twice <code>virtual_height</code> for CRT (it draws one dark line for every two
+counted) or to <code>virtual_height</code> for Arcade, so each game pixel gets one cell or one line.
+These count pixels of the picture drawn: if the window can be resized, set <code>pixel_size</code>
+again from its <code>size_changed</code> signal
+(<code>maxf(round(float(get_viewport().get_texture().get_size().y) / virtual_height), 1.0)</code>:
+a float division, on the size really drawn, not the window with its black bars).</p>
+<p><strong>Stretch mode:</strong> use <code>canvas_items</code> (or <code>disabled</code>) with <code>virtual_height</code> for a low
+resolution look. Under the <code>viewport</code> stretch mode the game is already drawn at its base
+size: settings in pixels then count game pixels (a Game Boy cell of 4 covers 4x4 of
+them), and the CRT's lines cannot go finer than 3 of them.</p>
+<p>Cost: about 0.04 ms per frame for CRT over a 1280x720 screen, 0.06 ms with
+<code>virtual_height</code> (RTX 4070 Ti).</p>
+<h3 id="the-other-way-a-subviewport">The other way: a SubViewport</h3>
+<p>The shaders also work on the node that shows your game, for a real low-resolution
+game (sprites moving by whole pixels) or an effect on one part of the screen:</p>
+<ol>
+<li>Put your game scene inside a <code>SubViewport</code>, inside a <code>SubViewportContainer</code>
+   (turn on <code>stretch</code>, anchor it Full Rect).</li>
+<li>Give the <code>SubViewportContainer</code> a <code>ShaderMaterial</code> with the effect.</li>
+</ol>
+<p>A low-resolution game rendered with <code>stretch_shrink</code> 2 or 3 works the same way (tested
+on Godot 4.3 and 4.7).</p>
+<p>A <code>TextureRect</code> showing a <code>ViewportTexture</code> works the same way. To try an effect on
+a picture, drop it on any <code>TextureRect</code>: that is what <code>demo/</code> does (open it and
+press Play; LEFT / RIGHT switches between its pages, the first one is a RetroScreen).</p>
+<hr />
+<h2 id="the-shaders">The shaders</h2>
+<table>
+<thead>
+<tr>
+<th>Shader</th>
+<th>What it does</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crt.gdshader</code></td>
+<td>Barrel curvature, scanlines, chromatic aberration, phosphor bloom, vignette, optional round corners</td>
+<td><code>curvature</code>, <code>vignette</code>, <code>corner_radius</code>, <code>scanline</code>, <code>scan_count</code>, <code>aberration</code>, <code>bloom</code></td>
+</tr>
+<tr>
+<td><code>gameboy.gdshader</code></td>
+<td>Pixelation and Bayer dithering into a 4-shade palette (the real console's greens by default; for more contrast see the <code>gameboy_contrast</code> preset below)</td>
+<td><code>pixel_size</code>, <code>contrast</code>, <code>brightness</code>, <code>dither</code>, <code>c0</code> to <code>c3</code></td>
+</tr>
+<tr>
+<td><code>vhs.gdshader</code></td>
+<td>Chroma bleed, line wobble, rolling tracking band, noise</td>
+<td><code>bleed</code> (red/blue offset in screen pixels, not a smear like composite's), <code>wobble</code>, <code>noise_amt</code></td>
+</tr>
+<tr>
+<td><code>dither.gdshader</code></td>
+<td>Ordered Bayer dithering to two colours (1-bit look); raise <code>contrast</code> (1 by default) for a scene in soft midtones</td>
+<td><code>pixel_size</code>, <code>dark_color</code>, <code>light_color</code>, <code>contrast</code></td>
+</tr>
+<tr>
+<td><code>glitch.gdshader</code></td>
+<td>Slice displacement, RGB split, corrupted blocks, noise lines</td>
+<td><code>intensity</code>, <code>speed</code>, <code>slices</code></td>
+</tr>
+<tr>
+<td><code>lcd.gdshader</code></td>
+<td>Chunky RGB subpixel cells, dark grid, a soft colour smear (<code>ghosting</code>: up to 0.35 one cell; above, a trail over four cells, strong at 1)</td>
+<td><code>pixel_size</code>, <code>grid</code>, <code>subpixel</code>, <code>ghosting</code></td>
+</tr>
+<tr>
+<td><code>composite.gdshader</code></td>
+<td>NTSC composite video: colour smearing to the right, edge ringing, crawling dots on colour edges, rainbow shimmer on fine detail</td>
+<td><code>bleed</code>, <code>sharpen</code>, <code>saturation</code>, <code>dot_crawl</code>, <code>rainbow</code>, <code>noise</code></td>
+</tr>
+<tr>
+<td><code>arcade.gdshader</code></td>
+<td>Arcade monitor: aperture grille or slot mask, heavy scanlines whose beam thickens on bright colours, bloom, optional curved glass</td>
+<td><code>mask_type</code>, <code>mask_strength</code>, <code>mask_size</code>, <code>scanline</code>, <code>scan_count</code>, <code>bloom</code>, <code>curvature</code>, <code>vignette</code></td>
+</tr>
+<tr>
+<td><code>palette.gdshader</code></td>
+<td>Redraws the picture with an old machine's palette and pattern dithering: 1-bit, CGA, EGA 16, NES-like, PICO-8, Game Boy Pocket</td>
+<td><code>palette</code>, <code>contrast</code>, <code>pixel_size</code>, <code>dither</code></td>
+</tr>
+<tr>
+<td><code>terminal.gdshader</code></td>
+<td>The picture becomes glowing text characters on a phosphor screen (green, amber, white...), with scanlines</td>
+<td><code>cell_size</code>, <code>brightness</code>, <code>invert</code>, <code>contrast</code>, <code>outlines</code>, <code>background</code>, <code>phosphor_color</code>, <code>glow</code>, <code>scanlines</code>, <code>flicker</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Units:</strong> on a SubViewport (below), <code>pixel_size</code> counts pixels of your game in
+<code>gameboy</code>, <code>dither</code> and <code>lcd</code> (a size of 2 merges 2x2 game pixels, at any window size);
+with RetroScreen it counts pixels of the picture drawn (see above). In <code>palette</code>, and for <code>cell_size</code>
+in <code>terminal</code> and <code>mask_size</code> in <code>arcade</code>, it counts screen pixels, so the pattern stays
+sharp but gets smaller on a bigger window.</p>
+<p><strong>Glitch:</strong> keep <code>intensity</code> at 0 and spike it from code on damage or a hack. With
+RetroScreen, the glitch is a second node on a higher layer, above your CRT or other look:</p>
+<pre><code class="language-gdscript">var glitch := RetroScreen.new()
+glitch.effect = RetroScreen.Effect.GLITCH
+glitch.layer = 101                       # above a first RetroScreen on 100
+add_child(glitch)
+glitch.set_param(&quot;intensity&quot;, 0.0)       # (or set it in the Inspector)
+var mat := glitch.get_material()         # on a SubViewport: $SubViewportContainer.material
+var tw := create_tween()
+tw.tween_property(mat, &quot;shader_parameter/intensity&quot;, 1.0, 0.05)
+tw.tween_property(mat, &quot;shader_parameter/intensity&quot;, 0.0, 0.4)
+</code></pre>
+<p>The Game Boy palette and the dither colours are yours to change: amber CRT, DMG
+green, black and white, any retro system.</p>
+<p><strong>Palette:</strong> <code>palette</code> picks the machine: 0 = 1-bit (ink on paper), 1 = CGA (black,
+cyan, magenta, white), 2 = EGA 16, 3 = NES-like 16, 4 = PICO-8 16, 5 = Game Boy
+Pocket greys. The dithering mixes palette colours to reach in-between hues (a pale
+sky becomes a blue and white pattern), and <code>dither</code> at 0 gives flat colours.</p>
+<p><strong>Terminal:</strong> bright areas get dense characters (<code>@ % # *</code>), dark ones light
+characters (<code>. : -</code>). On a mostly bright picture, turn on <code>invert</code> and raise
+<code>brightness</code> so the text draws the darker shapes instead (the demo does this).
+<code>flicker</code> grows up to 3 times stronger between 0.25 and 1 for a failing old screen. <code>phosphor_color</code> sets the tint: green (0.3, 1.0, 0.45), amber (1.0, 0.7, 0.2) or
+white (0.85, 0.9, 1.0).</p>
+<p><strong>Arcade and palette</strong> draw their mask and dither patterns in screen pixels, so they
+stay sharp, without moire, whatever size the game is shown at. <code>arcade</code> never makes
+a scanline thinner than 3 screen pixels. For pixel art, set its <code>scan_count</code> to 0 on a SubViewport: one beam per row of
+game pixels, so every row is drawn the same way (under RetroScreen, 0 gives one line every
+3 screen pixels: set <code>scan_count</code> to <code>virtual_height</code> instead). Lines finer than 3 screen pixels are
+not drawn, so above a third of the screen height (240 at 720p, 360 at 1080p) a higher <code>scan_count</code>
+changes nothing; the range goes to 480 for 1440p and 4K. Set <code>curvature</code> to 0 for a flat screen.
+<code>mask_type</code>: 0 = aperture grille (vertical stripes, the default), 1 = slot mask.</p>
+<p><strong>CRT:</strong> <code>curvature</code> counts the other way: 2 is the strongest bend and 12 is almost
+flat (Arcade's counts the usual way). Set it to 0 from code for a flat screen. <code>corner_radius</code>
+(0 by default) rounds the corners of the glass: 0.08 looks like a tube.</p>
+<p><strong>Pixel art:</strong> set the <code>SubViewportContainer</code>'s <code>texture_filter</code> to Nearest, so the
+effects read your game's pixels sharp instead of a smoothed copy.</p>
+<p><strong>Mouse:</strong> the effects only change the picture. Clicks still land where the game draws
+things, so with a strong <code>curvature</code> or a glitch the cursor and what it points at can
+look a few pixels apart near the edges.</p>
+<p><strong>On a single sprite</strong>: every effect keeps the picture's own transparency, so a glitching
+hologram or a Game Boy tinted character stays cut out instead of turning into a box.</p>
+<p><strong>Flashing</strong>: glitch (at high <code>speed</code>) and composite alternate colours several times a
+second. Keep strong glitches short, and consider a setting to turn screen effects off for
+players sensitive to flashing.</p>
+<hr />
+<h2 id="performance">Performance</h2>
+<p>GPU time of each effect over a full 1920x1080 screen, default settings, measured in
+Godot 4.7 on an RTX 4070 Ti that stayed at its lowest clock (210 MHz, the card does not
+speed up for so little work), so these are high figures (Forward+ / Compatibility):</p>
+<table>
+<thead>
+<tr>
+<th>Effect</th>
+<th>ms per frame</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crt</code>, <code>gameboy</code>, <code>vhs</code>, <code>dither</code>, <code>glitch</code>, <code>lcd</code></td>
+<td>0.1 to 0.3 / 0.2 to 0.4</td>
+</tr>
+<tr>
+<td><code>composite</code></td>
+<td>0.6 / 0.7</td>
+</tr>
+<tr>
+<td><code>terminal</code></td>
+<td>0.6 / 2.0</td>
+</tr>
+<tr>
+<td><code>arcade</code></td>
+<td>1.2 / 1.3</td>
+</tr>
+<tr>
+<td><code>palette</code> (16 colours)</td>
+<td>3.8 / 4.8</td>
+</tr>
+<tr>
+<td><code>palette</code> (1-bit, CGA, Game Boy Pocket)</td>
+<td>1.5</td>
+</tr>
+</tbody>
+</table>
+<p>The cost grows with the number of screen pixels covered, not with your scene.
+<code>palette</code> is the heavy one: it searches the palette 8 times per pixel to build its
+dither pattern. On integrated graphics, try it at your target resolution first, or pick
+a 4-colour palette.</p>
+<h2 id="license">License</h2>
+<p>See <code>LICENSE.txt</code>. Unlimited use in your own personal and commercial games, modify
+freely. Do not resell or redistribute the pack itself. Origin of the content:
+<code>CREDITS.txt</code>.</p>
+<h2 id="more-from-dimension-almios">More from Dimension Almios</h2>
+<p>Themed packs on dimensionalmios.itch.io: 2D FX Essentials (free), Elemental Combat
+FX, Aura &amp; Ambient FX, Water &amp; Liquids FX, Magic Circle FX, Scene Transition FX, the
+Game Feel Kit and Nature 2D. Try the shaders live in the browser player on the free
+2D FX Essentials page.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

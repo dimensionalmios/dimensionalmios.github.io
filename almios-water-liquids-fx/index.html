@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Water &amp; Liquids FX - Shader Pack for Godot 4 | Dimension Almios docs</title><meta name="description" content="Ten liquid effects for 2D games, plus one liquid that changes state (water, sea, ice and lava as one surface): reflective water with a ripple API, a waterfall, splash..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-water-liquids-fx/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Water &amp; Liquids FX - Shader Pack for Godot 4 | Dimension Almios docs"><meta property="og:description" content="Ten liquid effects for 2D games, plus one liquid that changes state (water, sea, ice and lava as one surface): reflective water with a ripple API, a waterfall, splash..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-water-liquids-fx.jpg" width="630" height="500" alt="Cover of Water &amp; Liquids FX - Shader Pack for Godot 4"><div><span class="tag">Paid pack</span><h1>Water &amp; Liquids FX - Shader Pack for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-water-liquids-fx">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Ten liquid effects for 2D games, plus <strong>one liquid that changes state</strong> (water, sea,
+ice and lava as one surface): <strong>reflective water with a ripple API</strong>, a
+waterfall, splash foam, molten lava, rain, drop impacts, a screen-space
+refraction (water, glass, heat haze), cracked ice, rising bubbles and rolling
+sea waves. Each one comes as a <strong>ready-made scene</strong> you
+drag in, resize and tune in the Inspector. Stylised by default (clean colour bands
+that sit well with flat 2D art), soft with one slider, any colour you like.</p>
+<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3 and 4.7 (Godot 4.3 and newer, Forward+, Mobile and
+Compatibility renderers).</p>
+<hr />
+<h2 id="install-one-step">Install (one step)</h2>
+<p>Copy the <code>shaders/</code> and <code>scenes/</code> folders into your project, side by side: at the root or
+in a folder of your own (<code>res://fx/water/</code>), the scenes find their shaders either way. In a
+folder of your own, nothing can clash with your files (<code>rain.tscn</code>, <code>lava.tscn</code>...).</p>
+<h2 id="use-it-drag-and-drop">Use it (drag and drop)</h2>
+<p>Instance a scene from <code>scenes/</code>, move it, resize it, tune it:</p>
+<ul>
+<li><code>scenes/water_surface.tscn</code> - a lake, river or pond. To reach its size and settings,
+  right click the instance &gt; <strong>Editable Children</strong>, then select its <code>Surface</code> child. Resize <code>Surface</code>;
+  the top edge is the waterline. It already contains the <code>BackBufferCopy</code> it needs
+  to reflect the scene, so there is nothing to set up.</li>
+<li><code>scenes/waterfall.tscn</code> - a vertical box; the top edge is where the water pours.
+  Let the bottom overlap the water and raise <code>bottom_fade</code>.</li>
+<li><code>scenes/splash_foam.tscn</code> - where a fall or a wave hits the water.</li>
+<li><code>scenes/lava.tscn</code> - a lava pool; the top edge is the glowing shore. Seen at an angle, lower
+  <code>tilt</code> and raise <code>perspective</code>, as for the ice (0.45 and 0.7 is a good start).</li>
+<li><code>scenes/rain.tscn</code> - over the whole screen or a region.</li>
+<li><code>scenes/ripple.tscn</code> - drop impacts. <code>mode</code> 0: one drop at a time (a leak, a
+  fountain edge). <code>mode</code> 1: rain, many drops landing all over the rect; stretch it
+  over the water and set <code>tilt</code> (about height / width) and <code>perspective</code> for a lake
+  seen at an angle. For rings driven by gameplay, use the ripple API below.</li>
+<li><code>scenes/water_refraction.tscn</code> - ripples whatever is behind it: water, glass,
+  heat haze over lava. Like the water, resize its <code>Surface</code> child (right click &gt;
+  Editable Children).</li>
+<li><code>scenes/ice.tscn</code> - a frozen lake, an ice floor or an icy wall. It fills its
+  rect: size it to the ice. <code>scale</code> sets the size of the plates. For a lake seen at
+  an angle, lower <code>tilt</code> and raise <code>perspective</code> (0.4 and 0.7 is a good start).</li>
+<li><code>scenes/bubbles.tscn</code> - over the liquid (aquarium, potion, cauldron, underwater
+  cave). Bubbles appear at the bottom and pop before the top, and fade before the
+  sides, so the rect never shows.</li>
+<li><code>scenes/liquid.tscn</code> - one liquid that is calm water, the sea, ice or lava and moves
+  between them, with impacts, rain and waterfalls shared by all four. See
+  "One liquid, four states" below.</li>
+<li><code>scenes/waves.tscn</code> - a side view of the sea. The rect is transparent above the
+  far waves (<code>horizon</code>) and filled below, so put your sky behind its top part. The
+  width repeats exactly: stretch it or place several side by side without a seam.</li>
+</ul>
+<p>Every instance of a scene has its own material: two ponds ripple, and can be recoloured,
+on their own.</p>
+<p>Open <code>demo/</code> and press Play: a lake under a waterfall, made with Liquid2D (below), with
+every setting live in a panel on the right (<strong>E</strong> opens it). <strong>Click or drag across the surface</strong> for impacts, <strong>1</strong> calm
+water, <strong>2</strong> the open sea, <strong>3</strong> freeze or thaw, <strong>4</strong> lava, <strong>R</strong> rain, <strong>N</strong> day and
+night, <strong>P</strong> other looks (acid lake, alien planet, swamp, sunset), <strong>K</strong> the waterfall's
+splash. Left alone, it goes through its states by itself.</p>
+<hr />
+<h2 id="one-liquid-four-states-liquid2d">One liquid, four states (Liquid2D)</h2>
+<p><code>scenes/liquid.tscn</code> is one surface that is calm water, the open sea, ice or lava, and
+moves between them. It is a single shader (<code>liquid.gdshader</code>) with one perspective and
+one set of waves, so everything on it agrees:</p>
+<ul>
+<li>impacts lie flat on the surface, in the same perspective as its texture, and nothing
+  ever shows above the far edge;</li>
+<li>the same <code>splash()</code> makes rings on water, radial cracks in ice and a molten ring that
+  breaks the lava crust;</li>
+<li>the freeze sets everywhere at once, graded: the water calms and pales, thin see-through
+  ice and slush first, then solid plates; lava takes over in patches that grow and join.</li>
+</ul>
+<pre><code class="language-gdscript">@onready var liquid: Liquid2D = $Liquid
+
+func _ready() -&gt; void:
+    liquid.sea_to(1.0, 3.0)              # the open sea in 3 s
+    liquid.transition_finished.connect(_on_settled)
+
+func _unhandled_input(event: InputEvent) -&gt; void:
+    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+        liquid.splash(liquid.get_global_mouse_position())
+
+func _on_settled(state: StringName) -&gt; void:
+    if state == &amp;&quot;sea&quot;:
+        liquid.freeze_to(1.0, 6.0)       # then the sea freezes over in 6 s
+</code></pre>
+<ul>
+<li>Instance <code>scenes/liquid.tscn</code> (it lets clicks through). A Liquid2D added with Add Node
+  or <code>Liquid2D.new()</code> is a ColorRect that stops clicks: set its Mouse &gt; Filter to Pass or
+  Ignore, or <code>_unhandled_input</code> above never sees them.</li>
+<li>Size the rect over your lake: the top edge is the far shore, the bottom the near one.
+  On its material, <code>tilt</code> and <code>perspective</code> set the view (the demo uses 0.45 and 0.75),
+  <code>scale</code> (10 by default) how fine the water is. The ice plates, the lava, the sea's ripples
+  and the impacts keep sizes of their own: <code>plate_size</code> for the plates, <code>ripple_size</code> for
+  the impact rings, the ice cracks and the rain drops. By default the pattern grows with
+  the rect; set
+  <code>pattern_px</code> (canvas pixels per pattern unit, for example 60) and every pond, small or
+  big, shows waves and plates of the same size, zooming with the camera (<code>scale</code> is then ignored). Impact rings,
+  cracks and rain drops still follow the rect; set <code>ripple_px</code> too (canvas pixels per
+  ring unit; a third of a pond's height looks as before: 200 goes with the <code>pattern_px</code> 60
+  above on a 600 px pond, 50 on a 150 px one) and they keep one size on every pond as well. Seen from straight above (<code>tilt</code> 1,
+  <code>perspective</code> 0), for a top-down game, the pond is deepest in its middle and mirrors
+  nothing.</li>
+<li><code>sea</code>, <code>freeze</code> and <code>heat</code> (0 to 1) are on the node; set them directly or tween them
+  with <code>sea_to</code>, <code>freeze_to</code> and <code>heat_to(amount, seconds)</code>. Each emits
+  <code>transition_finished(state)</code> when it ends (<code>&amp;"sea"</code>, <code>&amp;"freeze"</code> or <code>&amp;"heat"</code>), and
+  two can run at once (a sea that freezes while it calms); a transition cut short by a
+  new call on the same state does not emit. Setting the state directly (a level reset)
+  stops its transition, which then emits at once. Set <code>sea</code>, <code>freeze</code>, <code>heat</code> and <code>rain</code>
+  on the node, not on the material: the node writes its values there. <code>splash(global_position, strength)</code> takes up
+  to 8 impacts at a time (the faintest gives way); <code>impact_life</code> sets how long they are
+  remembered: water rings fade in about 4 s whatever it is; it limits the ice cracks and the
+  lava melt, which fade out over its last quarter; <code>clear_impacts()</code> removes them. On ice an impact
+  cracks it: sharp cracks shoot out, thick at the middle and thin at the tips, and are
+  closed again after <code>crack_life</code> seconds (4). Cracks also fade from 0.75 x <code>impact_life</code>
+  (15 s by default): for a <code>crack_life</code> above that, raise <code>impact_life</code> too. When the matter changes (<code>freeze_to</code>,
+  <code>heat_to</code>), the marks left in the old one fade out within a second.</li>
+<li><code>rain</code> (0 to 1) on the node: drops land all over the surface, in the same perspective.
+  Above 0.6 the rings on water also get thicker and brighter (a downpour at 1).
+  Rings on water and sea, flecks of frost on ice, and on lava each drop hisses and leaves
+  a cooled dot.</li>
+<li><code>add_inflow(global_position, width)</code> marks where a waterfall or a stream pours in (up
+  to 3; <code>set_inflow_strength(id, 0 to 1)</code> fades one, <code>remove_inflow(id)</code> and
+  <code>clear_inflows()</code> stop them; an inflow keeps its place when the rect is resized). The
+  surface churns with foam there, the ice stays open around it while the rest freezes,
+  and lava cools to a crust where the water lands. The demo's waterfall uses it.</li>
+<li>Each Liquid2D draws with its own material: one material given to several (in the
+  scene or later from code) gets copied for the second one (the first keeps yours).</li>
+<li>Every colour is on the material (water, foam, ice, cracks, rock, hot and core), and so
+  are the amounts: <code>wave_height</code> (how choppy the surface is, from a glassy sea at 0 to fully
+  choppy at 1; from 1 to 2 the troughs deepen and the crests light up, for a rough sea),
+  <code>swell_length</code> (the size of the ripples; above 1 long rows of swell also roll in toward
+  the viewer), <code>foam</code> (a few small whitecaps at 1; toward 2 many more, bigger, with a
+  streak of foam behind each) and <code>horizon_haze</code> for the sea,
+  <code>plate_size</code>, <code>plate_lines</code>, <code>frost_amount</code> and <code>crack_life</code> for the ice, <code>crust</code> for
+  the lava. In the Inspector they are sorted in groups: General, Water, Ice, Lava (and
+  Impacts, which the node fills in by itself).</li>
+<li>A liquid that never changes state can use a lite shader instead: <code>water_lite</code>,
+  <code>sea_lite</code> or <code>lava_lite</code> (in <code>shaders/</code>, put it on the material of a Liquid2D or of
+  any ColorRect). Same look and settings in that state, impacts, rain and inflows
+  included, but the other states are left out: about a third cheaper for calm water, a
+  sixth for the sea, a tenth to a fifth for lava. (The Inspector still lists the settings
+  of the other states; on a lite shader they have no effect.) There is no ice lite: fully frozen,
+  the full shader already skips everything else (a lite one saved 3 %). They share
+  <code>liquid.gdshaderinc</code> with the full shader: keep it next to them. On a plain ColorRect
+  the shader runs on Godot's <code>TIME</code>, which ignores pause and jumps once an hour: set its
+  <code>clock</code> uniform from your own script (seconds), or use a Liquid2D, which does it.</li>
+<li>The sun (or the moon) on the water: <code>sun_glints</code> sets how many blinking streaks gather
+  in a path under the light, <code>sun_x</code> where the light is (put it under your sun),
+  <code>sun_spread</code> how wide the path is, <code>glint_color</code> their colour (the sun path only). <code>glints</code>
+  is another thing: highlights on the wave bands, drawn in <code>foam_color</code>.</li>
+<li>The open sea (<code>sea</code> 1) is a calm, wide surface: no rows of waves facing the camera,
+  fine ripples that shimmer between the colour of the sky far away and the deep near the
+  viewer, a few whitecaps opening and closing. Its horizon is flat and melts into
+  <code>haze_color</code> (<code>horizon_haze</code>, 0.85): the top of the rect is the horizon, so put your
+  far coast or your sky right behind it. For a sea seen through a window, or a rect that
+  does not reach the horizon, set <code>horizon_haze</code> to 0 (the far sea still leans a little
+  toward <code>haze_color</code>). Seen from straight above (a top-down game) there is no haze and
+  the ripples turn round and finer.</li>
+<li>The surface mirrors what is drawn above it (<code>reflection</code>); the node adds the copy of
+  the screen it needs by itself, only of the part its mirror can read (ten small ponds
+  do not copy the whole screen ten times), and no copy at all while <code>reflection</code> is 0,
+  the pond is seen from straight above, it is all lava, or it is frozen all over with no
+  inflow.</li>
+<li>The node keeps its own clock: it pauses with the game and follows <code>Engine.time_scale</code>.</li>
+<li>Cost, measured with 10 surfaces of 480 x 480 on an RTX 4070 Ti (best of 4 runs, the
+  card was shared with a desktop), Forward+ / Compatibility: calm water 0.25 / 0.33 ms,
+  sea 0.34 / 0.46 ms, frozen 0.38 / 0.46 ms, lava 0.41 / 0.54 ms; the lite shaders: water
+  0.17 / 0.21 ms, sea 0.28 / 0.38 ms, lava 0.37 / 0.43 ms. The sea, ice, lava and inflows
+  cost nothing while they are at 0, and <code>rain</code> adds about a fifth. Calm water costs about
+  three times the separate <code>water_surface</code>: for many small ponds that never change state,
+  <code>water_lite</code> or <code>water_surface</code> is the light choice.</li>
+</ul>
+<p>The ten separate effects below keep their defaults and their look. Liquid2D is a new node
+beside them, and the demo is now built on it.</p>
+<hr />
+<h2 id="the-shaders">The shaders</h2>
+<table>
+<thead>
+<tr>
+<th>Shader</th>
+<th>What it does</th>
+<th>Key parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>water_surface</code></td>
+<td>Reflects the scene above the waterline (breaking it into sliding bands), refracts what is behind, depth colour bands, sun glints, a foam line and <strong>dynamic ripples</strong></td>
+<td><code>speed</code>, <code>shallow</code>, <code>deep</code>, <code>depth_tint</code>, <code>reflection</code>, <code>reflection_tint</code>, <code>distortion</code>, <code>wave_height</code>, <code>wave_length</code>, <code>band_breaks</code> (1 = each band slides on its own, 0 = one smooth sway), <code>stylize</code>, <code>glints</code>, <code>glint_color</code>, <code>glint_center</code>, <code>glint_spread</code>, <code>ripple_a..d</code>, <code>ripple_speed</code>, <code>ripple_freq</code>, <code>ripple_decay</code>, <code>ripple_squash</code>, <code>inflow_a..c</code>, <code>edge_fade</code></td>
+</tr>
+<tr>
+<td><code>waterfall</code></td>
+<td>Broad sheets in a few shades, fast white streaks, a foam lip at the top and churning foam at the bottom; the sides waver</td>
+<td><code>speed</code>, <code>sheets</code>, <code>streaks</code>, <code>water</code>, <code>water_dark</code>, <code>foam</code>, <code>crest</code>, <code>splash</code>, <code>edge_wobble</code>, <code>bottom_fade</code>, <code>stylize</code></td>
+</tr>
+<tr>
+<td><code>splash_foam</code></td>
+<td>Churning foam clumps with a shaded rim and bubbles that pop</td>
+<td><code>speed</code>, <code>density</code>, <code>intensity</code>, <code>bubbles</code>, <code>foam_color</code>, <code>shade_color</code>, <code>stylize</code></td>
+</tr>
+<tr>
+<td><code>lava</code></td>
+<td>A swirling molten surface with bright veins, dark crust islands drifting on it (glowing edges), popping bubbles and a glowing shore</td>
+<td><code>speed</code>, <code>scale</code>, <code>flow</code>, <code>tilt</code>, <code>perspective</code>, <code>crust</code>, <code>hot</code>, <code>core</code>, <code>rock_dark</code>, <code>rock_light</code>, <code>glow_amount</code>, <code>bubbles</code>, <code>shore_glow</code>, <code>stylize</code></td>
+</tr>
+<tr>
+<td><code>rain</code></td>
+<td>Three parallax layers of slanting drops</td>
+<td><code>speed</code>, <code>density</code>, <code>angle</code>, <code>drop_length</code>, <code>drop_width</code>, <code>rain_color</code>, <code>column_px</code></td>
+</tr>
+<tr>
+<td><code>ripple</code></td>
+<td>Drop impacts: a single drop whose rings spread and fade before the next one, or rain (many drops at random places and times, each with its own rings and a tiny splash)</td>
+<td><code>mode</code>, <code>speed</code>, <code>ring_color</code>, <code>ring_count</code>, <code>thickness</code>, <code>highlight</code>, <code>wobble</code>, <code>tilt</code>, <code>perspective</code>, <code>drop_interval</code>, <code>drop_jitter</code>, <code>rain_density</code>, <code>rain_amount</code>, <code>ring_size</code>, <code>aspect</code>, <code>cell_px</code></td>
+</tr>
+<tr>
+<td><code>water_refraction</code></td>
+<td>Ripples whatever is behind: water, glass, heat haze</td>
+<td><code>speed</code>, <code>strength</code>, <code>water_tint</code>, <code>tint_amount</code>, <code>glint_amount</code>, <code>edge_fade</code></td>
+</tr>
+<tr>
+<td><code>ice</code></td>
+<td>Plates of ice in layered blue tones, deep fractures between them and fine white ones inside, trapped air, frost patches and a slow sheen with twinkling glints</td>
+<td><code>ice_color</code>, <code>deep_color</code>, <code>scale</code>, <code>stylize</code>, <code>tilt</code>, <code>perspective</code>, <code>crack_color</code>, <code>cracks</code>, <code>frost_color</code>, <code>frost</code>, <code>sheen</code>, <code>speed</code></td>
+</tr>
+<tr>
+<td><code>bubbles</code></td>
+<td>Bubbles at three depths rise in drifting plumes, sway, catch a rim light and a highlight, and pop in a torn ring with droplets</td>
+<td><code>bubble_color</code>, <code>density</code>, <code>size</code>, <code>speed</code>, <code>wobble</code>, <code>pop</code>, <code>fill</code></td>
+</tr>
+<tr>
+<td><code>waves</code></td>
+<td>Side view of the sea: up to three rows of rolling waves (far ones small, hazy and slow), foam on the crests, dashes of light on the faces, seamless across the width</td>
+<td><code>water_color</code>, <code>deep_color</code>, <code>foam_color</code>, <code>wave_height</code>, <code>speed</code>, <code>layers</code>, <code>horizon</code>, <code>stylize</code>, <code>foam</code>, <code>wave_count</code></td>
+</tr>
+</tbody>
+</table>
+<p>Two copies of the same effect at the same size move in step (two waterfalls side by
+side, two drips). Give each a different <code>time_offset</code> (seconds, any value) and they no
+longer do; at 0 (the default) nothing changes. Rain laid over a region rather than the
+whole screen: raise <code>edge_fade</code> and it thins out before the rect edges.</p>
+<p>On <code>water_surface</code>, the waterline (its waves, meniscus and foam line) grows with the
+rect's height; set <code>line_ref_px</code> to the height it looks right at (200 is a good start)
+and a tall lake and a small pond share the same waterline.</p>
+<p>Rain and rain ripples scale with their rect by default (a bigger rect, bigger drops).
+Set <code>column_px</code> on <code>rain</code> or <code>cell_px</code> on <code>ripple</code> to size them in pixels instead: a
+bigger rect then holds more drops of the same size, and they zoom with a Camera2D like
+the rest of the level. At 0 (the default) nothing changes.</p>
+<p>Recolour anything: the same lava is magma, blue spirit fire or toxic sludge; the
+same lake is a clear pond, a moonlit lake or a swamp; the bubbles turn green in a
+witch's cauldron, the ice turns pale green for a glacier cave.</p>
+<h3 id="dynamic-ripples-water_surface">Dynamic ripples (water_surface)</h3>
+<p>The water carries four ripple sources you drive from gameplay: drips, splashes,
+footsteps, projectiles. Each is <code>Vector4(u, v, age_seconds, strength)</code> where <code>u, v</code>
+go from 0 to 1 across the water surface; strength 0 disables it. Rings are round
+in pixels on any size of water, and <code>ripple_squash</code> flattens them for a
+perspective look.</p>
+<pre><code class="language-gdscript">@onready var water_mat: ShaderMaterial = $Water/Surface.material   # your water_surface instance
+var ripples := []   # [{u, v, age}]
+
+func splash(u: float, v: float) -&gt; void:
+    if ripples.size() &gt;= 4:
+        ripples.pop_front()
+    ripples.append({&quot;u&quot;: u, &quot;v&quot;: v, &quot;age&quot;: 0.0})
+
+func _process(delta: float) -&gt; void:
+    var keys := [&quot;ripple_a&quot;, &quot;ripple_b&quot;, &quot;ripple_c&quot;, &quot;ripple_d&quot;]
+    for r in ripples:
+        r[&quot;age&quot;] += delta
+    for i in 4:
+        var v := Vector4.ZERO
+        if i &lt; ripples.size():
+            v = Vector4(ripples[i][&quot;u&quot;], ripples[i][&quot;v&quot;], ripples[i][&quot;age&quot;], 1.0)
+        water_mat.set_shader_parameter(keys[i], v)
+</code></pre>
+<p>Add a strength per ripple (the <code>w</code> of the Vector4) and drop the faded ones the same way.
+For impacts that also crack ice and break lava, use Liquid2D and its <code>splash()</code>.</p>
+<h3 id="waterfalls-entering-the-water">Waterfalls entering the water</h3>
+<p>Set an inflow zone on the water where each fall lands:
+<code>inflow_a = Vector4(center_u, half_width_u, strength, 0)</code>. The foam line turns
+into churning plunge foam there, and the reflection stops.</p>
+<h3 id="tips">Tips</h3>
+<ul>
+<li><code>water_refraction</code> with <code>tint_amount 0</code> and <code>edge_fade 1</code> gives a heat shimmer
+  above lava or torches.</li>
+<li>A dark rectangle just under the water (the lake bed) makes deep water read better
+  than whatever ground is drawn behind it.</li>
+</ul>
+<hr />
+<h2 id="license">License</h2>
+<p>See <code>LICENSE.txt</code>. Unlimited use in your own personal and commercial games,
+modify freely. Do not resell or redistribute the pack itself.</p>
+<h2 id="more-from-dimension-almios">More from Dimension Almios</h2>
+<p>Themed packs are on dimensionalmios.itch.io: 2D FX Essentials (free), Elemental
+Combat FX, Aura &amp; Ambient FX, Water &amp; Liquids FX, Retro Display FX, Magic Circle FX,
+Scene Transition FX and the Game Feel Kit. Try them live in the browser player on the
+free 2D FX Essentials page, and follow for new packs.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

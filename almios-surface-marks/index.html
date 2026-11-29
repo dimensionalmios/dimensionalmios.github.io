@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Surface Marks FX - Godot 4 | Dimension Almios docs</title><meta name="description" content="Marks that stay on the ground: blood splats and pools, scorch, cracks, footprints, paw and hoof prints, tyre tracks and skid marks, paint, slime, drag marks."><link rel="canonical" href="https://dimensionalmios.github.io/almios-surface-marks/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Surface Marks FX - Godot 4 | Dimension Almios docs"><meta property="og:description" content="Marks that stay on the ground: blood splats and pools, scorch, cracks, footprints, paw and hoof prints, tyre tracks and skid marks, paint, slime, drag marks."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-surface-marks.jpg" width="630" height="500" alt="Cover of Surface Marks FX - Godot 4"><div><span class="tag">Paid pack</span><h1>Surface Marks FX - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-surface-marks">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Marks that stay on the ground: blood splats and pools, scorch, cracks, footprints, paw
+and hoof prints, tyre tracks and skid marks, paint, slime, drag marks. In 2D, a layer
+that keeps everything you stamp on it, with no limit, and costs nothing per frame once
+drawn. In 3D, decals that wrap over floors, walls and props. One line per mark:</p>
+<pre><code class="language-gdscript">$Marks.stamp(SurfaceMarks2D.Brush.SPLAT, hit_position, hit_direction.angle() + PI / 2, 80.0, Color.DARK_RED)
+</code></pre>
+<p>Plus ready-made emitters: footprints that turn red after walking through blood, tyre
+tracks that darken into skid marks when the car slides, a splatter with droplets and a
+pool that spreads under a body. Pure GDScript and shaders, every brush is procedural.</p>
+<h2 id="install">Install</h2>
+<p>Copy <code>addons/almios_surface_marks</code> into your project. No plugin to enable: the nodes
+appear in the Add Node dialog (the optional plugin only adds the painter, see Painting
+in the editor). To try everything first, open this folder as a project in Godot 4.3 or
+later and press F5. Tab goes through the 2D arena, the 3D courtyard, and a 2D level
+and a 3D room whose marks were all painted in the editor.</p>
+<h2 id="2d-in-three-steps">2D in three steps</h2>
+<ol>
+<li>Add a <strong>SurfaceMarks2D</strong> node between your floor and your characters (after the floor and
+   before the characters in the scene tree, or with a lower <code>z_index</code>).</li>
+<li>Stamp from anywhere, with global positions:
+   <code>gdscript
+   var marks := SurfaceMarks2D.find_layer(self)    # or $"../Marks"
+   marks.stamp(SurfaceMarks2D.Brush.SCORCH, explosion_pos, randf() * TAU, 120.0, Color(0.05, 0.05, 0.05))
+   marks.stamp_towards(SurfaceMarks2D.Brush.SPLAT, hit_pos, bullet_dir, 70.0, Color(0.5, 0.02, 0.03))
+   marks.erase_at(mop_pos, 40.0)</code></li>
+<li>Or add an emitter as a child of what moves:
+   - <strong>FootprintEmitter2D</strong> under a character: left and right prints as it walks.
+   - <strong>TrackEmitter2D</strong> under a vehicle: one track per wheel (<code>wheels</code>), skid marks when
+     it slides sideways. Each track is one continuous strip, even along its whole length;
+     tracks that cross add up and darken.
+   - <strong>SplatterEmitter2D</strong> anywhere: <code>splat(at, direction, strength)</code> and <code>pool(at)</code>.</li>
+</ol>
+<p>Emitters find the first SurfaceMarks2D of the scene by themselves; set their <code>layer</code> to
+pick another one (a snow field with its own layer, for example).</p>
+<table>
+<thead>
+<tr>
+<th>Emitter</th>
+<th>Settings (default)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FootprintEmitter2D</td>
+<td><code>enabled</code>, <code>brush</code> (BOOT), <code>stride</code> (34 px between prints), <code>foot_spacing</code> (12), <code>size</code> (26), <code>color</code> (dust; alpha 0 = prints only after a wet mark), <code>wet_steps</code> (14 coloured prints after a puddle)</td>
+</tr>
+<tr>
+<td>TrackEmitter2D</td>
+<td><code>enabled</code>, <code>brush</code> (TYRE), <code>wheels</code>, <code>width</code> (10), <code>color</code>, <code>skid_color</code>, <code>skid_threshold</code> (0.35 of the speed sideways), <code>wet_distance</code> (40 track widths in the colour of a puddle rolled through, then fading), <code>color_blend</code> (0: a wheel rolling from one liquid into another changes colour at the puddle's edge; 8 slides from one to the other over 8 track widths; skid marks are not affected), <code>edge_fade</code> (0: on a layer with an <code>allowed_area</code>, a track that comes in from outside starts at full strength on the edge; 6 fades it in over 6 track widths, as the demo's snow does)</td>
+</tr>
+<tr>
+<td>SplatterEmitter2D</td>
+<td><code>color</code>, <code>size</code> (70), <code>droplets</code> (5), <code>pool_time</code> (3 s); <code>pool(at, final_size)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="painting-in-the-editor">Painting in the editor</h2>
+<p>Marks you place by hand in a level (old blood in a corridor, scorch around a crater,
+a trail of prints to a hidden door): enable <strong>Surface Marks FX</strong> in Project Settings &gt;
+Plugins, select a SurfaceMarks2D or a SurfaceMarks3D, press <strong>Paint marks</strong> in the
+toolbar, pick a brush, a size and a colour, then click or drag in the viewport. In 3D
+the marks land on whatever surface is under the mouse (it needs a collision shape),
+lined up with it, and the size is in centimetres.
+- Dragging lays the brush along the stroke: footprints alternate left and right and
+  point the way you drag, tyre marks join into one track, splats follow the stroke.
+- <strong>Erase</strong> removes painted marks under the brush; <strong>Clear painted</strong> removes them all.
+- Every stroke is one undo step (Ctrl+Z).</p>
+<p>The marks are stored in the node's <code>painted</code> resource, saved with the scene, as a list
+of stamps in the node's own space: they move with the node, and they are drawn again
+with whatever backend and style the layer has. Marks made during the game come on top;
+<code>clear()</code> removes everything, painted marks included, and <code>restore_painted()</code> brings
+them back. In 2D, painted marks are replayed as ordinary marks: they fade with
+<code>tile_fade_time</code> or <code>fade_time</code>, dry, and with MARK_POOL count in <code>max_marks</code>. In 3D,
+painted marks are separate: they do not count in <code>max_marks</code> and never dry nor fade,
+and <code>restore_painted()</code> keeps the game marks (call <code>clear()</code> first for a clean floor).
+The plugin is only for the editor: the nodes work without it.</p>
+<h2 id="the-brushes">The brushes</h2>
+<p><code>SurfaceMarks2D.Brush</code>: <strong>SPLAT</strong> (thrown blood or liquid, points along the hit),
+<strong>POOL</strong>, <strong>SCORCH</strong>, <strong>CRACK</strong> (an impact in stone), <strong>BOOT</strong>, <strong>BARE_FOOT</strong>, <strong>PAW</strong>,
+<strong>HOOF</strong>, <strong>TYRE</strong> (one segment of a track), <strong>DRAG</strong> (a body dragged), <strong>PAINT</strong>,
+<strong>SLIME</strong>, <strong>GROOVE</strong> (a furrow in snow or sand), <strong>DRIP</strong>, <strong>HAND</strong> (a hand pressed
+on a wall, with a run of blood), <strong>CLAW</strong> (three gouges). The CRACK shapes come in three
+looks: long branching cracks (<code>variant</code> 0 and 3), a ring of broken plates with dust (1),
+and both together (2); a random variant mixes them.</p>
+<p>Each brush has 4 shapes (<code>variant</code> 0 to 3, or -1 for a random one) and comes in three
+styles (<code>style</code>): <strong>Smooth</strong>, <strong>Cartoon</strong> (flat colours, clean outline) and <strong>Pixel</strong>
+(pair it with <code>pixel_filter</code> for pixel art games). In the Pixel style every mark, small
+or big, is drawn on one grid of <code>pixel_size</code> world pixels, so a growing pool and a
+droplet show pixels of the same size. The colour you pass tints the brush: the same
+POOL is blood, oil or water.</p>
+<p>The brushes are drawn by a shader (<code>brush.gdshader</code>) and baked into three atlases in
+<code>brushes/</code>. To get new random shapes, run the baker again:
+<code>godot --path &lt;your project&gt; --script res://addons/almios_surface_marks/bake_brushes.gd -- 7</code>
+(any number after <code>--</code> is a new seed).</p>
+<h2 id="two-backends-same-calls">Two backends, same calls</h2>
+<p><code>backend</code> chooses how the marks are kept. Your code does not change.</p>
+<table>
+<thead>
+<tr>
+<th>Backend</th>
+<th>How</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GPU_TILES</strong> (default)</td>
+<td>Marks are painted into tiles that the GPU never clears. Tiles exist only where something was drawn.</td>
+<td>Most games: unlimited marks, nothing to pay per frame.</td>
+</tr>
+<tr>
+<td><strong>MARK_POOL</strong></td>
+<td>Each mark stays a quad (all in one draw call), up to <code>max_marks</code>, the oldest replaced first.</td>
+<td>Marks that dry, fade and vanish one by one; ADD marks that glow.</td>
+</tr>
+</tbody>
+</table>
+<p>Modes (<code>mode</code> argument): <strong>NORMAL</strong> paints over, <strong>ADD</strong> brightens (with the tiles it
+adds onto the marks already there; with the pool it adds light onto whatever is
+below, floor included), <strong>ERASE</strong> removes (with the pool, every whole mark the brush
+touches). Erasing is never blocked by <code>allowed_area</code> and never makes new tiles.</p>
+<p>Positions, sizes and angles are in world units: the layer can sit under a scaled or
+rotated parent (a pixel art game zoomed x4) and a 64 px mark is still 64 px.</p>
+<h2 id="2d-settings">2D settings</h2>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><code>backend</code></td>
+<td>GPU_TILES or MARK_POOL (see above).</td>
+<td>GPU_TILES</td>
+</tr>
+<tr>
+<td></td>
+<td><code>style</code></td>
+<td>Smooth, Cartoon or Pixel brushes.</td>
+<td>Smooth</td>
+</tr>
+<tr>
+<td></td>
+<td><code>pixel_filter</code></td>
+<td>Sharp pixels instead of smooth ones.</td>
+<td>off</td>
+</tr>
+<tr>
+<td></td>
+<td><code>pixel_size</code></td>
+<td>Pixel style: size of one art pixel in world pixels, the same for every mark.</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Tiles</td>
+<td><code>tile_size</code></td>
+<td>Size of one tile in world pixels.</td>
+<td>512</td>
+</tr>
+<tr>
+<td>Tiles</td>
+<td><code>resolution</code></td>
+<td>Texels per world pixel: 0.5 uses a quarter of the memory.</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Tiles</td>
+<td><code>tile_fade_time</code></td>
+<td>Marks fade out over this many seconds, older ones first (0 = forever). A tile left alone that long is freed.</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Mark pool</td>
+<td><code>max_marks</code></td>
+<td>Marks kept before the oldest is reused.</td>
+<td>2000</td>
+</tr>
+<tr>
+<td>Mark pool</td>
+<td><code>dry_time</code></td>
+<td>Seconds for a liquid to dry (0 = never): it gets darker, and a red one (blood) turns brown; other colours keep their hue.</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Mark pool</td>
+<td><code>fade_time</code></td>
+<td>Seconds before a mark vanishes (0 = forever).</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Where</td>
+<td><code>allowed_area</code></td>
+<td>A Polygon2D, CollisionPolygon2D, TileMapLayer or TileMap (layer 0): marks are only made over it.</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Where</td>
+<td><code>wet_time</code></td>
+<td>How long a liquid mark leaves coloured footprints.</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Painted</td>
+<td><code>painted</code></td>
+<td>The marks painted in the editor (see Painting in the editor).</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>Changing <code>backend</code>, <code>style</code>, <code>pixel_filter</code>, <code>tile_size</code> or <code>resolution</code> while the game
+runs starts the layer again from its painted marks (marks made in game are dropped).</p>
+<p>Other calls: <code>clear()</code>, <code>wet_at(position)</code> (the colour of the wet liquid there, alpha =
+how wet), <code>can_mark(position)</code>, <code>get_stats()</code> (tiles, memory, marks), and the signal
+<code>stamped(brush, position)</code>.</p>
+<h2 id="saving-the-marks">Saving the marks</h2>
+<pre><code class="language-gdscript">var state: Dictionary = $Marks.save_state()
+var file := FileAccess.open(&quot;user://marks.save&quot;, FileAccess.WRITE)
+file.store_var(state)                 # store_var or var_to_bytes, not JSON (Vector2, Color)
+file.close()
+
+$Marks.load_state(FileAccess.open(&quot;user://marks.save&quot;, FileAccess.READ).get_var())
+</code></pre>
+<p><code>load_state()</code> needs the same backend, <code>tile_size</code> and <code>resolution</code> (it warns and
+does nothing otherwise).
+Tiles are saved as PNG data (only the tiles that were drawn on); the pool saves each
+mark, with its age, so a dry mark stays dry after a load.</p>
+<h2 id="3d">3D</h2>
+<p>Add a <strong>SurfaceMarks3D</strong> node anywhere in your 3D scene, then:</p>
+<pre><code class="language-gdscript"># a shot: a ray from the gun, the mark where it hits, turned along the shot
+$Marks3D.stamp_ray(muzzle_pos, muzzle_pos + aim_dir * 50.0, SurfaceMarks2D.Brush.SPLAT, 0.8, Color(0.5, 0.02, 0.03))
+
+# a mark you place yourself: position, surface normal, size in metres, colour, angle
+$Marks3D.stamp(SurfaceMarks2D.Brush.SCORCH, hit_pos, hit_normal, 2.5, Color(0.04, 0.04, 0.03))
+</code></pre>
+<p>The 3D emitters work like the 2D ones (they take the layer as <code>marks</code>; ground rays
+reach <code>reach</code> metres and hit <code>ground_mask</code>):
+- <strong>FootprintEmitter3D</strong> under a character: left and right prints on the ground below
+  it, following slopes and stopping in the air; red after walking through blood.
+- <strong>TrackEmitter3D</strong> under a vehicle: one continuous ribbon per wheel (<code>wheels</code>, in
+  this node's space), laid on the ground and following bumps, broken when the wheel
+  leaves the ground, darker when the vehicle slides (skid marks), coloured for
+  <code>wet_length</code> metres after rolling through a wet mark. The ribbons are not decals:
+  each wheel keeps <code>max_points</code> points, one every <code>spacing</code> metres (1024 x 0.15 m,
+  about 150 m by default, up to 1.2 km), one draw call per 64 points, with no decal
+  limit; <code>fade_time</code> makes old tracks fade, <code>clear()</code> removes them. When the
+  vehicle is freed its tracks stay on the ground (<code>keep_tracks</code>) until they fade or the
+  scene changes. The tracks belong to the level: hiding the vehicle (or taking it out
+  for a respawn) leaves them on the ground, hiding the level or taking it out of the tree
+  hides them, and hiding the TrackEmitter3D node itself hides them too.
+- <strong>SplatterEmitter3D</strong>: <code>splat(at, direction)</code> throws the splash onto whatever is
+  behind the hit (the floor, the wall behind the enemy) with droplets around it;
+  <code>pool(at)</code> spreads a pool on the ground below over <code>pool_time</code> seconds.</p>
+<p><code>stamp()</code> returns an id that <code>grow(id, size, seconds)</code> uses to spread a mark, and
+<code>wet_at(position)</code> and the signal <code>stamped(brush, position)</code> work as in 2D. Also:
+<code>clear()</code>, <code>erase_at(position, radius)</code> (marks made in game; painted ones stay),
+<code>get_count()</code> (marks on screen), <code>SurfaceMarks3D.find_layer(node)</code> and
+<code>SurfaceMarks3D.angle_along(normal, direction)</code> (the angle that points a brush along a
+direction on a surface, for your own <code>stamp()</code> calls).</p>
+<p>The marks are kept in a ring of <code>max_marks</code> (the oldest is reused). They dry
+(<code>dry_time</code>) and can fade (<code>fade_time</code>) like the 2D pool. <code>ray_mask</code> sets the physics
+layers <code>stamp_ray()</code> hits. Same brushes and styles as in 2D.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_marks</code></td>
+<td>Marks kept before the oldest is reused (painted marks not counted).</td>
+<td>256</td>
+</tr>
+<tr>
+<td><code>dry_time</code></td>
+<td>Seconds for a liquid to dry, as in 2D (0 = never).</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>fade_time</code></td>
+<td>Seconds before a mark fades away (0 = forever).</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>depth</code></td>
+<td>How far a decal reaches into the surface, in metres.</td>
+<td>0.4</td>
+</tr>
+<tr>
+<td><code>ray_mask</code></td>
+<td>Physics layers hit by <code>stamp_ray()</code> and by the painter.</td>
+<td>all</td>
+</tr>
+<tr>
+<td><code>style</code></td>
+<td>Smooth, Cartoon or Pixel brushes.</td>
+<td>Smooth</td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td>AUTO, DECALS or FLAT_QUADS (see below).</td>
+<td>AUTO</td>
+</tr>
+<tr>
+<td><code>paint_layers</code></td>
+<td>Visual layers the decals paint on.</td>
+<td>all</td>
+</tr>
+<tr>
+<td><code>wet_time</code></td>
+<td>How long a liquid mark colours footprints and tracks.</td>
+<td>30</td>
+</tr>
+<tr>
+<td><code>painted</code></td>
+<td>The marks painted in the editor.</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p><code>method</code> chooses how a mark is shown:
+- <strong>DECALS</strong> (AUTO on Forward+): Decal nodes that wrap over edges, steps and props.
+  <code>depth</code> is how far they reach into the surface; <code>paint_layers</code> the visual layers
+  they paint on: leave your characters' layer out, or a boot standing in blood turns
+  red. Forward+ shows at most 512 decals and lights in view by default: for more than
+  about 480 marks, raise Project Settings &gt; Rendering &gt; Limits &gt; Cluster Builder &gt; Max
+  Clustered Elements (the node warns you).
+- <strong>FLAT_QUADS</strong> (AUTO on Mobile and Compatibility): flat quads laid on the surface.
+  Compatibility has no decals and Mobile shows only 8 per mesh, so these renderers use
+  quads. They look the same on flat ground and walls, never touch characters, but do
+  not bend over edges. On Godot 4.3, AUTO reads the renderer from the project setting.</p>
+<h2 id="recipes">Recipes</h2>
+<p>A top-down shooter: a splash where the bullet hits, a pool when the enemy stays down.</p>
+<pre><code class="language-gdscript">func _on_enemy_hit(enemy: Node2D, bullet_dir: Vector2) -&gt; void:
+    $Splatter.splat(enemy.global_position, bullet_dir)
+
+func _on_enemy_died(enemy: Node2D) -&gt; void:
+    $Splatter.pool(enemy.global_position)
+</code></pre>
+<p>An explosion: scorch, and cracks around it.</p>
+<pre><code class="language-gdscript">func explode(pos: Vector2) -&gt; void:
+    var marks := SurfaceMarks2D.find_layer(self)
+    marks.stamp(SurfaceMarks2D.Brush.SCORCH, pos, randf() * TAU, 160.0, Color(0.05, 0.05, 0.05, 0.9))
+    for i in 4:
+        var at := pos + Vector2.from_angle(randf() * TAU) * 50.0
+        marks.stamp(SurfaceMarks2D.Brush.CRACK, at, randf() * TAU, 80.0, Color(0.1, 0.09, 0.08))
+</code></pre>
+<p>Snow that fills the prints back in: a second SurfaceMarks2D with <code>allowed_area</code> set
+to the snow field's Polygon2D and <code>tile_fade_time</code> 25, and a second FootprintEmitter2D
+on the player drawing on it in a blue-grey:</p>
+<pre><code class="language-gdscript">var snow_steps := FootprintEmitter2D.new()
+snow_steps.layer = $SnowMarks
+snow_steps.color = Color(0.48, 0.55, 0.7, 0.75)
+$Player.add_child(snow_steps)
+</code></pre>
+<p>A racing game: a TrackEmitter2D under each car with its <code>wheels</code> set to the tyre
+positions (the car facing +x), <code>skid_threshold</code> lower (0.2) for more skid marks. Over
+grass, give the track layer an <code>allowed_area</code> covering the road only. Nothing to set up:
+with the TYRE brush each wheel draws one continuous strip (no stamps, so no darker and
+lighter spots along a track), and a track turns into a skid mark progressively. Tracks
+that cross or run over each other add up and darken, like rubber laid twice. The strips
+live on a child layer of the track layer, always in GPU tiles; <code>clear()</code> and erasing
+reach it, <code>save_state()</code> does not keep it. A wheel that rolls through a puddle (blood,
+paint, slime) prints its colour from the puddle's edge on (from one liquid to another, over <code>color_blend</code> widths when set), for <code>wet_distance</code> track widths,
+then fades back to rubber: the strip goes on without a cut. A puddle colours tracks fully as long
+as it is wet (<code>wet_time</code> on the layer, 30 s by default; raise it if vehicles come back
+over old puddles). Cost: 40 wheels driving at once add about 0.3 to 0.5 ms per frame (RTX 4070 Ti at 2865 MHz, V-Sync off, 07/10).</p>
+<p>Pixel art: <code>style</code> Pixel and <code>pixel_filter</code> on, layer under the same scaled node as
+your level; sizes stay in world pixels.</p>
+<p>A cleaning robot or rain: <code>marks.erase_at(robot.global_position, 30.0)</code> every frame
+it moves.</p>
+<p>A 3D shooter:</p>
+<pre><code class="language-gdscript">var hit = $Marks3D.stamp_ray(muzzle, muzzle + aim * 80.0, SurfaceMarks2D.Brush.CRACK, 0.25, Color(0.1, 0.1, 0.1))
+if enemy_hit:
+    $Splatter3D.splat(enemy.global_position, aim)
+</code></pre>
+<h2 id="when-something-looks-wrong">When something looks wrong</h2>
+<ul>
+<li><strong>2D marks do not show, or show over the characters.</strong> The layer draws where it sits
+  in the scene tree: put it after the floor and before the characters, or give it a
+  <code>z_index</code> between theirs.</li>
+<li><strong>A mark is refused.</strong> <code>stamp()</code> returns false outside <code>allowed_area</code>, or for a size
+  of 0 or less.</li>
+<li><strong>3D marks missing when there are many.</strong> Forward+ shows 512 decals and lights in
+  view by default; raise Max Clustered Elements (see 3D).</li>
+<li><strong>3D marks paint the characters.</strong> Take the characters' visual layer out of
+  <code>paint_layers</code>, or use <code>method</code> FLAT_QUADS.</li>
+<li><strong>A splat looks stretched on the top of a wall.</strong> Faces at a right angle to the
+  decal fade out on purpose; lower <code>depth</code> if the mark reaches too far.</li>
+<li><strong>3D marks look lighter than the same colour in 2D.</strong> Decals blend in linear light:
+  give liquids an alpha close to 1.</li>
+<li><strong>Painted 3D marks: the mouse paints nothing.</strong> The surface needs a collision shape
+  on one of the <code>ray_mask</code> layers.</li>
+<li><strong>Pixel art marks look blurry.</strong> <code>style</code> Pixel and <code>pixel_filter</code> on.</li>
+</ul>
+<h2 id="performance">Performance</h2>
+<p>Measured on a desktop GPU (RTX 4070 Ti) at 1280x720, Godot 4.7.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>GPU_TILES</th>
+<th>MARK_POOL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 stamps of 48 px every frame, spread over 10 layers (script time)</td>
+<td>0.44 ms</td>
+<td>0.30 ms</td>
+</tr>
+<tr>
+<td>A frame with 2000 marks on screen, nothing new</td>
+<td>0.08 ms</td>
+<td>0.11 ms</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>1 MB per 512 px tile drawn on</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>In 3D, 1000 decals cost 0.17 ms of CPU and 0.11 ms of GPU per frame, and their drying and
+fading update takes 0.11 ms per frame (a slice of the marks each frame, no spikes). A
+TrackEmitter3D with 4 wheels and 4000 points of track costs 0.13 ms per frame while
+driving.</p>
+<p>On the Compatibility renderer (the web, older GPUs), same machine: 0.53 ms (GPU tiles)
+and 0.32 ms (mark pool) for the 100 stamps over 10 layers; in 3D, 1000 marks (flat
+quads) cost 1.16 ms of CPU and 0.06 ms of GPU per frame, plus 0.16 ms of colour
+updates; the 4 wheel track 0.16 ms. A layer or node with nothing to update costs
+nothing.</p>
+<h2 id="compatibility">Compatibility</h2>
+<p>Godot 4.3 and later (tested on 4.3 and 4.7). Forward+, Mobile and Compatibility
+renderers, 2D and 3D.</p>
+<h2 id="files">Files</h2>
+<ul>
+<li><code>addons/almios_surface_marks/</code>: <code>surface_marks_2d.gd</code>, <code>surface_marks_3d.gd</code> (the
+  layers), <code>surface_marks_data.gd</code> (painted marks), <code>surface_marks_plugin.gd</code> and
+  <code>plugin.cfg</code> (the editor painter), the emitters (<code>footprint_emitter_2d.gd</code>, <code>track_emitter_2d.gd</code>,
+  <code>splatter_emitter_2d.gd</code>, <code>footprint_emitter_3d.gd</code>, <code>track_emitter_3d.gd</code>,
+  <code>splatter_emitter_3d.gd</code>), the shaders (<code>brush</code>, <code>stamp</code>, <code>mark_pool</code>,
+  <code>track_strip</code>, <code>track_ribbon</code>), the baker, the atlases in <code>brushes/</code> and the icon.</li>
+<li><code>demo/</code>: the 2D arena (a hero, slimes, a wooden cart, a snow field) and the 3D courtyard (a
+  walker, a drifting cart, a puddle of paint, splatters), built in code; a 2D level
+  and a 3D room painted in the editor, to open and paint on.</li>
+</ul>
+<p>Surface Marks FX by Dimension Almios. See LICENSE.txt.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

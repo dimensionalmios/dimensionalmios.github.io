@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lightning FX - Godot 4 | Dimension Almios docs</title><meta name="description" content="Procedural lightning for 2D and 3D: jagged, branching bolts with a white-hot core and a coloured glow, that flicker, strike again and fade."><link rel="canonical" href="https://dimensionalmios.github.io/almios-lightning-fx/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Lightning FX - Godot 4 | Dimension Almios docs"><meta property="og:description" content="Procedural lightning for 2D and 3D: jagged, branching bolts with a white-hot core and a coloured glow, that flicker, strike again and fade."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-lightning-fx.jpg" width="630" height="500" alt="Cover of Lightning FX - Godot 4"><div><span class="tag">Paid pack</span><h1>Lightning FX - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-lightning-fx">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Procedural lightning for 2D and 3D: jagged, branching bolts with a white-hot core and
+a coloured glow, that flicker, strike again and fade. Chain lightning, continuous arcs
+between two nodes and a flash of light that lights your scene, in one line of code.
+Pure GDScript and shaders, no textures, no plugin to enable.</p>
+<pre><code class="language-gdscript">$Lightning2D.strike(staff.global_position, enemy.global_position)
+</code></pre>
+<h2 id="install">Install</h2>
+<p>Copy <code>addons/almios_lightning_fx</code> into your project. Add a <strong>Lightning2D</strong> node (2D) or
+a <strong>Lightning3D</strong> node (3D) anywhere in your scene and call it. To try everything first,
+open this folder as a project in Godot 4.3 or later and press F5 (Tab switches between
+the 2D and the 3D demo).</p>
+<h2 id="three-ways-to-use-it">Three ways to use it</h2>
+<pre><code class="language-gdscript"># one bolt between two points (world positions)
+$Lightning2D.strike(from, to)
+
+# chain lightning: a bolt from each point to the next, all at once (positions or nodes)
+$Lightning2D.chain([$Staff/Tip, goblin, orc, Vector2(900, 300)])
+
+# a continuous arc between two nodes (a tesla coil, a beam, a tether)
+$Lightning2D.source = $CoilA
+$Lightning2D.target = $CoilB     # set one of them to null to stop it
+</code></pre>
+<h2 id="gameplay-helpers">Gameplay helpers</h2>
+<pre><code class="language-gdscript"># chain lightning that finds its own victims: nearest first, 4 jumps of 300 px at most;
+# the bolts follow the enemies while they last, `hit` is emitted for each one
+$Lightning2D.hit.connect(func(enemy): enemy.take_damage(10))   # once, in _ready()
+var victims: Array = $Lightning2D.chain_nearest($Staff, &quot;enemies&quot;, 4, 300.0)
+
+# a bolt that follows both nodes
+$Lightning2D.strike_at($Turret, $Enemy)
+
+# as many continuous arcs as you want on one node, each under a name
+$Lightning2D.arc(&quot;coil_1&quot;, $CoilA, $CoilB)
+$Lightning2D.arc(&quot;trap&quot;, $CoilB, $Player)   # calling it again with a name moves that arc
+$Lightning2D.stop_arc(&quot;trap&quot;)               # it also stops when a node is freed or leaves the tree
+
+# a storm that runs by itself over an area (world space, from its top to its bottom line)
+$Lightning2D.thunder.connect(func(strength): $Thunder.volume_db = linear_to_db(strength); $Thunder.play())   # once
+$Lightning2D.storm(Rect2(0, -200, 2000, 900), 0.4)   # 0.4 bolts a second on average
+$Lightning2D.calm()
+</code></pre>
+<p><code>arc_started(id)</code> and <code>arc_stopped(id)</code> tell you when a named arc begins and ends.
+<code>thunder(strength)</code> comes after each storm bolt, later the farther it fell from the
+camera (sound travels 340 metres a second; <code>pixels_per_metre</code> sets the scale, 40 by
+default: for a storm that covers a whole sky of a few screens, 1 or 2 gives delays of
+a few seconds), with <code>strength</code> from 1 for the nearest bolts down to 0.2 at the far
+edge of the storm area. Each storm bolt also flashes the whole screen (<code>storm_flash</code>,
+0 to turn it off). Calling <code>storm()</code> again moves or changes the storm without
+restarting it. Connect the signals once (in <code>_ready()</code>): a connection made at each
+cast would deal the damage twice, then three times.</p>
+<p>Lightning3D has all of it too, in metres: <code>chain_nearest($Staff, "enemies", 4, 8.0)</code>,
+<code>strike_at()</code>, <code>arc()</code>, and <code>storm(AABB(Vector3(-40, 0, -40), Vector3(80, 30, 80)), 0.4)</code>
+(bolts fall from the top of the box to its bottom; the thunder delay uses the distance
+to the camera).</p>
+<p><code>clear()</code> removes every bolt at once; it leaves the <code>source</code> / <code>target</code> arc, a running
+storm (<code>calm()</code> stops it) and the <code>thunder</code> signals already on their way. The signal
+<code>struck(from, to)</code> is emitted once per bolt when it starts (a chain through 4 points
+emits it 3 times in the same frame, one per target; a continuous arc does not emit it):
+play a sound, flash the enemy there. Storm bolts emit it too: when one node draws your
+spells and a storm, deal damage in <code>hit</code>, which only targets emit.</p>
+<p>In 2D, the node's <code>modulate</code> tints and fades its bolts and their flash of light (a red
+<code>modulate</code> gives red lightning, alpha 0.5 half as bright). In 3D, use <code>intensity</code> and
+the colours.</p>
+<p>Bolts are drawn in world space, so the node can sit anywhere, under a moving or
+rotated parent too: positions are always global (a single node can draw every strike
+and chain of your game, and any number of named arcs; the <code>source</code> / <code>target</code> arc is one per node). In 2D the bolts are
+drawn where the node sits in the scene tree: put it last, or raise its <code>z_index</code>, so
+they are drawn above your characters. Lightning3D works the same with Vector3 positions and Node3D sources.
+A bolt is a light: CanvasModulate and 2D lights never dim it. Each node has one flash
+of light (it goes to the strongest bolt, else to the first arc): give an arc that should
+light its surroundings a node of its own.</p>
+<p>Ends are read once per frame in <code>_process</code>: a node moved by a Tween, or by a script that
+runs later in the frame, is followed one frame late (a Tween with
+<code>set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)</code> is not). With 2D physics interpolation
+on, aim at a visual child of a body rather than the body itself. <code>arc_stopped</code> is not
+emitted when the Lightning node itself is freed.</p>
+<h2 id="looks">Looks</h2>
+<p><code>look</code> sets ready-made colours: <strong>Storm</strong> (blue), <strong>Arcane</strong> (violet), <strong>Inferno</strong>
+(orange), <strong>Toxic</strong> (green), <strong>Holy</strong> (gold). <strong>Custom</strong> keeps your own <code>glow_color</code>
+and <code>core_color</code>.</p>
+<h2 id="settings">Settings</h2>
+<p>Both nodes have the same settings (widths are in pixels in 2D, in metres in 3D).</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arc</td>
+<td><code>source</code>, <code>target</code></td>
+<td>With both set, a continuous arc runs between them.</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Storm</td>
+<td><code>pixels_per_metre</code></td>
+<td>Scale for the thunder delay of <code>storm()</code> (2D only).</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Storm</td>
+<td><code>storm_flash</code></td>
+<td>How much the screen flashes with each storm bolt.</td>
+<td>0.35</td>
+</tr>
+<tr>
+<td>Shape</td>
+<td><code>width</code></td>
+<td>Width of the main channel, glow included.</td>
+<td>22 px / 0.35 m</td>
+</tr>
+<tr>
+<td>Shape</td>
+<td><code>jaggedness</code></td>
+<td>How far the channel strays from the straight line (share of its length).</td>
+<td>0.18</td>
+</tr>
+<tr>
+<td>Shape</td>
+<td><code>detail</code></td>
+<td>Levels of splitting: 2^detail segments, finer zigzags.</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Shape</td>
+<td><code>branches</code></td>
+<td>How often branches leave the channel.</td>
+<td>0.08</td>
+</tr>
+<tr>
+<td>Shape</td>
+<td><code>branch_depth</code></td>
+<td>0 = no branches, 1 = branches, 2 = branches of branches.</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Shape</td>
+<td><code>branch_length</code></td>
+<td>Length of the branches (share of the distance left).</td>
+<td>0.45</td>
+</tr>
+<tr>
+<td>Timing</td>
+<td><code>flicker_rate</code></td>
+<td>New shapes per second: the crackle of the bolt.</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Timing</td>
+<td><code>strike_time</code></td>
+<td>How long a strike lasts before it fades (seconds).</td>
+<td>0.18</td>
+</tr>
+<tr>
+<td>Timing</td>
+<td><code>fade_time</code></td>
+<td>Fade after a strike (seconds).</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>Timing</td>
+<td><code>restrikes</code></td>
+<td>Extra flashes during a strike, like real lightning.</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Look</td>
+<td><code>look</code></td>
+<td>Ready-made colours (see above).</td>
+<td>Storm</td>
+</tr>
+<tr>
+<td>Look</td>
+<td><code>glow_color</code>, <code>core_color</code></td>
+<td>The coloured glow and the white-hot core.</td>
+<td>blue, white</td>
+</tr>
+<tr>
+<td>Look</td>
+<td><code>core_width</code></td>
+<td>Share of the bolt that is white-hot.</td>
+<td>0.18</td>
+</tr>
+<tr>
+<td>Look</td>
+<td><code>glow_strength</code></td>
+<td>Strength of the coloured glow.</td>
+<td>1.3</td>
+</tr>
+<tr>
+<td>Look</td>
+<td><code>intensity</code></td>
+<td>Overall brightness (above 1 glows with a WorldEnvironment glow; in 2D turn on Project Settings &gt; Rendering &gt; Viewport &gt; HDR 2D, Forward+ or Mobile).</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Look</td>
+<td><code>halo</code>, <code>halo_width</code></td>
+<td>The wide soft light around the main channel, and its width as a multiple of the bolt's.</td>
+<td>1, 4</td>
+</tr>
+<tr>
+<td>Look</td>
+<td><code>daylight</code> (3D)</td>
+<td>For a bright scene (a daytime sky): the bolt also covers what is behind it instead of only adding light, so it keeps its colour instead of turning white.</td>
+<td>off</td>
+</tr>
+<tr>
+<td>Look</td>
+<td><code>flash_energy</code>, <code>flash_range</code></td>
+<td>A light that flashes with each strike near the end it hits (PointLight2D in 2D, OmniLight3D in 3D). 0 = none.</td>
+<td>1, 320 px / 4, 12 m</td>
+</tr>
+</tbody>
+</table>
+<p>Tips:
+- A long bolt from the sky: <code>width</code> 30 to 40, <code>jaggedness</code> 0.15, <code>restrikes</code> 2.
+- A tight electric tether: <code>branches</code> 0.03, <code>branch_depth</code> 1, <code>jaggedness</code> 0.25.
+- A slow, heavy magic beam: <code>flicker_rate</code> 8, <code>core_width</code> 0.3.
+- In 3D, a WorldEnvironment with glow turned on makes the bolts bloom.</p>
+<h2 id="how-it-works">How it works</h2>
+<p><code>lightning_shape.gd</code> builds the shape: the main channel is made by midpoint
+displacement (each split pushes the middle sideways, the push halving at every level),
+which gives the jagged but directed look of real lightning; branches leave the channel
+at an angle and can fork again. The shape is rebuilt <code>flicker_rate</code> times per second.
+The strips are built once per shape; between two reshapes a frame only gathers them
+and sets their brightness. Branches are counted per length of channel (more <code>detail</code>
+does not add branches), and a bolt never has more than 48 strands, whatever the
+settings. The main channel ends in round caps, so a strike has soft ends and the bolts
+of a chain meet cleanly. In 3D the ribbons turn to face the camera in the vertex shader.
+All the bolts of a Lightning3D node are one mesh: against other transparent objects
+(glass, water) they sort as one; use separate nodes if that matters.</p>
+<p>The shader (<code>lightning.gdshaderinc</code>, shared by 2D and 3D) draws the white core and the
+glow across each strip; a second, wider and smoother strip under the main channel
+gives the soft halo, centred on the channel and rounded so it never folds at the
+sharp corners. The 2D shader uses premultiplied alpha: bright on dark scenes, still
+readable on light ones, and the halo only adds light, so it never greys a light wall.
+The 3D shader is unshaded and additive. Nodes with nothing to draw cost nothing.</p>
+<h2 id="performance">Performance</h2>
+<p>Measured at 1280x720 with 10 continuous arcs and 12 chain bolts on screen at once: about
+0.5 ms per frame in 2D and 1.2 ms in 3D, in Forward+ as in Compatibility (frame time
+above an empty scene, desktop CPU, RTX 4070 Ti at 2865 MHz, V-Sync off, 07/10). A single
+bolt costs less than a tenth of a millisecond. Lower <code>flicker_rate</code> or <code>detail</code> for many bolts on
+weak devices.</p>
+<h2 id="compatibility">Compatibility</h2>
+<p>Godot 4.3 and later (tested on 4.3 and 4.7). Forward+, Mobile and Compatibility
+renderers.</p>
+<h2 id="files">Files</h2>
+<ul>
+<li><code>addons/almios_lightning_fx/</code>: <code>lightning_2d.gd</code>, <code>lightning_3d.gd</code> (the nodes),
+  <code>lightning_shape.gd</code> (the shape), <code>lightning_looks.gd</code> (the colours), the shaders
+  and the icon.</li>
+<li><code>demo/</code>: the 2D demo (a mage, golems, crystals, a storm) and the 3D demo (a mage,
+  three stone golems, two pillars holding arcs, a storm over a ruined arena; models in
+  <code>demo/assets/3d/</code>).</li>
+</ul>
+<p>Lightning FX by Dimension Almios. See LICENSE.txt.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
