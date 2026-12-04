@@ -25,6 +25,7 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
 .btn:hover,.btn:focus{filter:brightness(1.12)}
 .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--dim);margin-right:6px}
 .tag.free{color:#7fd48a;border-color:#2f5a3a}
+.also{border-left:3px solid var(--accent);padding:4px 0 4px 12px;color:var(--text)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:18px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--text);display:flex;flex-direction:column}
 .card:hover,.card:focus{border-color:var(--accent)}
