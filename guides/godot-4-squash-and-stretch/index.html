@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How to add squash and stretch in Godot 4 | Dimension Almios docs</title><meta name="description" content="Squash and stretch is one line of animation that makes a jump, a landing or a hit feel physical: the sprite gets wider and shorter for an instant, then springs back."><link rel="canonical" href="https://dimensionalmios.github.io/guides/godot-4-squash-and-stretch/"><link rel="stylesheet" href="../../style.css"><meta property="og:title" content="How to add squash and stretch in Godot 4 | Dimension Almios docs"><meta property="og:description" content="Squash and stretch is one line of animation that makes a jump, a landing or a hit feel physical: the sprite gets wider and shorter for an instant, then springs back."></head><body><header class="top"><div><a class="brand" href="../../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><h1>How to add squash and stretch in Godot 4</h1>
+<p>Squash and stretch is one line of animation that makes a jump, a landing or a hit feel physical: the sprite gets wider and shorter for an instant, then springs back. In Godot 4 it is a scale change and a Tween. The care goes into two details: keeping the sprite's area, and coming back to the right scale when two squashes overlap.</p>
+<p>Put this script on an autoload (or any node you can reach) and call <code>squash($Sprite2D)</code> when the character lands, <code>squash($Sprite2D, -0.3)</code> when it jumps.</p>
+<pre><code class="language-gdscript">extends Node
+
+## amount above 0: wider and shorter (a landing). Below 0: taller and thinner (a jump).
+func squash(node: Node2D, amount := 0.3, duration := 0.3) -&gt; void:
+    if node.has_meta(&quot;squash_tween&quot;):
+        (node.get_meta(&quot;squash_tween&quot;) as Tween).kill()
+    else:
+        node.set_meta(&quot;squash_rest&quot;, node.scale)
+    var rest: Vector2 = node.get_meta(&quot;squash_rest&quot;)
+    # x grows as y shrinks: the area stays the same
+    node.scale = rest * Vector2(1.0 + amount, 1.0 / (1.0 + amount))
+    var tween := node.create_tween()
+    tween.tween_property(node, &quot;scale&quot;, rest, duration).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+    tween.tween_callback(_done.bind(node))
+    node.set_meta(&quot;squash_tween&quot;, tween)
+
+func _done(node: Node2D) -&gt; void:
+    node.remove_meta(&quot;squash_tween&quot;)
+    node.remove_meta(&quot;squash_rest&quot;)
+</code></pre>
+<h2>How it works</h2>
+<ul>
+<li><code>Vector2(1 + amount, 1 / (1 + amount))</code> multiplies to 1: a sprite squashed to 130 % of its width is 77 % of its height. Scaling one axis only makes the character look like it gains or loses weight.</li>
+<li><code>TRANS_ELASTIC</code> with <code>EASE_OUT</code> overshoots the rest scale and wobbles onto it, which is the "spring back". <code>TRANS_BACK</code> gives one overshoot and no wobble, for a heavier character.</li>
+<li>The rest scale is stored when the first squash starts and removed when the last one ends. A second squash that arrives during the first reads the stored value, not the half squashed scale of that instant. Without this, a few fast hits leave the sprite permanently deformed.</li>
+<li>The Tween belongs to the node (<code>node.create_tween()</code>), so it dies with it.</li>
+</ul>
+<h2>Things that go wrong</h2>
+<ul>
+<li>Scale is applied around the node's origin. A character whose origin is at its centre squashes into the floor: move the origin to the feet (the Sprite2D <code>offset</code>, or a parent Node2D at the feet).</li>
+<li>Squash the sprite, not the CharacterBody2D or its CollisionShape2D: a body that changes size gets pushed out of the floor.</li>
+<li>Turning the character with <code>scale.x = -1</code> while a squash runs fights the Tween, which brings back the stored scale. Flip with <code>flip_h</code>, or turn a parent node.</li>
+<li>On pixel art, a scale that is not a whole number shimmers. Keep it short (0.15 to 0.2 seconds) and it reads as motion, not as blur.</li>
+<li>A squash across the direction of a hit, not always along the ground, needs a rotated parent: scale works on the node's own axes.</li>
+</ul>
+<h2>With Game Feel Kit</h2>
+<p>The Game Feel Kit by Dimension Almios has <code>Juice.squash($Sprite2D, 0.3, dir)</code>, which takes the direction of the blow as its third argument, and <code>Juice.hit(...)</code>, which plays it together with hitstop, camera shake, a white flash, sparks, a recoil and a damage number in one call. Tested on Godot 4.3 and 4.7, 2D and 3D.</p>
+<p><a class="btn" href="https://dimensionalmios.itch.io/almios-game-feel-kit">See it on itch.io</a></p><p><a href="../../almios-game-feel-kit/index.html">Full documentation of the pack</a></p><p class="also">Also in the <a href="https://dimensionalmios.itch.io/almios-complete-collection">Almios Complete Collection</a>: all 15 paid Godot 4 packs in one purchase.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
