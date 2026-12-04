@@ -98,6 +98,9 @@ func _on_settled(state: StringName) -&gt; void:
   above on a 600 px pond, 50 on a 150 px one) and they keep one size on every pond as well. Seen from straight above (<code>tilt</code> 1,
   <code>perspective</code> 0), for a top-down game, the pond is deepest in its middle and mirrors
   nothing.</li>
+<li>The shader's <code>speed</code> can change in game (a slider, a tween): the waves go on from where
+  they are. To still the water, bring it down to 0.01, not 0 (at 0 the waves go back to
+  their first pose).</li>
 <li><code>sea</code>, <code>freeze</code> and <code>heat</code> (0 to 1) are on the node; set them directly or tween them
   with <code>sea_to</code>, <code>freeze_to</code> and <code>heat_to(amount, seconds)</code>. Each emits
   <code>transition_finished(state)</code> when it ends (<code>&amp;"sea"</code>, <code>&amp;"freeze"</code> or <code>&amp;"heat"</code>), and
@@ -146,6 +149,9 @@ func _on_settled(state: StringName) -&gt; void:
   in a path under the light, <code>sun_x</code> where the light is (put it under your sun),
   <code>sun_spread</code> how wide the path is, <code>glint_color</code> their colour (the sun path only). <code>glints</code>
   is another thing: highlights on the wave bands, drawn in <code>foam_color</code>.</li>
+<li>The water's depth shows as bands of colour whose edges run straight across the rect.
+  <code>depth_warp</code> (0 by default) makes these edges follow the waves instead: try 0.8 on a
+  wide lake.</li>
 <li>The open sea (<code>sea</code> 1) is a calm, wide surface: no rows of waves facing the camera,
   fine ripples that shimmer between the colour of the sky far away and the deep near the
   viewer, a few whitecaps opening and closing. Its horizon is flat and melts into
@@ -189,7 +195,7 @@ beside them, and the demo is now built on it.</p>
 <tr>
 <td><code>waterfall</code></td>
 <td>Broad sheets in a few shades, fast white streaks, a foam lip at the top and churning foam at the bottom; the sides waver</td>
-<td><code>speed</code>, <code>sheets</code>, <code>streaks</code>, <code>water</code>, <code>water_dark</code>, <code>foam</code>, <code>crest</code>, <code>splash</code>, <code>edge_wobble</code>, <code>bottom_fade</code>, <code>stylize</code></td>
+<td><code>speed</code>, <code>sheets</code>, <code>streaks</code>, <code>water</code>, <code>water_dark</code>, <code>foam</code>, <code>crest</code>, <code>splash</code>, <code>edge_wobble</code>, <code>edge_lobes</code>, <code>edge_band</code>, <code>lip_curve</code>, <code>bottom_fade</code>, <code>stylize</code></td>
 </tr>
 <tr>
 <td><code>splash_foam</code></td>

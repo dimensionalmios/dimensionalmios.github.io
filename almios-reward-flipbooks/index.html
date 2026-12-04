@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cartoon Reward VFX Flipbooks, by Dimension Almios | Dimension Almios docs</title><meta name="description" content="20 effects for rewards and parties, drawn in a cartoon style: a dark outline, flat tones, a shade on the side away from the light, and pieces that shrink to nothing..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-reward-flipbooks/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Cartoon Reward VFX Flipbooks, by Dimension Almios | Dimension Almios docs"><meta property="og:description" content="20 effects for rewards and parties, drawn in a cartoon style: a dark outline, flat tones, a shade on the side away from the light, and pieces that shrink to nothing..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-reward-flipbooks.jpg" width="630" height="500" alt="Cover of Cartoon Reward VFX Flipbooks, by Dimension Almios"><div><span class="tag">Paid pack</span><h1>Cartoon Reward VFX Flipbooks, by Dimension Almios</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-reward-flipbooks">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr><pre class="readme">What is in the pack
+-------------------
+sheets/           one PNG per effect and colour: 36 frames in a 6 x 6 grid, 256 px a frame
+                  (a 1536 x 1536 image), RGBA with straight alpha. Flat shapes with a dark
+                  outline. The greyscale sheets (*_greyscale.png) sit next to the colour ones.
+sheets_glow/      the same colour sheets with a soft halo of light under the drawing.
+sheets_512/       the flat sheets at 512 px a frame (a 3072 x 3072 image), for close-ups.
+sheets_512_glow/  the halo sheets at 512 px a frame. A separate download on the page
+                  (halo-512), as it weighs about 390 MB: unzip it next to sheets_512/.
+godot/            flipbook_sprite.gd (plays a sheet), flipbook_gradient.gdshader (colours a
+                  greyscale sheet with a gradient), gradients/ (one ready gradient per colour
+                  of the pack) and gallery/ (gallery.tscn plays every effect: 1 to 7 colour,
+                  H halo or flat, G greyscale with its gradient, B background). Godot 4.3 and
+                  newer.
+                  With two of our flipbook packs in one Godot project, keep the godot/ folder of
+                  one of them only: flipbook_sprite.gd is the same file in all of them, and two
+                  copies stop Godot with a class_name error.
+previews/         one GIF per effect, to look at it without an engine.
+webm/             every halo sheet as a transparent video (WebM, VP9 with alpha, 512 px,
+                  24 fps), for OBS, Foundry VTT and other virtual tables, and video editors.
+                  A separate download on the page (webm).
+rpgmaker/         the 140 halo sheets in the animation layout of RPG Maker MV and MZ: cells of
+                  192 x 192 px, 5 per row, 18 cells per effect; 140 ready database animations
+                  (Animations_almios.json, silent, and Animations_almios_sounds.json, the same
+                  with a sound each), the 20 sounds for them (audio/se, OGG and M4A) and a page
+                  that adds the animations to your project.
+sounds/           one sound per effect, 20 in all, timed on its animation: WAV (44.1 kHz,
+                  16 bit, mono) and OGG, and sounds.json (loop or one shot, length, and the
+                  frame of the sheet on which the loudest moment falls).
+flipbooks.json    the list of every sheet (the halo-512 download included): grid, frame size, colour (main is true for the
+                  effect&#x27;s own colour), glow (true for a halo sheet), loop or one shot, speed.
+
+20 effects for rewards and parties, drawn in a cartoon style: a dark outline, flat tones, a
+shade on the side away from the light, and pieces that shrink to nothing instead of fading out.
+
+Every effect comes in seven colours: fire, ice, magic and toxic (the four colours of Cartoon
+VFX Flipbooks, so both packs sit together in one game), and gold, coral and teal. Each colour
+comes flat and with a halo, and every effect also has a greyscale sheet. That is 300 sheets
+per size, 600 in all. In gold, the party popper throws pieces of four colours.
+
+Loops (6):      coin_spin_loop, sparkler_loop, loot_beam_loop, spark_fountain_loop,
+                star_rain_loop, buff_aura_loop
+One shots (14): fireworks, fireworks_willow, level_up, coin_burst, star_burst, heart_pop,
+                gem_burst, xp_absorb, party_popper, balloon_pop, check_pop, crown_pop,
+                gift_pop, trophy_pop
+
+A loop plays from frame 0 to 35 and starts again without a jump. A one shot starts on frame 0
+and ends on an empty frame.
+
+Flat or halo?
+-------------
+The flat sheets stay sharp at any size and on any background. The halo sheets add a soft
+light of the effect&#x27;s own colour under the drawing: they read more like an effect on a dark
+or mid background, and the halo shows little on a light one. Both are made for normal alpha
+blending.
+
+How to use a sheet
+------------------
+Godot 4: Sprite2D, Hframes 6, Vframes 6, animate `frame` from 0 to 35 at 24 frames a second
+         (godot/flipbook_sprite.gd does it); or an AnimatedSprite2D with the sheet cut in a
+         6 x 6 grid.
+Unity:   Sprite Mode Multiple, slice Grid By Cell Count 6 x 6; or a Particle System with
+         Texture Sheet Animation, tiles 6 x 6.
+Unreal:  Niagara: a sprite renderer with Sub Image Size 6 x 6 and the SubUV Animation module;
+         or Paper2D: Extract Sprites on the texture (grid of 6 x 6), then Create Flipbook.
+Any other engine: a 6 x 6 grid, read row by row from the top left.
+
+Blend with normal alpha.
+
+Sounds (sounds/)
+----------------
+Each effect has a sound of the same name: sounds/fireworks.wav goes with every fireworks
+sheet, whatever its colour. Start the sound on frame 0 of the animation, at 24 frames a
+second: the whistle, the pop or the chime then falls on the right frame (the balloon bursts
+on frame 15, the gift opens on frame 12, the orbs of xp_absorb are taken on frame 27;
+sounds.json lists that frame for every one shot).
+
+The 6 loop sounds last exactly 1.5 seconds, one pass of the sheet, and close without a
+click: set them to loop in your engine. They are quieter than the one shots, so they can sit
+under the rest; coin_spin_loop is the quietest.
+
+Both formats hold the same sound: WAV is uncompressed, OGG is about an eighth of its size.
+The timing holds at 24 frames a second. At another speed, shift the start of a one shot so
+that its loudest moment still falls on the frame given in sounds.json.
+
+The sounds are made by synthesis in code (sine waves and filtered noise shaped by
+envelopes): no recording, no sample library, no audio AI.
+
+RPG Maker MV and MZ (rpgmaker/)
+-------------------------------
+The quick way: open rpgmaker/merge_animations.html in your browser (it works offline and
+sends nothing), give it your project&#x27;s data/Animations.json and Animations_almios.json, and
+save the file it returns over data/Animations.json (keep a copy of yours first, with RPG
+Maker closed). Then copy the PNG sheets into img/animations of your project (in MZ, create
+that folder). You get 140 ready animations at the end of your list, named &quot;Almios ...&quot;: one
+cell per frame, centred on the target, Normal blend, no sound and no flash (add your own in
+the database).
+
+With sounds: give the page Animations_almios_sounds.json instead of Animations_almios.json,
+and copy the files of rpgmaker/audio/se into audio/se of your project (both the .ogg and the
+.m4a: RPG Maker picks the one the platform plays). Each animation then plays its sound on its
+first cell, and the loops, which play twice, on cells 1 and 19. These sounds are timed for
+the 15 cells a second of the engine (a loop sound lasts 1.2 seconds), so they are not the
+files of sounds/. Without the audio files in your project the engine stops on a loading
+error: use the silent file if you do not copy them.
+Already added the silent animations from an earlier version? Tick the box &quot;I already added
+the Almios animations once&quot; on the page: the ones in your project that have no sound or
+flash get their sound, nothing else in them changes, no animation is added twice, and one
+where you already set a sound or a flash is left exactly as you set it.
+
+By hand: copy the sheets you want into img/animations, pick one as the image in the
+Animations tab and lay its cells out one per frame. In MZ, right-click an empty line of the
+list and pick &quot;create MV-compatible data&quot; first.
+
+Good to know:
+- Keep the blend of every cell on Normal. Additive erases the dark outline and burns the
+  effect to white.
+- The engine plays 15 cells a second and plays an animation once. A sheet keeps every other
+  frame of the 36 (18 cells, 1.2 s). The ready animations of the 6 loops play the loop
+  twice (2.4 s); for a longer one, repeat the 18 cells again. A one shot stops one cell
+  after its last drawn cell.
+- Keep the sheets at 192 px a cell (an enlarged sheet turns blurry); use the scale of the
+  cell in the database for a bigger effect.
+- There is no Effekseer file.
+
+How this was checked: the format of the sheets and of the ready animations is the one of
+Cartoon VFX Flipbooks, which was played by the official RPG Maker MV core scripts (version
+1.6.1, the open MIT release) in a browser. The sound timings were checked the same way on
+four animations: the engine asks for the sound on the first cell, and again on cell 19 for a
+loop. The sounds were not played in MZ. In MZ, the engine plays them with its own MV
+animation player, which it uses for any entry that has a list of frames (read in the MZ
+core scripts, versions 1.1.0 to 1.9.0). They were not opened in the RPG Maker editor
+itself, MV or MZ.
+
+Videos (webm/)
+--------------
+OBS: add a Media Source, pick the file, tick Loop for a loop. Foundry VTT: drop the file on
+the scene as a tile, or use it as an animated token. Video editors: put it on a track above
+your footage; the background is transparent. A loop file plays its 36 frames four times
+(6 seconds); a one shot plays once (1.5 seconds) and ends empty.
+
+Your own colours (greyscale sheets)
+-----------------------------------
+A greyscale sheet keeps the five tones of the effect as five grey levels: 84 the outline,
+128 the shade, 170 the body, 214 the light, 255 the core. The smoke of the fireworks uses
+the levels 12 to 60.
+- Godot 4: put godot/flipbook_gradient.gdshader on the sprite (a ShaderMaterial) and give
+  it a GradientTexture1D. The presets in godot/gradients/ have a point on each level and
+  give back the colours of the colour sheets; copy one and change its colours for your own.
+  A greyscale sheet holds one hue plus grey smoke and metal: the coral jewels of crown_pop,
+  the ribbon of gift_pop and the many colours of the gold party_popper come back in the
+  gradient&#x27;s hue (use the colour sheets for those).
+  `brightness` lifts the result, `fade` fades the whole effect. If your project has HDR 2D
+  on, tick `hdr_2d` on the material.
+- Any engine: tint the sheet (Modulate in Godot, Color on a Unity sprite or particle), or map
+  the grey through a gradient of your own with a point on each level above.
+
+Made by code
+------------
+Every sheet is drawn by a program (shapes and their distances), not painted and not made
+with an image AI. Code written with the help of an AI assistant, reviewed and tested by hand.
+
+Licence: see LICENSE.txt.</pre></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

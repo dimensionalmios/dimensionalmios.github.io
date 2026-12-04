@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flipbook Player: free online sprite sheet viewer, GIF export, code snippets</title>
+<meta name="description" content="Drop a sprite sheet in your browser, play it, export a GIF or a repacked sheet, and copy the code that plays it in Godot 4, Unity, CSS or JavaScript. Free, nothing to install, and your files stay on your device.">
+<link rel="canonical" href="https://dimensionalmios.github.io/flipbook-player/">
+<link rel="icon" href="data:,">
+<style>
+:root { --bg: #0b0e15; --panel: #151a24; --panel2: #1c2230; --line: #2c3547; --text: #cfd6e4; --dim: #93a0b6; --accent: #f2b233; --btn: #d9862b; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; display: flex; flex-direction: column; }
+header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding: 8px 14px 6px; }
+h1 { font-size: 18px; margin: 0; color: #fff; letter-spacing: 0.2px; }
+h1 span { color: var(--accent); }
+.tag { color: var(--dim); font-size: 13px; }
+main { flex: 1; min-height: 0; display: flex; gap: 10px; padding: 0 10px; }
+#stage { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+#viewport { flex: 1; min-height: 0; position: relative; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #000; }
+#viewport.drop { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+#viewport.panning { cursor: grabbing; }
+#view { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+#empty { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--text); font-size: 16px; padding: 20px; pointer-events: none; }
+#empty b { color: var(--accent); }
+#badge, #hint { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); background: rgba(11, 14, 21, 0.78); color: var(--text); font-size: 12px; padding: 3px 7px; border-radius: 4px; pointer-events: none; }
+#hint { top: auto; bottom: 8px; }
+#transport { display: flex; align-items: center; gap: 8px; background: var(--panel); border-radius: 6px; padding: 6px 8px; }
+#scrub { flex: 1; min-width: 60px; accent-color: var(--accent); }
+#frameinfo { font-size: 13px; min-width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
+#examples { display: flex; align-items: center; gap: 8px; background: var(--panel); padding: 6px 8px; border-radius: 6px; overflow-x: auto; }
+#examples .lab { flex: none; }
+.thumb { width: 56px; height: 56px; padding: 0; border: 2px solid var(--line); border-radius: 6px; background: #0b0e15; cursor: pointer; flex: none; overflow: hidden; }
+.thumb img { width: 100%; height: 100%; display: block; }
+.thumb[aria-pressed="true"] { border-color: var(--accent); }
+.spacer { flex: 1; }
+aside { width: clamp(372px, 26vw, 520px); flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 4px 2px 0; }
+details { background: var(--panel); border-radius: 6px; }
+summary { cursor: pointer; padding: 7px 10px; font-weight: 600; color: #fff; border-radius: 6px; }
+.group { padding: 2px 10px 10px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px 8px; }
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; grid-column: span 2; }
+.two .field { grid-column: span 3; }
+.group .wide { grid-column: 1 / -1; }
+.nw label, .nw .note { white-space: nowrap; }
+.quad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px 8px; }
+.quad .field { grid-column: auto; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+label, .lab { font-size: 12px; color: var(--dim); }
+input[type=number], select { background: #0b0e15; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font: inherit; width: 100%; height: 30px; }
+input[type=color] { width: 44px; height: 30px; padding: 1px; background: #0b0e15; border: 1px solid var(--line); border-radius: 4px; }
+input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+.check { display: flex; flex-direction: row; align-items: center; gap: 7px; }
+.check label { font-size: 13px; color: var(--text); }
+button { background: var(--btn); color: #14100a; border: 0; border-radius: 4px; padding: 6px 12px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+button:hover { filter: brightness(1.1); }
+button.ghost { background: var(--panel2); color: var(--text); border: 1px solid var(--line); font-weight: 500; }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { font-size: 12px; color: var(--dim); }
+.guess { font-size: 13px; color: var(--text); background: var(--panel2); border-left: 3px solid var(--accent); padding: 5px 8px; border-radius: 3px; }
+.sub { font-size: 12px; font-weight: 600; color: #fff; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 2px; }
+#bgdrop { border: 1px dashed var(--line); border-radius: 4px; padding: 5px 8px; }
+#bgdrop.drop { border-color: var(--accent); }
+pre { margin: 0; max-height: 300px; overflow: auto; font: 12px/1.45 ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; background: #0b0e15; color: #dfe5f0; border: 1px solid var(--line); padding: 8px; border-radius: 4px; tab-size: 4; white-space: pre; }
+#status { min-height: 18px; color: var(--accent); }
+footer { padding: 6px 14px 8px; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+footer a { color: var(--accent); }
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  main { flex-direction: column; }
+  #viewport { flex: none; height: 62vh; min-height: 280px; }
+  aside { width: auto; overflow: visible; padding: 0; }
+  #frameinfo { min-width: 0; }
+  footer { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Flipbook <span>Player</span></h1>
+  <div class="tag">Preview any sprite sheet in the browser. Your file never leaves the browser: nothing is uploaded, everything runs in this page.</div>
+</header>
+<main>
+  <section id="stage" aria-label="Preview">
+    <div id="viewport" tabindex="0" aria-label="Animation preview. Space plays or pauses, left and right arrows step one frame. Mouse wheel zooms, drag pans, double click fits.">
+      <canvas id="view"></canvas>
+      <div id="empty" hidden><div><b>Drop a sprite sheet here</b><br>or paste one with Ctrl+V, or use Open file</div></div>
+      <div id="badge" hidden></div>
+      <div id="hint" hidden>Drop a sprite sheet here, paste with Ctrl+V, or Open file</div>
+    </div>
+    <div id="transport">
+      <button id="btn-play" type="button">Play</button>
+      <button id="btn-prev" type="button" class="ghost" aria-label="Previous frame">Prev</button>
+      <button id="btn-next" type="button" class="ghost" aria-label="Next frame">Next</button>
+      <label for="scrub" class="lab">Frame</label>
+      <input id="scrub" type="range" min="0" max="0" value="0" step="1">
+      <span id="frameinfo" aria-live="off">no sheet</span>
+    </div>
+    <div id="examples">
+      <button id="btn-open" type="button">Open file</button>
+      <input id="file" type="file" accept="image/*" hidden aria-label="Sprite sheet image file">
+      <span class="lab">Examples:</span>
+      <span id="thumbs" class="row" style="flex-wrap:nowrap"></span>
+      <span class="spacer"></span>
+      <span class="note" id="sheetinfo"></span>
+    </div>
+  </section>
+  <aside aria-label="Controls">
+    <details open>
+      <summary>Grid</summary>
+      <div class="group">
+        <div class="guess wide" id="guess">Open a sheet: the grid is detected for you.</div>
+        <div class="field"><label for="cols">Columns</label><input id="cols" type="number" min="1" max="256" value="1"></div>
+        <div class="field"><label for="rows">Rows</label><input id="rows" type="number" min="1" max="256" value="1"></div>
+        <div class="field"><label for="count">Frame count</label><input id="count" type="number" min="1" value="1"></div>
+        <div class="field"><label for="first" title="Frames are counted from 0, the top left cell, row by row">First frame</label><input id="first" type="number" min="0" value="0"></div>
+        <div class="field"><label for="fps">FPS</label><input id="fps" type="number" min="1" max="120" value="24"></div>
+        <div class="field"><label for="mode">Play mode</label><select id="mode"><option value="loop">Loop</option><option value="once">Once</option><option value="pingpong">Ping-pong</option></select></div>
+        <div class="wide quad" title="Empty pixels around the sheet and between cells, as in a tile sheet">
+          <div class="field"><label for="mx">Margin left</label><input id="mx" type="number" min="0" max="4096" value="0"></div>
+          <div class="field"><label for="my">Margin top</label><input id="my" type="number" min="0" max="4096" value="0"></div>
+          <div class="field"><label for="sx">Spacing X</label><input id="sx" type="number" min="0" max="4096" value="0"></div>
+          <div class="field"><label for="sy">Spacing Y</label><input id="sy" type="number" min="0" max="4096" value="0"></div>
+        </div>
+        <div class="wide row"><span class="check" title="Click a cell of the sheet to jump to that frame"><input id="overlay" type="checkbox"><label for="overlay">Full sheet with cell lines</label></span><span class="spacer"></span><button id="btn-detect" type="button" class="ghost">Detect again</button></div>
+      </div>
+    </details>
+    <details open>
+      <summary>Player</summary>
+      <div class="group">
+        <div class="field"><label for="speed">Speed</label><select id="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></div>
+        <div class="field"><label for="zoom">Zoom</label><select id="zoom"><option value="fit" selected>Fit</option><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option><option value="custom" hidden>Wheel</option></select></div>
+        <div class="field"><label for="scaling">Scaling</label><select id="scaling"><option value="smooth" selected>Smooth</option><option value="pixel">Pixel perfect</option></select></div>
+        <div class="field"><label for="blend">Blend</label><select id="blend"><option value="normal" selected>Normal</option><option value="add">Additive</option></select></div>
+        <div class="field"><label for="bg">Background</label><select id="bg"><option value="checker" selected>Checker</option><option value="dark">Dark</option><option value="light">Light</option><option value="color">Colour</option><option value="image">Image</option></select></div>
+        <div class="field"><label for="bgcolor">Colour</label><input id="bgcolor" type="color" value="#35507a"></div>
+        <div class="wide row" id="bgdrop">
+          <button id="btn-bg" type="button" class="ghost">Background image</button>
+          <input id="bgfile" type="file" accept="image/*" hidden aria-label="Background image file">
+          <span class="note" id="bginfo">or drop an image here</span>
+        </div>
+        <div class="field check wide"><input id="onion" type="checkbox"><label for="onion">Onion skin (previous frame)</label></div>
+      </div>
+    </details>
+    <details id="d-export">
+      <summary>Export</summary>
+      <div class="group two">
+        <div class="note wide">Made in this page, saved by your browser. Exports use the frame range and play mode set in Grid.</div>
+        <div class="field"><label for="gifscale">GIF size</label><select id="gifscale"><option value="1" selected>100 %</option><option value="0.5">50 %</option><option value="0.25">25 %</option></select></div>
+        <div class="field"><label for="gifmatte">GIF matte colour</label><input id="gifmatte" type="color" value="#0b0e15"></div>
+        <div class="wide row nw" style="flex-wrap:nowrap">
+          <span class="check" title="GIF pixels are fully transparent or opaque: pixels less opaque than the threshold become transparent, the others are mixed with the matte colour"><input id="giftrans" type="checkbox" checked><label for="giftrans">Transparent</label></span>
+          <input id="gifalpha" type="range" min="1" max="99" value="50" aria-label="Alpha threshold" title="Alpha threshold: less opaque pixels become transparent" style="flex:1;min-width:40px;accent-color:var(--accent)"><span class="note" id="gifalphav">50 %</span>
+          <span class="check"><input id="gifloop" type="checkbox" checked><label for="gifloop">Loop forever</label></span>
+        </div>
+        <div class="wide row"><button id="btn-gif" type="button">Export GIF</button><button id="btn-png" type="button" class="ghost">Save this frame as PNG</button></div>
+        <div class="sub wide">Repacked sheet</div>
+        <div class="field"><label for="rcols">New columns</label><input id="rcols" type="number" min="1" max="256" value="1"></div>
+        <div class="field"><label for="rscale">Scale</label><select id="rscale"><option value="1" selected>100 %</option><option value="0.5">50 %</option><option value="0.25">25 %</option></select></div>
+        <div class="field"><label for="rfrom">From frame</label><input id="rfrom" type="number" min="0" value="0"></div>
+        <div class="field"><label for="rto">To frame (included)</label><input id="rto" type="number" min="0" value="0"></div>
+        <div class="wide row"><button id="btn-sheet" type="button">Export sheet as PNG</button></div>
+        <div class="note wide" id="status" role="status" aria-live="polite"></div>
+      </div>
+    </details>
+    <details id="d-code">
+      <summary>Use it in your engine</summary>
+      <div class="group">
+        <div class="field wide"><label for="snip">Snippet, filled with the numbers above</label><select id="snip">
+          <option value="godot_sprite2d">Godot 4: Sprite2D with hframes and vframes</option>
+          <option value="godot_animated">Godot 4: AnimatedSprite2D built by code</option>
+          <option value="unity">Unity: C# script, UV offset on a quad</option>
+          <option value="css">CSS: steps() keyframes</option>
+          <option value="js">JavaScript: canvas</option>
+        </select></div>
+        <pre class="wide" id="code" tabindex="0" aria-label="Code snippet"></pre>
+        <div class="wide row"><button id="btn-copy" type="button">Copy</button><span class="note" id="copied" role="status" aria-live="polite"></span></div>
+      </div>
+    </details>
+  </aside>
+</main>
+<footer>More sprite sheets by Dimension Almios: <a href="https://dimensionalmios.itch.io/almios-vfx-flipbooks" target="_blank" rel="noopener">Cartoon VFX Flipbooks</a> | <a href="https://dimensionalmios.itch.io/almios-reward-flipbooks" target="_blank" rel="noopener">Cartoon Reward VFX Flipbooks</a> | <a href="https://dimensionalmios.itch.io/almios-free-vfx-flipbooks-lite" target="_blank" rel="noopener">the free pack of 6</a> | <a href="https://dimensionalmios.itch.io/almios-free-reward-flipbooks-lite" target="_blank" rel="noopener">the free pack of 5</a></footer>
+<script>
+(function () {
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+
+var FALLBACK_EXAMPLES = [
+  { name: "Energy ball", file: "energy_ball_loop_magic.png", thumb: "thumb_energy_ball_loop_magic.png", columns: 6, rows: 6, frames: 36, fps: 24, loop: true },
+  { name: "Fire", file: "fire_loop_fire.png", thumb: "thumb_fire_loop_fire.png", columns: 6, rows: 6, frames: 36, fps: 24, loop: true },
+  { name: "Hit spark", file: "hit_spark_fire.png", thumb: "thumb_hit_spark_fire.png", columns: 6, rows: 6, frames: 36, fps: 24, loop: false },
+  { name: "Shockwave", file: "shockwave_ice.png", thumb: "thumb_shockwave_ice.png", columns: 6, rows: 6, frames: 36, fps: 24, loop: false },
+  { name: "Smoke puff", file: "smoke_puff_smoke.png", thumb: "thumb_smoke_puff_smoke.png", columns: 6, rows: 6, frames: 36, fps: 24, loop: false },
+  { name: "Sparkles", file: "sparkle_loop_toxic.png", thumb: "thumb_sparkle_loop_toxic.png", columns: 6, rows: 6, frames: 36, fps: 24, loop: true }
+];
+
+var S = {
+  sheet: null, sheetW: 0, sheetH: 0, name: "", locked: false, loads: 0, exampleFile: null,
+  cols: 1, rows: 1, first: 0, count: 1, fps: 24, mode: "loop", mx: 0, my: 0, sx: 0, sy: 0,
+  pos: 0, dir: 1, playing: false, acc: 0, last: 0,
+  speed: 1, zoom: "fit", zk: 1, panX: 0, panY: 0, drawn: null, smooth: true, bg: "checker", bgColor: "#35507a", bgImage: null,
+  blend: "normal", onion: false, overlay: false, guess: null, overlayRect: null
+};
+var view = $("view"), vctx = view.getContext("2d"), dirty = true, checker = null;
+
+/* ---------- grid detection ---------- */
+function divisors(n) {
+  var out = [], max = Math.min(64, Math.floor(n / 2));
+  for (var c = 1; c <= max; c++) if (n % c === 0) out.push(c);
+  if (!out.length) out.push(1);
+  return out;
+}
+function stripsOk(n, c, content, trailingOk) {
+  var s = n / c, seenEmpty = false;
+  for (var k = 0; k < c; k++) {
+    var has = false;
+    for (var i = k * s; i < (k + 1) * s; i++) if (content[i] > 0) { has = true; break; }
+    if (has) { if (seenEmpty) return false; }
+    else { if (!trailingOk || k === 0) return false; seenEmpty = true; }
+  }
+  return true;
+}
+function hardGutters(n, content, trailingOk) {
+  var best = 1, ds = divisors(n);
+  for (var j = 0; j < ds.length; j++) {
+    var c = ds[j]; if (c === 1) continue;
+    var s = n / c, ok = true;
+    // a cell edge is clean when the line on one side of it is empty: an effect may start on the first line of its cell
+    for (var k = 1; k < c; k++) if (content[k * s - 1] > 0 && content[k * s] > 0) { ok = false; break; }
+    if (ok && stripsOk(n, c, content, trailingOk)) best = c;
+  }
+  return best;
+}
+function softValleys(n, weight, trailingOk) {
+  var total = 0, i;
+  for (i = 0; i < n; i++) total += weight[i];
+  if (!total) return 1;
+  var mean = total / n, best = 1, ds = divisors(n);
+  for (var j = 0; j < ds.length; j++) {
+    var c = ds[j]; if (c === 1) continue;
+    var s = n / c, b = 0;
+    for (var k = 1; k < c; k++) b += Math.min(weight[k * s - 1], weight[k * s]);
+    b /= (c - 1);
+    if (b <= 0.2 * mean && stripsOk(n, c, weight, trailingOk)) best = c;
+  }
+  return best;
+}
+function edgePeaks(n, edge) {
+  var total = 0, i;
+  for (i = 1; i < n; i++) total += edge[i];
+  var mean = total / Math.max(1, n - 1);
+  if (!mean) return 1;
+  var cand = [], max = 0, ds = divisors(n);
+  for (var j = 0; j < ds.length; j++) {
+    var c = ds[j]; if (c === 1) continue;
+    var s = n / c, b = 0;
+    for (var k = 1; k < c; k++) b += edge[k * s];
+    b /= (c - 1);
+    cand.push([c, b]);
+    if (b > max) max = b;
+  }
+  if (max < 3 * mean) return 1;
+  var best = 1;
+  for (i = 0; i < cand.length; i++) if (cand[i][1] >= 0.6 * max) best = cand[i][0];
+  return best;
+}
+function nearestDivisor(n, target) {
+  var best = 1, bd = Infinity;
+  for (var c = 1; c <= Math.min(256, n); c++) {
+    if (n % c) continue;
+    var d = Math.abs(n / c - target);
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best;
+}
+function sizeGuess(w, h) {
+  if (w >= 2 * h && w % h === 0) return [w / h, 1];
+  if (h >= 2 * w && h % w === 0) return [1, h / w];
+  var best = [1, 1], bs = Infinity;
+  for (var c = 1; c <= 16; c++) {
+    if (w % c) continue;
+    for (var r = 1; r <= 16; r++) {
+      if (h % r || c * r < 2) continue;
+      var asp = Math.abs(Math.log((w / c) / (h / r)));
+      if (asp > 0.25) continue;
+      var sc = asp * 10 + Math.abs(Math.log(c * r / 16) / Math.LN2);
+      if (sc < bs) { bs = sc; best = [c, r]; }
+    }
+  }
+  return best;
+}
+var HOW = {
+  hard: "transparent gutters", bg: "background colour gutters", soft: "low alpha lines between cells",
+  edge: "colour edges between cells", square: "square cells", size: "image size only, check the numbers",
+  gap: "margin and spacing of constant width"
+};
+// Lines of a sheet with constant transparent gutters: margin, cell, spacing, cell, ..., cell, margin.
+// Evenly padded cells (spacing twice the margin) are a plain grid and give null.
+function gapRuns(n, occ) {
+  var runs = [], i = 0;
+  while (i < n) { var e = occ[i] === 0, j = i; while (j < n && (occ[j] === 0) === e) j++; runs.push(j - i); i = j; }
+  var lead = occ[0] === 0 ? runs.shift() : 0, trail = occ[n - 1] === 0 && runs.length ? runs.pop() : 0;
+  if (!runs.length || lead !== trail) return null;
+  if (runs.length === 1) return { m: lead, s: 0, n: 1 };
+  var cw = runs[0], sp = runs[1];
+  for (var k = 0; k < runs.length; k++) if (runs[k] !== (k % 2 ? sp : cw)) return null;
+  if (Math.abs(2 * lead - sp) <= 2) return null;
+  return { m: lead, s: sp, n: (runs.length + 1) / 2 };
+}
+function detectGrid(im) {
+  var w = im.width, h = im.height, d = im.data, x, y, p;
+  var colN = new Float64Array(w), rowN = new Float64Array(h), colA = new Float64Array(w), rowA = new Float64Array(h);
+  var transparent = 0;
+  for (y = 0, p = 3; y < h; y++) {
+    var rn = 0, ra = 0;
+    for (x = 0; x < w; x++, p += 4) {
+      var a = d[p];
+      if (a) { colN[x]++; colA[x] += a; rn++; ra += a; } else transparent++;
+    }
+    rowN[y] = rn; rowA[y] = ra;
+  }
+  var opaque = transparent === 0, howX = "none", howY = "none", cols = 1, rows = 1, mx = 0, my = 0, sx = 0, sy = 0;
+  var br = d[d.length - 4], bg_ = d[d.length - 3], bb = d[d.length - 2];
+  var isEmpty;
+  if (!opaque) {
+    isEmpty = function (q) { return d[q + 3] === 0; };
+    var gx = gapRuns(w, colN), gy = gapRuns(h, rowN);
+    if (gx && gy && (gx.n > 1 || gy.n > 1) && (gx.m || gy.m || gx.s || gy.s)) {
+      cols = gx.n; rows = gy.n; mx = gx.m; my = gy.m; sx = gx.s; sy = gy.s; howX = howY = "gap";
+    }
+  }
+  if (!opaque && howX === "gap") {
+    // found above
+  } else if (!opaque) {
+    cols = hardGutters(w, colN, false); if (cols > 1) howX = "hard";
+    rows = hardGutters(h, rowN, true); if (rows > 1) howY = "hard";
+    if (cols === 1) { cols = softValleys(w, colA, false); if (cols > 1) howX = "soft"; }
+    if (rows === 1) { rows = softValleys(h, rowA, true); if (rows > 1) howY = "soft"; }
+  } else {
+    isEmpty = function (q) { return Math.abs(d[q] - br) <= 6 && Math.abs(d[q + 1] - bg_) <= 6 && Math.abs(d[q + 2] - bb) <= 6; };
+    var r0 = d[0], g0 = d[1], b0 = d[2];
+    colN.fill(0); rowN.fill(0);
+    var colE = new Float64Array(w), rowE = new Float64Array(h);
+    for (y = 0, p = 0; y < h; y++) {
+      for (x = 0; x < w; x++, p += 4) {
+        if (Math.abs(d[p] - r0) > 6 || Math.abs(d[p + 1] - g0) > 6 || Math.abs(d[p + 2] - b0) > 6) { colN[x]++; rowN[y]++; }
+        if (x) colE[x] += Math.abs(d[p] - d[p - 4]) + Math.abs(d[p + 1] - d[p - 3]) + Math.abs(d[p + 2] - d[p - 2]);
+        if (y) { var q = p - w * 4; rowE[y] += Math.abs(d[p] - d[q]) + Math.abs(d[p + 1] - d[q + 1]) + Math.abs(d[p + 2] - d[q + 2]); }
+      }
+    }
+    cols = hardGutters(w, colN, false); if (cols > 1) howX = "bg";
+    rows = hardGutters(h, rowN, true); if (rows > 1) howY = "bg";
+    if (cols === 1) { cols = edgePeaks(w, colE); if (cols > 1) howX = "edge"; }
+    if (rows === 1) { rows = edgePeaks(h, rowE); if (rows > 1) howY = "edge"; }
+  }
+  if (howX === "gap") {
+    // nothing to guess
+  } else if (cols > 1 && rows === 1) {
+    if (h / (w / cols) >= 1.8) { rows = nearestDivisor(h, w / cols); if (rows > 1) howY = "square"; }
+  } else if (rows > 1 && cols === 1) {
+    if (w / (h / rows) >= 1.8) { cols = nearestDivisor(w, h / rows); if (cols > 1) howX = "square"; }
+  } else if (cols === 1 && rows === 1) {
+    var g = sizeGuess(w, h); cols = g[0]; rows = g[1]; howX = howY = "size";
+  }
+  var frames = cols * rows;
+  if (howX !== "size") {
+    var cw = Math.floor((w - 2 * mx - (cols - 1) * sx) / cols), ch = Math.floor((h - 2 * my - (rows - 1) * sy) / rows);
+    for (var i = cols * rows - 1; i > 0; i--) {
+      var x0 = mx + (i % cols) * (cw + sx), y0 = my + Math.floor(i / cols) * (ch + sy), empty = true;
+      for (y = y0; y < y0 + ch && empty; y++) {
+        p = (y * w + x0) * 4;
+        for (x = 0; x < cw; x++, p += 4) if (!isEmpty(p)) { empty = false; break; }
+      }
+      if (!empty) break;
+      frames = i;
+    }
+  }
+  var parts = [];
+  if (howX !== "none") parts.push(HOW[howX]);
+  if (howY !== "none" && howY !== howX) parts.push(HOW[howY]);
+  return { cols: cols, rows: rows, frames: frames, mx: mx, my: my, sx: sx, sy: sy, how: parts.join(" and ") || "single frame" };
+}
+
+/* ---------- sheet loading ---------- */
+function status(t) { $("status").textContent = t; }
+function setSheet(img, name, preset) {
+  var c = document.createElement("canvas");
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  var ctx = c.getContext("2d");
+  ctx.drawImage(img, 0, 0);
+  S.sheet = c; S.sheetW = c.width; S.sheetH = c.height; S.name = name; S.locked = false; S.guess = null;
+  if (c.width * c.height <= 36e6) {
+    try { S.guess = detectGrid(ctx.getImageData(0, 0, c.width, c.height)); }
+    catch (e) { S.locked = true; }
+  }
+  if (!S.guess) { var g = sizeGuess(c.width, c.height); S.guess = { cols: g[0], rows: g[1], frames: g[0] * g[1], mx: 0, my: 0, sx: 0, sy: 0, how: HOW.size }; }
+  S.mx = S.my = S.sx = S.sy = 0;
+  if (preset) {
+    S.cols = preset.columns; S.rows = preset.rows; S.first = 0; S.count = preset.frames; S.fps = preset.fps;
+    S.mode = preset.loop ? "loop" : "once";
+  } else {
+    S.cols = S.guess.cols; S.rows = S.guess.rows; S.first = 0; S.count = S.guess.frames;
+    S.mx = S.guess.mx; S.my = S.guess.my; S.sx = S.guess.sx; S.sy = S.guess.sy;
+  }
+  showGuess(!!preset);
+  S.pos = 0; S.dir = 1; S.acc = 0; S.playing = true; S.loads++;
+  S.panX = S.panY = 0;
+  if (S.zoom === "custom") { S.zoom = "fit"; $("zoom").value = "fit"; }
+  $("empty").hidden = true;
+  $("hint").hidden = !preset;   // the one line hint stays while a built-in example plays
+  $("sheetinfo").textContent = name + ", " + c.width + " x " + c.height + " px";
+  status("");
+  syncInputs(true);
+}
+function showGuess(isExample) {
+  var g = S.guess;
+  var t = "Guess: " + g.cols + " columns x " + g.rows + " rows, " + g.frames + " frames (" + g.how + ").";
+  if (g.mx || g.my || g.sx || g.sy) t += " Margin " + g.mx + ", " + g.my + " px, spacing " + g.sx + ", " + g.sy + " px.";
+  if (isExample) t += " This example ships with its own numbers.";
+  else t += " Change any number below if it is wrong.";
+  $("guess").textContent = t;
+}
+function loadBlob(blob, name) {
+  var url = URL.createObjectURL(blob), img = new Image();
+  img.onload = function () { URL.revokeObjectURL(url); markExample(null); setSheet(img, name || "pasted image", null); };
+  img.onerror = function () { URL.revokeObjectURL(url); status("This file is not an image the browser can read."); $("sheetinfo").textContent = "Could not read " + (name || "the image"); };
+  img.src = url;
+}
+function loadExample(ex, auto) {
+  var img = new Image();
+  img.onload = function () {
+    if (auto && S.sheet) return;   // the visitor opened a file before the start example arrived
+    markExample(ex); setSheet(img, ex.name, ex);
+    if (!auto) $("viewport").focus({ preventScroll: true });
+  };
+  img.onerror = function () {
+    $("sheetinfo").textContent = "Could not load the example " + ex.name;
+    if (!S.sheet) $("empty").hidden = false;
+  };
+  img.src = "examples/" + ex.file;
+}
+function markExample(ex) {
+  S.exampleFile = ex ? ex.file : null;
+  var bs = $("thumbs").children;
+  for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", ex && bs[i].dataset.file === ex.file ? "true" : "false");
+}
+function buildExamples(list) {
+  var box = $("thumbs"); box.textContent = "";
+  list.forEach(function (ex) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "thumb"; b.title = ex.name; b.dataset.file = ex.file;
+    b.setAttribute("aria-label", "Example: " + ex.name); b.setAttribute("aria-pressed", ex.file === S.exampleFile ? "true" : "false");
+    var im = document.createElement("img"); im.alt = ""; im.width = 52; im.height = 52;
+    im.onerror = function () { b.hidden = true; };   // no broken picture when an example is missing
+    im.src = "examples/" + ex.thumb;
+    b.appendChild(im);
+    b.addEventListener("click", function () { loadExample(ex); });
+    box.appendChild(b);
+  });
+}
+function firstImage(files) {
+  for (var i = 0; files && i < files.length; i++) if (/^image\//.test(files[i].type)) return files[i];
+  return null;
+}
+function loadBackground(file) {
+  var url = URL.createObjectURL(file), img = new Image();
+  img.onload = function () { URL.revokeObjectURL(url); S.bgImage = img; S.bg = "image"; $("bg").value = "image"; $("bginfo").textContent = file.name; dirty = true; followBackground(); };
+  img.onerror = function () { URL.revokeObjectURL(url); $("bginfo").textContent = "Could not read that image"; };
+  img.src = url;
+}
+
+/* ---------- grid inputs ---------- */
+function clampInt(v, lo, hi, def) { v = parseInt(v, 10); if (isNaN(v)) v = def; return Math.max(lo, Math.min(hi, v)); }
+function total() { return S.cols * S.rows; }
+function syncInputs(resetRepack) {
+  $("cols").value = S.cols; $("rows").value = S.rows; $("first").value = S.first; $("count").value = S.count;
+  $("fps").value = S.fps; $("mode").value = S.mode;
+  $("mx").value = S.mx; $("my").value = S.my; $("sx").value = S.sx; $("sy").value = S.sy;
+  $("first").max = total() - 1; $("count").max = total() - S.first;
+  if (resetRepack) { $("rcols").value = S.cols; $("rfrom").value = S.first; $("rto").value = S.first + S.count - 1; }
+  $("rfrom").max = total() - 1; $("rto").max = total() - 1;
+  $("gifloop").checked = S.mode !== "once";
+  if (S.pos > S.count - 1) S.pos = S.count - 1;
+  $("scrub").max = Math.max(0, S.count - 1);
+  updateCode(); dirty = true;
+}
+function readGrid(ev) {
+  var id = ev.target.id;
+  var cols = clampInt($("cols").value, 1, 256, S.cols), rows = clampInt($("rows").value, 1, 256, S.rows);
+  if (cols !== S.cols || rows !== S.rows) {
+    S.cols = cols; S.rows = rows; S.first = 0; S.count = cols * rows;
+    if (id !== "first") $("first").value = 0;
+    if (id !== "count") $("count").value = S.count;
+  } else {
+    S.first = clampInt($("first").value, 0, total() - 1, S.first);
+    S.count = clampInt($("count").value, 1, total() - S.first, S.count);
+  }
+  S.fps = clampInt($("fps").value, 1, 120, S.fps);
+  S.mode = $("mode").value;
+  S.mx = clampInt($("mx").value, 0, 4096, S.mx); S.my = clampInt($("my").value, 0, 4096, S.my);
+  S.sx = clampInt($("sx").value, 0, 4096, S.sx); S.sy = clampInt($("sy").value, 0, 4096, S.sy);
+  if (S.pos > S.count - 1) S.pos = S.count - 1;
+  $("scrub").max = Math.max(0, S.count - 1);
+  $("rcols").value = S.cols; $("rfrom").value = S.first; $("rto").value = S.first + S.count - 1;
+  $("gifloop").checked = S.mode !== "once";
+  updateCode(); dirty = true;
+}
+
+/* ---------- drawing ---------- */
+// margin on both sides of the sheet (left = right, top = bottom), spacing between cells, as in Tiled and Godot tile sheets
+function gapped() { return S.mx || S.my || S.sx || S.sy; }
+function cellW() { return Math.max(1, Math.floor((S.sheetW - 2 * S.mx - (S.cols - 1) * S.sx) / S.cols)); }
+function cellH() { return Math.max(1, Math.floor((S.sheetH - 2 * S.my - (S.rows - 1) * S.sy) / S.rows)); }
+function cellX(index) { return gapped() ? S.mx + (index % S.cols) * (cellW() + S.sx) : Math.floor((index % S.cols) * S.sheetW / S.cols); }
+function cellY(index) { return gapped() ? S.my + Math.floor(index / S.cols) * (cellH() + S.sy) : Math.floor(Math.floor(index / S.cols) * S.sheetH / S.rows); }
+function resize() {
+  var r = $("viewport").getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  var w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
+  dirty = true;
+}
+function drawBackground(ctx, W, H) {
+  if (S.bg === "dark") { ctx.fillStyle = "#0b0e15"; ctx.fillRect(0, 0, W, H); }
+  else if (S.bg === "light") { ctx.fillStyle = "#e6eaf1"; ctx.fillRect(0, 0, W, H); }
+  else if (S.bg === "color") { ctx.fillStyle = S.bgColor; ctx.fillRect(0, 0, W, H); }
+  else if (S.bg === "image" && S.bgImage) {
+    var im = S.bgImage, k = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+    ctx.fillStyle = "#0b0e15"; ctx.fillRect(0, 0, W, H);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(im, (W - im.naturalWidth * k) / 2, (H - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k);
+  } else {
+    if (!checker) {
+      var t = document.createElement("canvas"); t.width = t.height = 32;
+      var c = t.getContext("2d");
+      c.fillStyle = "#232a38"; c.fillRect(0, 0, 32, 32);
+      c.fillStyle = "#2e3749"; c.fillRect(0, 0, 16, 16); c.fillRect(16, 16, 16, 16);
+      checker = ctx.createPattern(t, "repeat");
+    }
+    ctx.fillStyle = checker; ctx.fillRect(0, 0, W, H);
+  }
+}
+function draw() {
+  var ctx = vctx, W = view.width, H = view.height, dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  drawBackground(ctx, W, H);
+  S.overlayRect = null; S.drawn = null;
+  if (!S.sheet) return;
+  ctx.imageSmoothingEnabled = S.smooth; ctx.imageSmoothingQuality = "high";
+  var cur = S.first + S.pos, cw = cellW(), ch = cellH();
+  if (S.overlay) {
+    var k = Math.min(W / S.sheetW, H / S.sheetH) * 0.94;
+    var ox = Math.round((W - S.sheetW * k) / 2), oy = Math.round((H - S.sheetH * k) / 2);
+    ctx.drawImage(S.sheet, ox, oy, S.sheetW * k, S.sheetH * k);
+    var sx = S.sheetW * k / S.cols, sy = S.sheetH * k / S.rows, i, gap = gapped();
+    var cx = function (j) { return gap ? ox + cellX(j) * k : ox + (j % S.cols) * sx; };
+    var cy = function (j) { return gap ? oy + cellY(j) * k : oy + Math.floor(j / S.cols) * sy; };
+    var ew = gap ? cw * k : sx, eh = gap ? ch * k : sy;
+    ctx.fillStyle = "rgba(11, 14, 21, 0.62)";
+    for (i = 0; i < total(); i++) if (i < S.first || i >= S.first + S.count) ctx.fillRect(cx(i), cy(i), ew, eh);
+    ctx.strokeStyle = "rgba(242, 178, 51, 0.55)"; ctx.lineWidth = Math.max(1, Math.round(dpr));
+    ctx.beginPath();
+    if (gap) {
+      for (i = 0; i < total(); i++) ctx.rect(Math.round(cx(i)) + 0.5, Math.round(cy(i)) + 0.5, Math.round(ew) - 1, Math.round(eh) - 1);
+    } else {
+      for (i = 0; i <= S.cols; i++) { var gx = Math.round(ox + i * sx) + 0.5; ctx.moveTo(gx, oy); ctx.lineTo(gx, oy + S.sheetH * k); }
+      for (i = 0; i <= S.rows; i++) { var gy = Math.round(oy + i * sy) + 0.5; ctx.moveTo(ox, gy); ctx.lineTo(ox + S.sheetW * k, gy); }
+    }
+    ctx.stroke();
+    ctx.strokeStyle = "#f2b233"; ctx.lineWidth = Math.max(3, Math.round(3 * dpr));
+    ctx.strokeRect(cx(cur), cy(cur), ew, eh);
+    S.overlayRect = { x: ox / dpr, y: oy / dpr, w: S.sheetW * k / dpr, h: S.sheetH * k / dpr };
+    return;
+  }
+  var scale = S.zoom === "fit" ? Math.min(W / cw, H / ch) * 0.94 : (S.zoom === "custom" ? S.zk : parseFloat(S.zoom)) * dpr;
+  var dw = cw * scale, dh = ch * scale, dx = Math.round((W - dw) / 2 + S.panX), dy = Math.round((H - dh) / 2 + S.panY);
+  S.drawn = { x: dx / dpr, y: dy / dpr, s: scale / dpr };
+  if (S.onion && S.count > 1) {
+    var pp = S.pos - 1;
+    if (pp < 0) pp = S.mode === "loop" ? S.count - 1 : -1;
+    if (pp >= 0) {
+      ctx.globalAlpha = 0.35;
+      ctx.drawImage(S.sheet, cellX(S.first + pp), cellY(S.first + pp), cw, ch, dx, dy, dw, dh);
+      ctx.globalAlpha = 1;
+    }
+  }
+  if (S.blend === "add") ctx.globalCompositeOperation = "lighter";
+  ctx.drawImage(S.sheet, cellX(cur), cellY(cur), cw, ch, dx, dy, dw, dh);
+  ctx.globalCompositeOperation = "source-over";
+}
+function updateTransport() {
+  $("btn-play").textContent = S.playing ? "Pause" : "Play";
+  if (!S.sheet) { $("frameinfo").textContent = "no sheet"; return; }
+  $("scrub").value = S.pos;
+  $("frameinfo").textContent = "frame " + (S.first + S.pos) + " (" + (S.pos + 1) + " of " + S.count + ")";
+  var b = $("badge");
+  b.hidden = false;
+  var ended = !S.playing && S.mode === "once" && S.count > 1 && S.pos >= S.count - 1;
+  b.textContent = cellW() + " x " + cellH() + " px cell, " + S.fps + " fps" + (S.overlay ? ", full sheet" : "") + (ended ? ", ended: Space plays it again" : "");
+}
+
+/* ---------- playback ---------- */
+function advance(steps) {
+  var n = S.count;
+  if (n < 2) return;
+  for (var i = 0; i < steps; i++) {
+    if (S.mode === "loop") S.pos = (S.pos + 1) % n;
+    else if (S.mode === "once") { if (S.pos >= n - 1) { S.playing = false; break; } S.pos++; }
+    else { if (S.pos + S.dir > n - 1 || S.pos + S.dir < 0) S.dir = -S.dir; S.pos += S.dir; }
+  }
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  var dt = Math.min(0.25, Math.max(0, (now - S.last) / 1000)); S.last = now;
+  if (S.playing && S.sheet) {
+    S.acc += dt * S.fps * S.speed;
+    var steps = Math.floor(S.acc);
+    if (steps > 0) { S.acc -= steps; advance(steps); dirty = true; }
+  }
+  if (dirty) { dirty = false; draw(); updateTransport(); }
+}
+function togglePlay() {
+  if (!S.sheet) return;
+  if (!S.playing && S.mode === "once" && S.pos >= S.count - 1) S.pos = 0;
+  S.playing = !S.playing; S.acc = 0; dirty = true;
+}
+function step(d) {
+  if (!S.sheet) return;
+  S.playing = false;
+  S.pos = ((S.pos + d) % S.count + S.count) % S.count;
+  dirty = true;
+}
+
+/* ---------- export ---------- */
+function orderList() {
+  var a = [], i;
+  for (i = 0; i < S.count; i++) a.push(S.first + i);
+  if (S.mode === "pingpong") for (i = S.count - 2; i >= 1; i--) a.push(S.first + i);
+  return a;
+}
+function frameCanvas(index, scale, smooth) {
+  var cw = cellW(), ch = cellH(), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(cw * scale)); c.height = Math.max(1, Math.round(ch * scale));
+  var ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = smooth && scale !== 1; ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(S.sheet, cellX(index), cellY(index), cw, ch, 0, 0, c.width, c.height);
+  return c;
+}
+function hexToRgb(hex) {
+  var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex) || [0, "0b", "0e", "15"];
+  return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+}
+function Bytes() { this.b = new Uint8Array(1 << 16); this.n = 0; }
+Bytes.prototype.need = function (k) {
+  if (this.n + k > this.b.length) {
+    var nb = new Uint8Array(Math.max(this.b.length * 2, this.n + k));
+    nb.set(this.b.subarray(0, this.n)); this.b = nb;
+  }
+};
+Bytes.prototype.u8 = function (v) { this.need(1); this.b[this.n++] = v & 255; };
+Bytes.prototype.u16 = function (v) { this.need(2); this.b[this.n++] = v & 255; this.b[this.n++] = (v >> 8) & 255; };
+Bytes.prototype.str = function (s) { for (var i = 0; i < s.length; i++) this.u8(s.charCodeAt(i)); };
+Bytes.prototype.done = function () { return this.b.slice(0, this.n); };
+
+function medianCut(hist, sr, sg, sb, maxColors) {
+  var used = [], i;
+  for (i = 0; i < 32768; i++) if (hist[i]) used.push(i);
+  function mkBox(bins) {
+    var r0 = 31, r1 = 0, g0 = 31, g1 = 0, b0 = 31, b1 = 0, n = 0;
+    for (var j = 0; j < bins.length; j++) {
+      var bin = bins[j], r = bin >> 10, g = (bin >> 5) & 31, b = bin & 31;
+      if (r < r0) r0 = r; if (r > r1) r1 = r; if (g < g0) g0 = g; if (g > g1) g1 = g; if (b < b0) b0 = b; if (b > b1) b1 = b;
+      n += hist[bin];
+    }
+    return { bins: bins, n: n, dr: r1 - r0, dg: g1 - g0, db: b1 - b0 };
+  }
+  var boxes = used.length ? [mkBox(used)] : [];
+  while (boxes.length && boxes.length < maxColors) {
+    var bi = -1, bs = 0;
+    for (i = 0; i < boxes.length; i++) {
+      var bx = boxes[i];
+      if (bx.bins.length < 2) continue;
+      var sc = (Math.max(bx.dr, bx.dg, bx.db) + 1) * Math.sqrt(bx.n);
+      if (sc > bs) { bs = sc; bi = i; }
+    }
+    if (bi < 0) break;
+    var b = boxes[bi];
+    var sh = (b.dg >= b.dr && b.dg >= b.db) ? 5 : (b.dr >= b.db ? 10 : 0);
+    b.bins.sort(function (p, q) { return ((p >> sh) & 31) - ((q >> sh) & 31); });
+    var half = b.n / 2, acc = 0, cut = 1;
+    for (i = 0; i < b.bins.length - 1; i++) { acc += hist[b.bins[i]]; cut = i + 1; if (acc >= half) break; }
+    boxes.splice(bi, 1, mkBox(b.bins.slice(0, cut)), mkBox(b.bins.slice(cut)));
+  }
+  var palette = new Uint8Array(768), map = new Uint8Array(32768);
+  for (i = 0; i < boxes.length; i++) {
+    var bins = boxes[i].bins, n = 0, r = 0, g = 0, bl = 0;
+    for (var j = 0; j < bins.length; j++) { var k = bins[j]; n += hist[k]; r += sr[k]; g += sg[k]; bl += sb[k]; map[k] = i; }
+    palette[i * 3] = Math.round(r / n); palette[i * 3 + 1] = Math.round(g / n); palette[i * 3 + 2] = Math.round(bl / n);
+  }
+  return { palette: palette, map: map, colors: boxes.length };
+}
+function lzw(out, idx, minCode) {
+  var clear = 1 << minCode, eoi = clear + 1, size = minCode + 1, next = eoi + 1;
+  var cur = 0, bits = 0, block = new Uint8Array(255), bn = 0;
+  function flush() { if (bn) { out.u8(bn); out.need(bn); out.b.set(block.subarray(0, bn), out.n); out.n += bn; bn = 0; } }
+  function emit(code) {
+    cur |= code << bits; bits += size;
+    while (bits >= 8) { block[bn++] = cur & 255; cur >>>= 8; bits -= 8; if (bn === 255) flush(); }
+  }
+  var dict = new Map();
+  emit(clear);
+  var prefix = idx[0];
+  for (var i = 1; i < idx.length; i++) {
+    var k = idx[i], key = (prefix << 8) | k, found = dict.get(key);
+    if (found !== undefined) { prefix = found; continue; }
+    emit(prefix);
+    if (next === 4096) { emit(clear); dict.clear(); next = eoi + 1; size = minCode + 1; }
+    else { if (next >= (1 << size)) size++; dict.set(key, next++); }
+    prefix = k;
+  }
+  emit(prefix); emit(eoi);
+  if (bits > 0) { block[bn++] = cur & 255; if (bn === 255) flush(); }
+  flush();
+  out.u8(0);
+}
+function gifDelays(n, fps) {
+  var d = [], per = 100 / fps;
+  for (var i = 0; i < n; i++) d.push(Math.max(2, Math.round((i + 1) * per) - Math.round(i * per)));
+  return d;
+}
+function makeGif(opts) {
+  var scale = opts.scale || 1, transparent = !!opts.transparent, matte = hexToRgb(opts.matte || "#0b0e15");
+  var cut = Math.max(1, Math.min(255, Math.round((opts.threshold == null ? 0.5 : opts.threshold) * 255)));   // alpha below this: transparent
+  var order = orderList(), cache = {}, frames = [], i, p;
+  var w = Math.max(1, Math.round(cellW() * scale)), h = Math.max(1, Math.round(cellH() * scale));
+  var hist = new Uint32Array(32768), sr = new Float64Array(32768), sg = new Float64Array(32768), sb = new Float64Array(32768);
+  for (var f = 0; f < order.length; f++) {
+    var index = order[f];
+    if (!cache[index]) {
+      var d = frameCanvas(index, scale, S.smooth).getContext("2d").getImageData(0, 0, w, h).data;
+      var px = new Uint16Array(w * h);
+      for (i = 0, p = 0; i < px.length; i++, p += 4) {
+        var a = d[p + 3];
+        if (transparent && a < cut) { px[i] = 0xFFFF; continue; }
+        var k = a / 255, r = Math.round(d[p] * k + matte[0] * (1 - k)), g = Math.round(d[p + 1] * k + matte[1] * (1 - k)), b = Math.round(d[p + 2] * k + matte[2] * (1 - k));
+        var bin = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+        px[i] = bin; hist[bin]++; sr[bin] += r; sg[bin] += g; sb[bin] += b;
+      }
+      cache[index] = px;
+    }
+    frames.push(cache[index]);
+  }
+  var q = medianCut(hist, sr, sg, sb, transparent ? 255 : 256);
+  var out = new Bytes(), delays = gifDelays(frames.length, S.fps), done = {};
+  out.str("GIF89a"); out.u16(w); out.u16(h); out.u8(0xF7); out.u8(0); out.u8(0);
+  out.need(768); out.b.set(q.palette, out.n); out.n += 768;
+  if (opts.loop) { out.u8(0x21); out.u8(0xFF); out.u8(11); out.str("NETSCAPE2.0"); out.u8(3); out.u8(1); out.u16(0); out.u8(0); }
+  for (f = 0; f < frames.length; f++) {
+    var src = frames[f], key = order[f], idx = done[key];
+    if (!idx) {
+      idx = new Uint8Array(w * h);
+      for (i = 0; i < idx.length; i++) idx[i] = src[i] === 0xFFFF ? 255 : q.map[src[i]];
+      done[key] = idx;
+    }
+    out.u8(0x21); out.u8(0xF9); out.u8(4); out.u8(transparent ? 0x09 : 0x04); out.u16(delays[f]); out.u8(transparent ? 255 : 0); out.u8(0);
+    out.u8(0x2C); out.u16(0); out.u16(0); out.u16(w); out.u16(h); out.u8(0);
+    out.u8(8);
+    lzw(out, idx, 8);
+  }
+  out.u8(0x3B);
+  return { bytes: out.done(), width: w, height: h, frames: frames.length, colors: q.colors, delays: delays };
+}
+function makeRepack(opts) {
+  var n = total();
+  var from = clampInt(opts.from, 0, n - 1, S.first), to = clampInt(opts.to, from, n - 1, S.first + S.count - 1);
+  var count = to - from + 1, cols = clampInt(opts.cols, 1, 256, S.cols), scale = opts.scale || 1;
+  var cw = Math.max(1, Math.round(cellW() * scale)), ch = Math.max(1, Math.round(cellH() * scale));
+  var rows = Math.ceil(count / cols), c = document.createElement("canvas");
+  c.width = cw * cols; c.height = ch * rows;
+  var ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = S.smooth && scale !== 1; ctx.imageSmoothingQuality = "high";
+  for (var i = 0; i < count; i++) {
+    ctx.drawImage(S.sheet, cellX(from + i), cellY(from + i), cellW(), cellH(), (i % cols) * cw, Math.floor(i / cols) * ch, cw, ch);
+  }
+  return { canvas: c, cols: cols, rows: rows, frames: count, cellW: cw, cellH: ch };
+}
+function save(blob, name) {
+  var a = document.createElement("a"), url = URL.createObjectURL(blob);
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+function baseName() { return (S.name || "flipbook").replace(/\.[a-z0-9]+$/i, "").replace(/[^a-z0-9_-]+/gi, "_").toLowerCase() || "flipbook"; }
+function guarded(fn) {
+  if (!S.sheet) { status("Open a sheet first."); return; }
+  try { fn(); }
+  catch (e) {
+    if (e && e.name === "SecurityError") status("The browser blocks export of the built-in examples when this page is opened from disk. Drop the PNG file on the preview instead.");
+    else status("Export failed: " + (e && e.message ? e.message : e));
+  }
+}
+function kb(n) { return n < 1048576 ? Math.round(n / 1024) + " KB" : (n / 1048576).toFixed(1) + " MB"; }
+function gifOpts() {
+  return { scale: parseFloat($("gifscale").value), transparent: $("giftrans").checked, matte: $("gifmatte").value, loop: $("gifloop").checked,
+    threshold: clampInt($("gifalpha").value, 1, 99, 50) / 100 };
+}
+// the matte follows the background shown until the visitor picks one; a solid background gives an opaque GIF
+var matteUser = false;
+function followBackground() {
+  var solid = S.bg === "dark" || S.bg === "light" || S.bg === "color";
+  if (!matteUser) $("gifmatte").value = S.bg === "light" ? "#e6eaf1" : S.bg === "color" ? S.bgColor : "#0b0e15";
+  $("giftrans").checked = !solid;
+  syncGifAlpha();
+}
+function syncGifAlpha() {
+  $("gifalpha").disabled = !$("giftrans").checked;
+  $("gifalphav").textContent = clampInt($("gifalpha").value, 1, 99, 50) + " %";
+}
+function exportGif() {
+  status("Encoding the GIF");
+  setTimeout(function () {
+    guarded(function () {
+      var g = makeGif(gifOpts());
+      save(new Blob([g.bytes], { type: "image/gif" }), baseName() + ".gif");
+      var t = "GIF saved: " + g.frames + " frames, " + g.width + " x " + g.height + " px, " + g.colors + " colours, " + kb(g.bytes.length) + ".";
+      if (S.fps > 50) t += " GIF frames cannot be shorter than 0.02 s, so it plays at 50 fps.";
+      status(t);
+    });
+  }, 30);
+}
+function exportPng() {
+  guarded(function () {
+    var idx = S.first + S.pos, c = frameCanvas(idx, 1, false);
+    c.toBlob(function (b) { save(b, baseName() + "_frame" + idx + ".png"); status("Frame " + idx + " saved: " + c.width + " x " + c.height + " px."); }, "image/png");
+  });
+}
+function exportSheet() {
+  guarded(function () {
+    var r = makeRepack({ cols: $("rcols").value, scale: parseFloat($("rscale").value), from: $("rfrom").value, to: $("rto").value });
+    r.canvas.toBlob(function (b) {
+      save(b, baseName() + "_" + r.cols + "x" + r.rows + ".png");
+      status("Sheet saved: " + r.frames + " frames, " + r.cols + " columns x " + r.rows + " rows, " + r.canvas.width + " x " + r.canvas.height + " px.");
+    }, "image/png");
+  });
+}
+
+/* ---------- engine snippets ---------- */
+function snippets() {
+  var C = S.cols, R = S.rows, F = S.first, N = S.count, FPS = S.fps, mode = S.mode, T = "\t";
+  var cw = cellW(), ch = cellH(), W = S.sheetW || cw * C, H = S.sheetH || ch * R, gap = gapped();
+  var MX = S.mx, MY = S.my, SX = S.sx, SY = S.sy;
+  var px = function (j) { return gap ? MX + (j % C) * (cw + SX) : (j % C) * cw; };
+  var py = function (j) { return gap ? MY + Math.floor(j / C) * (ch + SY) : Math.floor(j / C) * ch; };
+  var out = {}, L;
+
+  if (gap) {
+    L = [
+      "extends Sprite2D",
+      "# Flipbook on a Sprite2D, for a sheet with a margin and spacing between cells.",
+      "# Put the sheet in Texture, attach this script.",
+      "",
+      "const COLUMNS := " + C,
+      "const ROWS := " + R,
+      "const FIRST_FRAME := " + F,
+      "const FRAME_COUNT := " + N,
+      "const FPS := " + FPS.toFixed(1),
+      "const MARGIN := Vector2(" + MX + ", " + MY + ")",
+      "const SPACING := Vector2(" + SX + ", " + SY + ")",
+      "",
+      "var _time := 0.0",
+      "var _cell := Vector2.ONE",
+      "",
+      "",
+      "func _ready() -> void:",
+      T + "var grid := Vector2(COLUMNS, ROWS)",
+      T + "_cell = ((texture.get_size() - MARGIN * 2.0 - SPACING * (grid - Vector2.ONE)) / grid).floor()",
+      T + "region_enabled = true",
+      T + "_show(FIRST_FRAME)",
+      "",
+      "",
+      "func _show(index: int) -> void:",
+      T + "var cell_pos := Vector2(index % COLUMNS, int(float(index) / COLUMNS))",
+      T + "region_rect = Rect2(MARGIN + cell_pos * (_cell + SPACING), _cell)",
+      "",
+      "",
+      "func _process(delta: float) -> void:",
+      T + "_time += delta",
+      T + "var i: int = int(_time * FPS)"
+    ];
+    if (mode === "loop") L.push(T + "i = i % FRAME_COUNT");
+    else if (mode === "once") L.push(T + "i = mini(i, FRAME_COUNT - 1)");
+    else L.push(T + "var span: int = maxi(FRAME_COUNT * 2 - 2, 1)", T + "i = i % span", T + "if i >= FRAME_COUNT:", T + T + "i = span - i");
+    L.push(T + "_show(FIRST_FRAME + i)");
+    out.godot_sprite2d = L.join("\n") + "\n";
+  } else {
+  L = [
+    "extends Sprite2D",
+    "# Flipbook on a Sprite2D. Put the sheet in Texture, attach this script.",
+    "",
+    "const COLUMNS := " + C,
+    "const ROWS := " + R,
+    "const FIRST_FRAME := " + F,
+    "const FRAME_COUNT := " + N,
+    "const FPS := " + FPS.toFixed(1),
+    "",
+    "var _time := 0.0",
+    "",
+    "",
+    "func _ready() -> void:",
+    T + "hframes = COLUMNS",
+    T + "vframes = ROWS",
+    T + "frame = FIRST_FRAME",
+    "",
+    "",
+    "func _process(delta: float) -> void:",
+    T + "_time += delta",
+    T + "var i: int = int(_time * FPS)"
+  ];
+  if (mode === "loop") L.push(T + "i = i % FRAME_COUNT");
+  else if (mode === "once") L.push(T + "i = mini(i, FRAME_COUNT - 1)");
+  else L.push(T + "var span: int = maxi(FRAME_COUNT * 2 - 2, 1)", T + "i = i % span", T + "if i >= FRAME_COUNT:", T + T + "i = span - i");
+  L.push(T + "frame = FIRST_FRAME + i");
+  out.godot_sprite2d = L.join("\n") + "\n";
+  }
+
+  L = [
+    "extends AnimatedSprite2D",
+    "# Builds a SpriteFrames resource from the sheet in code, then plays it.",
+    "# Attach to an AnimatedSprite2D and set Sheet in the inspector.",
+    "",
+    "@export var sheet: Texture2D",
+    "",
+    "const COLUMNS := " + C,
+    "const ROWS := " + R,
+    "const FIRST_FRAME := " + F,
+    "const FRAME_COUNT := " + N,
+    "const FPS := " + FPS.toFixed(1),
+    "const LOOP := " + (mode === "once" ? "false" : "true"),
+    "const MARGIN := Vector2(" + MX + ", " + MY + ")",
+    "const SPACING := Vector2(" + SX + ", " + SY + ")",
+    "",
+    "",
+    "func _ready() -> void:",
+    T + "if sheet == null:",
+    T + T + "push_error(\"Flipbook: set Sheet in the inspector\")",
+    T + T + "return",
+    T + "var grid := Vector2(COLUMNS, ROWS)",
+    T + "var cell := (sheet.get_size() - MARGIN * 2.0 - SPACING * (grid - Vector2.ONE)) / grid",
+    T + "if MARGIN != Vector2.ZERO or SPACING != Vector2.ZERO:",
+    T + T + "cell = cell.floor()",
+    T + "var order: Array[int] = []",
+    T + "for i in FRAME_COUNT:",
+    T + T + "order.append(FIRST_FRAME + i)"
+  ];
+  if (mode === "pingpong") L.push(T + "for i in range(FRAME_COUNT - 2, 0, -1):", T + T + "order.append(FIRST_FRAME + i)");
+  L.push(
+    T + "var built := SpriteFrames.new()",
+    T + "built.add_animation(&\"flipbook\")",
+    T + "built.set_animation_speed(&\"flipbook\", FPS)",
+    T + "built.set_animation_loop(&\"flipbook\", LOOP)",
+    T + "for index in order:",
+    T + T + "var column: int = index % COLUMNS",
+    T + T + "var row: int = int(float(index) / COLUMNS)",
+    T + T + "var atlas := AtlasTexture.new()",
+    T + T + "atlas.atlas = sheet",
+    T + T + "atlas.region = Rect2(MARGIN + Vector2(column, row) * (cell + SPACING), cell)",
+    T + T + "built.add_frame(&\"flipbook\", atlas)",
+    T + "sprite_frames = built",
+    T + "play(&\"flipbook\")"
+  );
+  out.godot_animated = L.join("\n") + "\n";
+
+  var pick = mode === "loop" ? "        i = i % frameCount;" :
+    mode === "once" ? "        i = Mathf.Min(i, frameCount - 1);" :
+    "        int span = Mathf.Max(frameCount * 2 - 2, 1);\n        i = i % span;\n        if (i >= frameCount) i = span - i;";
+  out.unity = [
+    "using UnityEngine;",
+    "",
+    "// Flipbook on a Quad (or any mesh with 0 to 1 UVs).",
+    "// Put the sheet on the material, add this script to the object.",
+    "[RequireComponent(typeof(Renderer))]",
+    "public class FlipbookPlayer : MonoBehaviour",
+    "{",
+    "    public int columns = " + C + ";",
+    "    public int rows = " + R + ";",
+    "    public int firstFrame = " + F + ";",
+    "    public int frameCount = " + N + ";",
+    "    public float fps = " + FPS + "f;",
+    "    // in pixels: sheet size, cell size, margin (left, top) and spacing between cells",
+    "    public int sheetWidth = " + W + ", sheetHeight = " + H + ";",
+    "    public int cellWidth = " + cw + ", cellHeight = " + ch + ";",
+    "    public int marginX = " + MX + ", marginY = " + MY + ";",
+    "    public int spacingX = " + SX + ", spacingY = " + SY + ";",
+    "",
+    "    Material mat;",
+    "    float time;",
+    "",
+    "    void Awake()",
+    "    {",
+    "        mat = GetComponent<Renderer>().material;",
+    "        mat.mainTextureScale = new Vector2((float)cellWidth / sheetWidth, (float)cellHeight / sheetHeight);",
+    "    }",
+    "",
+    "    void Update()",
+    "    {",
+    "        time += Time.deltaTime;",
+    "        int i = (int)(time * fps);",
+    pick,
+    "        int frame = firstFrame + i;",
+    "        int column = frame % columns;",
+    "        int row = frame / columns;",
+    "        // UV origin is bottom left, the sheet starts top left",
+    "        float x = marginX + column * (cellWidth + spacingX);",
+    "        float y = marginY + row * (cellHeight + spacingY) + cellHeight;",
+    "        mat.mainTextureOffset = new Vector2(x / sheetWidth, 1f - y / sheetHeight);",
+    "    }",
+    "}"
+  ].join("\n") + "\n";
+
+  var order = orderList(), dur = order.length / FPS;
+  var num = function (v) { return String(Math.round(v * 10000) / 10000); };
+  var head = [
+    "/* <div class=\"flipbook\"></div> */",
+    ".flipbook {",
+    "  width: " + cw + "px;",
+    "  height: " + ch + "px;",
+    "  background: url(\"sheet.png\") 0 0 / " + W + "px " + H + "px no-repeat;"
+  ];
+  if (!gap && mode === "loop" && F === 0 && N === C * R && R > 1) {
+    L = head.concat([
+      "  animation: flipbook-x " + num(C / FPS) + "s steps(" + C + ") infinite, flipbook-y " + num(dur) + "s steps(" + R + ") infinite;",
+      "}",
+      "@keyframes flipbook-x { from { background-position-x: 0; } to { background-position-x: -" + W + "px; } }",
+      "@keyframes flipbook-y { from { background-position-y: 0; } to { background-position-y: -" + H + "px; } }"
+    ]);
+  } else if (!gap && mode === "loop" && Math.floor(F / C) === Math.floor((F + N - 1) / C)) {
+    var x0 = (F % C) * cw, y0 = Math.floor(F / C) * ch;
+    L = head.concat([
+      "  animation: flipbook " + num(dur) + "s steps(" + N + ") infinite;",
+      "}",
+      "@keyframes flipbook {",
+      "  from { background-position: -" + x0 + "px -" + y0 + "px; }",
+      "  to { background-position: -" + (x0 + N * cw) + "px -" + y0 + "px; }",
+      "}"
+    ]);
+  } else {
+    L = head.concat([
+      "  animation: flipbook " + num(dur) + "s steps(1, end) " + (mode === "once" ? "1 forwards" : "infinite") + ";",
+      "}",
+      "@keyframes flipbook {"
+    ]);
+    for (var j = 0; j < order.length; j++) {
+      L.push("  " + num(j * 100 / order.length) + "% { background-position: -" + px(order[j]) + "px -" + py(order[j]) + "px; }");
+    }
+    var last = order[mode === "once" ? order.length - 1 : 0];
+    L.push("  100% { background-position: -" + px(last) + "px -" + py(last) + "px; }", "}");
+  }
+  out.css = L.join("\n") + "\n";
+
+  var pickJs = mode === "loop" ? "    i = i % FRAME_COUNT;" :
+    mode === "once" ? "    i = Math.min(i, FRAME_COUNT - 1);" :
+    "    const span = Math.max(FRAME_COUNT * 2 - 2, 1);\n    i = i % span;\n    if (i >= FRAME_COUNT) i = span - i;";
+  out.js = [
+    "// Needs <canvas id=\"flipbook\" width=\"" + cw + "\" height=\"" + ch + "\"></canvas> in the page.",
+    "const COLUMNS = " + C + ";",
+    "const ROWS = " + R + ";",
+    "const FIRST_FRAME = " + F + ";",
+    "const FRAME_COUNT = " + N + ";",
+    "const FPS = " + FPS + ";",
+    "const MARGIN_X = " + MX + ", MARGIN_Y = " + MY + ";   // empty pixels left and top of the sheet",
+    "const SPACING_X = " + SX + ", SPACING_Y = " + SY + ";   // empty pixels between cells",
+    "",
+    "const canvas = document.getElementById(\"flipbook\");",
+    "const ctx = canvas.getContext(\"2d\");",
+    "const sheet = new Image();",
+    "sheet.onload = function () {",
+    "  const cellW = Math.floor((sheet.width - 2 * MARGIN_X - (COLUMNS - 1) * SPACING_X) / COLUMNS);",
+    "  const cellH = Math.floor((sheet.height - 2 * MARGIN_Y - (ROWS - 1) * SPACING_Y) / ROWS);",
+    "  const start = performance.now();",
+    "  function draw(now) {",
+    "    let i = Math.floor(Math.max(0, now - start) / 1000 * FPS);",
+    pickJs,
+    "    const frame = FIRST_FRAME + i;",
+    "    const sx = MARGIN_X + (frame % COLUMNS) * (cellW + SPACING_X);",
+    "    const sy = MARGIN_Y + Math.floor(frame / COLUMNS) * (cellH + SPACING_Y);",
+    "    ctx.clearRect(0, 0, canvas.width, canvas.height);",
+    "    ctx.drawImage(sheet, sx, sy, cellW, cellH, 0, 0, canvas.width, canvas.height);",
+    "    requestAnimationFrame(draw);",
+    "  }",
+    "  requestAnimationFrame(draw);",
+    "};",
+    "sheet.src = \"sheet.png\";"
+  ].join("\n") + "\n";
+  return out;
+}
+function updateCode() { $("code").textContent = snippets()[$("snip").value]; $("copied").textContent = ""; }
+function copyCode() {
+  var text = $("code").textContent;
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("aria-hidden", "true"); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove();
+    $("copied").textContent = ok ? "Copied." : "Copy is blocked here: select the text and press Ctrl+C.";
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { $("copied").textContent = "Copied."; }, fallback);
+  } else fallback();
+}
+
+/* ---------- events ---------- */
+["cols", "rows", "first", "count", "fps", "mode", "mx", "my", "sx", "sy"].forEach(function (id) {
+  $(id).addEventListener("input", readGrid);
+  $(id).addEventListener("change", function () { syncInputs(false); });
+});
+$("overlay").addEventListener("change", function () { S.overlay = this.checked; dirty = true; });
+$("btn-detect").addEventListener("click", function () {
+  if (!S.sheet) return;
+  S.cols = S.guess.cols; S.rows = S.guess.rows; S.first = 0; S.count = S.guess.frames; S.pos = 0;
+  S.mx = S.guess.mx; S.my = S.guess.my; S.sx = S.guess.sx; S.sy = S.guess.sy;
+  showGuess(false); syncInputs(true);
+});
+$("speed").addEventListener("change", function () { S.speed = parseFloat(this.value); });
+$("zoom").addEventListener("change", function () { if (this.value === "custom") return; S.zoom = this.value; S.panX = S.panY = 0; dirty = true; });
+/* wheel zoom around the pointer, drag to pan, double click back to Fit */
+function setZoomK(k) {
+  S.zk = Math.max(0.05, Math.min(64, k)); S.zoom = "custom";
+  var o = $("zoom").querySelector("option[value=custom]");
+  o.textContent = Math.round(S.zk * 100) + " %"; $("zoom").value = "custom"; dirty = true;
+}
+$("viewport").addEventListener("wheel", function (e) {
+  if (!S.sheet || S.overlay || !S.drawn) return;
+  e.preventDefault();
+  var r = this.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, v = S.drawn;
+  var dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+  var mx = e.clientX - r.left, my = e.clientY - r.top;
+  var u = (mx - v.x) / v.s, w = (my - v.y) / v.s;   // sheet pixel under the pointer
+  setZoomK(v.s * Math.exp(-dy * 0.0015));
+  var cw = cellW(), ch = cellH();
+  // keep that pixel under the pointer: solve dx = (W - cw * k) / 2 + pan for the new k
+  S.panX = (mx - u * S.zk - (r.width - cw * S.zk) / 2) * dpr;
+  S.panY = (my - w * S.zk - (r.height - ch * S.zk) / 2) * dpr;
+}, { passive: false });
+var drag = null;
+$("viewport").addEventListener("pointerdown", function (e) {
+  if (!S.sheet || S.overlay || e.button !== 0) return;
+  drag = { x: e.clientX, y: e.clientY, px: S.panX, py: S.panY, id: e.pointerId };
+  try { this.setPointerCapture(e.pointerId); } catch (err) { /* no capture: the drag still works inside the preview */ }
+});
+$("viewport").addEventListener("pointermove", function (e) {
+  if (!drag || drag.id !== e.pointerId) return;
+  var dpr = window.devicePixelRatio || 1, ddx = e.clientX - drag.x, ddy = e.clientY - drag.y;
+  if (S.zoom === "fit" && Math.abs(ddx) + Math.abs(ddy) > 2) setZoomK(S.drawn ? S.drawn.s : 1);
+  S.panX = drag.px + ddx * dpr; S.panY = drag.py + ddy * dpr; dirty = true;
+  this.classList.add("panning");
+});
+function endDrag() { drag = null; $("viewport").classList.remove("panning"); }
+$("viewport").addEventListener("pointerup", endDrag);
+$("viewport").addEventListener("pointercancel", endDrag);
+$("viewport").addEventListener("dblclick", function () {
+  if (!S.sheet || S.overlay) return;
+  S.zoom = "fit"; S.panX = S.panY = 0; $("zoom").value = "fit"; dirty = true;
+});
+$("scaling").addEventListener("change", function () { S.smooth = this.value === "smooth"; dirty = true; });
+$("blend").addEventListener("change", function () { S.blend = this.value; dirty = true; });
+$("bg").addEventListener("change", function () {
+  S.bg = this.value; dirty = true; followBackground();
+  if (S.bg === "image" && !S.bgImage) $("bginfo").textContent = "no image yet: choose or drop one";
+});
+$("bgcolor").addEventListener("input", function () { S.bgColor = this.value; S.bg = "color"; $("bg").value = "color"; dirty = true; followBackground(); });
+$("gifmatte").addEventListener("input", function () { matteUser = true; });
+$("giftrans").addEventListener("change", syncGifAlpha);
+$("gifalpha").addEventListener("input", syncGifAlpha);
+$("btn-bg").addEventListener("click", function () { $("bgfile").click(); });
+$("bgfile").addEventListener("change", function () { var f = firstImage(this.files); if (f) loadBackground(f); this.value = ""; });
+$("onion").addEventListener("change", function () { S.onion = this.checked; dirty = true; });
+$("btn-open").addEventListener("click", function () { $("file").click(); });
+$("file").addEventListener("change", function () { var f = firstImage(this.files); if (f) loadBlob(f, f.name); this.value = ""; });
+$("btn-play").addEventListener("click", togglePlay);
+$("btn-prev").addEventListener("click", function () { step(-1); });
+$("btn-next").addEventListener("click", function () { step(1); });
+$("scrub").addEventListener("input", function () { if (!S.sheet) return; S.playing = false; S.pos = clampInt(this.value, 0, S.count - 1, 0); dirty = true; });
+$("btn-gif").addEventListener("click", exportGif);
+$("btn-png").addEventListener("click", exportPng);
+$("btn-sheet").addEventListener("click", exportSheet);
+$("snip").addEventListener("change", updateCode);
+["d-export", "d-code"].forEach(function (id) {
+  // a group opened low in the panel comes into view, so its controls are not left under the fold
+  $(id).addEventListener("toggle", function () { if (this.open && this.contains(document.activeElement)) this.scrollIntoView({ block: "start" }); });
+});
+$("btn-copy").addEventListener("click", copyCode);
+$("viewport").addEventListener("click", function (e) {
+  if (!S.overlay || !S.overlayRect || !S.sheet) return;
+  var r = this.getBoundingClientRect(), o = S.overlayRect;
+  var x = e.clientX - r.left - o.x, y = e.clientY - r.top - o.y;
+  if (x < 0 || y < 0 || x >= o.w || y >= o.h) return;
+  var idx;
+  if (gapped()) {
+    var px = x / o.w * S.sheetW - S.mx, py = y / o.h * S.sheetH - S.my, col = Math.floor(px / (cellW() + S.sx)), row = Math.floor(py / (cellH() + S.sy));
+    if (px < 0 || py < 0 || col >= S.cols || row >= S.rows) return;
+    idx = row * S.cols + col;
+  } else idx = Math.floor(y / o.h * S.rows) * S.cols + Math.floor(x / o.w * S.cols);
+  if (idx < S.first || idx >= S.first + S.count) return;
+  S.playing = false; S.pos = idx - S.first; dirty = true;
+});
+document.addEventListener("keydown", function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var t = e.target, tag = t.tagName, type = (t.type || "").toLowerCase();
+  if (e.key === " " || e.code === "Space") {
+    if (tag === "BUTTON" || tag === "A" || tag === "SELECT" || tag === "SUMMARY" || tag === "TEXTAREA" || (tag === "INPUT" && type !== "range")) return;
+    e.preventDefault(); togglePlay();
+  } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    if (tag === "SELECT" || tag === "TEXTAREA" || tag === "PRE" || (tag === "INPUT" && t.id !== "scrub")) return;
+    e.preventDefault(); step(e.key === "ArrowLeft" ? -1 : 1);
+  }
+});
+document.addEventListener("paste", function (e) {
+  var f = e.clipboardData ? firstImage(e.clipboardData.files) : null;
+  if (!f && e.clipboardData && e.clipboardData.items) {
+    for (var i = 0; i < e.clipboardData.items.length; i++) {
+      var it = e.clipboardData.items[i];
+      if (it.kind === "file" && /^image\//.test(it.type)) { f = it.getAsFile(); break; }
+    }
+  }
+  if (f) { e.preventDefault(); loadBlob(f, f.name && f.name !== "image.png" ? f.name : "pasted image"); }
+});
+function inBgDrop(e) { return !!(e.target && e.target.closest && e.target.closest("#bgdrop")); }
+window.addEventListener("dragover", function (e) {
+  e.preventDefault();
+  var bg = inBgDrop(e);
+  $("bgdrop").classList.toggle("drop", bg); $("viewport").classList.toggle("drop", !bg);
+});
+window.addEventListener("dragleave", function (e) { if (!e.relatedTarget) { $("bgdrop").classList.remove("drop"); $("viewport").classList.remove("drop"); } });
+window.addEventListener("drop", function (e) {
+  e.preventDefault();
+  $("bgdrop").classList.remove("drop"); $("viewport").classList.remove("drop");
+  var f = e.dataTransfer ? firstImage(e.dataTransfer.files) : null;
+  if (!f) { if (S.sheet) status("Drop an image file (PNG, WebP, JPEG, GIF)."); else $("sheetinfo").textContent = "Drop an image file (PNG, WebP, JPEG, GIF)."; return; }
+  if (inBgDrop(e)) loadBackground(f); else loadBlob(f, f.name);
+});
+if (window.ResizeObserver) new ResizeObserver(resize).observe($("viewport"));
+window.addEventListener("resize", resize);
+
+/* ---------- start ---------- */
+buildExamples(FALLBACK_EXAMPLES);
+// the page opens on something that moves: the Fire loop plays until the visitor opens a sheet
+loadExample(FALLBACK_EXAMPLES.filter(function (e) { return e.file === "fire_loop_fire.png"; })[0] || FALLBACK_EXAMPLES[0], true);
+if (location.protocol !== "file:" && window.fetch) {
+  fetch("examples/examples.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (j && j.examples && j.examples.length) buildExamples(j.examples);
+  }).catch(function () {});
+}
+if (window.innerHeight >= 1000 && window.innerWidth > 900) $("d-export").open = true;
+resize(); updateCode();
+requestAnimationFrame(tick);
+
+window.FlipbookPlayer = { state: S, detectGrid: detectGrid, makeGif: makeGif, makeRepack: makeRepack, snippets: snippets, loadBlob: loadBlob, redraw: function () { draw(); updateTransport(); }, gifOpts: gifOpts };
+})();
+</script>
+</body>
+</html>
