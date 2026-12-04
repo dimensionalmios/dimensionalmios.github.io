@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How to make a typewriter text effect in Godot 4 | Dimension Almios docs</title><meta name="description" content="Do not add letters to the string one by one. Set the whole text at once, then reveal it with visible_characters."><link rel="canonical" href="https://dimensionalmios.github.io/guides/godot-4-typewriter-text/"><link rel="stylesheet" href="../../style.css"><meta property="og:title" content="How to make a typewriter text effect in Godot 4 | Dimension Almios docs"><meta property="og:description" content="Do not add letters to the string one by one. Set the whole text at once, then reveal it with visible_characters."></head><body><header class="top"><div><a class="brand" href="../../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><h1>How to make a typewriter text effect in Godot 4</h1>
-<p>Do not add letters to the string one by one. Set the whole text at once, then reveal it with <code>visible_characters</code>. The label lays out the full text from the start, so a long word no longer jumps to the next line while it is being typed, and BBCode tags are never cut in half.</p>
+<p>Do not add letters to the string one by one. Set the whole text at once, then reveal it with <code>visible_characters</code>. With one setting, <code>visible_characters_behavior</code>, the label lays out the full text from the start, so a long word no longer jumps to the next line while it is being typed, and BBCode tags are never cut in half.</p>
 <p>Put this script on a RichTextLabel and call <code>show_text("Welcome to Almios.")</code>.</p>
 <pre><code class="language-gdscript">extends RichTextLabel
 
@@ -9,6 +9,10 @@ signal typing_finished
 @export var characters_per_second := 40.0
 
 var _tween: Tween
+
+func _ready() -&gt; void:
+    # hidden letters keep their place, so a long word does not jump while it is typed
+    visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 
 func show_text(new_text: String) -&gt; void:
     if _tween:
@@ -29,7 +33,7 @@ func skip() -&gt; void:
 func is_typing() -&gt; bool:
     return _tween != null and _tween.is_running()
 </code></pre>
-<p><code>get_total_character_count()</code> counts the letters without the BBCode tags, so <code>[b]bold[/b]</code> types four letters. Setting <code>visible_characters</code> to -1 shows everything.</p>
+<p>The line in <code>_ready</code> matters: with the default value (Characters Before Shaping) the hidden text is left out of the line breaking, exactly as if you added the letters one by one, and the word still jumps. With <code>bbcode_enabled</code> turned on (it is off by default), <code>get_total_character_count()</code> counts the letters without the BBCode tags, so <code>[b]bold[/b]</code> types four letters. Setting <code>visible_characters</code> to -1 shows everything.</p>
 <p>In your dialogue box, one button does both jobs: while <code>is_typing()</code> is true a press calls <code>skip()</code>, otherwise it shows the next line.</p>
 <p>What this simple version does not do:</p>
 <ul>

@@ -24,8 +24,8 @@ label.text = &quot;A [wobble amp=10]wobbly[/wobble] word.&quot;
 <ul>
 <li>The variable must be called <code>bbcode</code>: its value is the name of the tag.</li>
 <li><code>char_fx.env</code> holds what was written in the tag (<code>amp=10</code>), as a Dictionary. <code>get("amp", 6.0)</code> gives a default when the tag has no value.</li>
-<li><code>elapsed_time</code> is the time since the effect started, in seconds, and <code>range.x</code> is the index of the letter in the text. Adding the index to the time shifts each letter's phase: without it the whole word moves up and down as one block.</li>
-<li><code>offset</code> moves the letter in pixels. <code>color</code> tints it, <code>visible</code> hides it, and returning <code>true</code> tells the label the letter was handled.</li>
+<li><code>elapsed_time</code> is the time in seconds since the label entered the scene tree; it starts again from 0 each time the label's text changes and stops while the label is paused. <code>range.x</code> is the index of the letter in the text. Adding the index to the time shifts each letter's phase: without it the whole word moves up and down as one block.</li>
+<li><code>offset</code> moves the letter in pixels. <code>color</code> is the colour the letter is drawn with (replace it or change its alpha), <code>visible</code> hides the letter and lets its neighbours take its place (use a transparent colour to keep the gap), and returning <code>true</code> tells the label the letter was handled.</li>
 <li><code>@tool</code> lets the effect play in the editor, and <code>class_name</code> makes it appear in the Inspector: in the label's <code>Custom Effects</code> list, add an element and pick New RichTextWobble. <code>install_effect</code> does the same from code.</li>
 </ul>
 <h2>Things that go wrong</h2>

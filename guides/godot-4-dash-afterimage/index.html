@@ -49,7 +49,7 @@ $Sprite2D/Ghosts.emitting = false
 <li>The copy takes the frame, the flips and the offset of the sprite, so a sprite sheet animation leaves the right pose behind, and <code>global_transform</code> gives it the same place, rotation and scale.</li>
 <li>The Tween is created by the ghost itself (<code>ghost.create_tween()</code>): it stops with the ghost if the level is freed, and pauses with it.</li>
 <li><code>min_distance</code> keeps a character that stands still, or dashes into a wall, from stacking copies on one spot until they add up to a solid shape.</li>
-<li><code>z_index - 1</code> draws the copies behind the character. With a background on the same <code>z_index</code> and later in the tree, lower the background instead.</li>
+<li><code>z_index - 1</code> draws the copies behind the character, and also behind every node with a higher Z index, wherever it is in the tree. A background left at the default <code>z_index</code> 0 hides them: give the background a lower <code>z_index</code> than the copies, for example -10. <code>z_index</code> is relative to the parent by default, so if the character's parents have their own <code>z_index</code>, add it to the ghost's.</li>
 </ul>
 <h2>Things that go wrong</h2>
 <ul>
@@ -57,7 +57,7 @@ $Sprite2D/Ghosts.emitting = false
 <li>An AnimatedSprite2D has no <code>texture</code>: read the current image with <code>sprite_frames.get_frame_texture(animation, frame)</code>.</li>
 <li>A sprite with its own ShaderMaterial (an outline, a palette swap) loses it on the copies unless you also copy <code>material</code>.</li>
 <li>Twenty copies alive at once is twenty more sprites to draw. Raise <code>interval</code> before you raise <code>lifetime</code>.</li>
-<li>If the dash changes scenes, <code>current_scene</code> is the new scene by the time the last copies are made: they appear in the wrong level. Stop emitting first.</li>
+<li>If the character survives a scene change (an autoload, a child of the root), <code>get_tree().current_scene</code> is null until the end of the frame of the change, then it is the new scene. A copy made in that frame raises an error and later ones appear in the new level. Stop emitting before you change scenes. Stop emitting first.</li>
 </ul>
 <h2>With Afterimage</h2>
 <p>Afterimage by Dimension Almios is a free node that does this for a Sprite2D or an AnimatedSprite2D: add <code>Afterimage2D</code> under the sprite and switch <code>emitting</code>. It has three looks (the sprite itself, its shading in one colour, a flat silhouette), a gradient over the life of a copy, an additive glow for dark scenes, and <code>burst()</code> to leave one copy right now. MIT licence, Godot 4.3 and newer.</p>

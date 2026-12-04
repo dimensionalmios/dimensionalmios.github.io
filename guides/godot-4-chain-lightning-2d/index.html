@@ -27,7 +27,7 @@ func _bolt(from: Vector2, to: Vector2) -&gt; PackedVector2Array:
     pts.append(to)
     return pts
 </code></pre>
-<p>The bolt frees itself after the fade, so you create one per strike. Its points are positions in its parent's space: add it to a node that sits at the origin of your level, and world positions work as they are.</p>
+<p>The bolt frees itself after the fade, so you create one per strike. Its points are positions in the bolt's own local space, which is its parent's space as long as the bolt itself is not moved, rotated or scaled: add it to a node that sits at the origin of your level, and world positions work as they are.</p>
 <p>Chain lightning is the same bolt from target to target. Start from the caster, look for the nearest enemy in reach, strike it, then search again from that enemy, never hitting the same one twice.</p>
 <pre><code class="language-gdscript">extends Node2D
 
@@ -53,10 +53,10 @@ func chain_lightning(from: Vector2, enemies: Array[Node2D], max_jumps: int = 4, 
         pos = best.global_position
     return hit
 </code></pre>
-<p>Call it with the enemies of a group, for example <code>chain_lightning($Staff.global_position, enemies)</code> where <code>enemies</code> holds the nodes of <code>get_tree().get_nodes_in_group("enemies")</code>, and deal damage to the nodes it returns.</p>
+<p>Call it with the enemies of a group. The group call returns an <code>Array[Node]</code>, which cannot be passed directly, so fill a typed array first: <code>var enemies: Array[Node2D] = []</code>, then <code>enemies.assign(get_tree().get_nodes_in_group("enemies"))</code>, then <code>chain_lightning($Staff.global_position, enemies)</code>, and deal damage to the nodes it returns.</p>
 <p>What makes it look like lightning and not like a broken line:</p>
 <ul>
-<li>A thin white core over a wider coloured line. Use two Line2D with the same points, or one Line2D with a gradient across its width in a shader.</li>
+<li>A thin white core over a wider coloured line. Use two Line2D with the same points, or one Line2D with Texture Mode set to Stretch or Tile and a shader that reads <code>UV.y</code> across its width.</li>
 <li>Additive blending (a CanvasItemMaterial with Blend Mode Add) and a short flash of light on the scene at the moment of the strike.</li>
 <li>Branches: from one or two inner points, a shorter bolt that leaves at a small angle and stops in the air.</li>
 <li>Keep it short. A bolt that stays a third of a second already looks like a rope.</li>

@@ -32,7 +32,7 @@ func _done(node: Node2D) -&gt; void:
 <h2>Things that go wrong</h2>
 <ul>
 <li>Scale is applied around the node's origin. A character whose origin is at its centre squashes into the floor: move the origin to the feet (the Sprite2D <code>offset</code>, or a parent Node2D at the feet).</li>
-<li>Squash the sprite, not the CharacterBody2D or its CollisionShape2D: a body that changes size gets pushed out of the floor.</li>
+<li>Squash the sprite, not the CharacterBody2D or its CollisionShape2D: the documentation warns that a scaled collision shape can give unexpected collision behaviour.</li>
 <li>Turning the character with <code>scale.x = -1</code> while a squash runs fights the Tween, which brings back the stored scale. Flip with <code>flip_h</code>, or turn a parent node.</li>
 <li>On pixel art, a scale that is not a whole number shimmers. Keep it short (0.15 to 0.2 seconds) and it reads as motion, not as blur.</li>
 <li>A squash across the direction of a hit, not always along the ground, needs a rotated parent: scale works on the node's own axes.</li>

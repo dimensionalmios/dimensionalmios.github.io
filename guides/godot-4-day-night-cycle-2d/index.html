@@ -40,8 +40,8 @@ $DayNight.hour_passed.connect(func(h): $Lamps.visible = h &gt;= 19 or h &lt; 6)
 </ul>
 <h2>Things that go wrong</h2>
 <ul>
-<li>A CanvasLayer is its own canvas: the HUD on a CanvasLayer is not tinted (good), and neither is a ParallaxBackground, which is a CanvasLayer too. Give the background its own CanvasModulate with the same script, or it stays in full daylight.</li>
-<li>Only one CanvasModulate works per canvas. A second one added by a cave or a weather effect fights the first: multiply the two colours in one script instead.</li>
+<li>A CanvasLayer is its own canvas: the HUD on a CanvasLayer is not tinted (good), and neither is a ParallaxBackground, which is a CanvasLayer too. A background made with Parallax2D (Godot 4.3 and newer, the replacement for ParallaxBackground) is a Node2D on the level's canvas and is tinted like the rest. Give the background its own CanvasModulate with the same script, or it stays in full daylight.</li>
+<li>Only one CanvasModulate works per canvas. A second one added by a cave or a weather effect is not blended with the first: only one of the two is applied, and which one is not defined. Multiply the two colours in one script instead.</li>
 <li>A night that is too dark hides the game. Keep the night colour above 0.15 and blue, and let lights do the rest: a PointLight2D adds its light on top of the tint.</li>
 <li>At a high <code>hours_per_second</code> (a fast forward while sleeping) several hours can pass in one frame and the signal fires once. Loop over the hours in between if a shop must not miss its opening.</li>
 <li>Save <code>hour</code> with the game, and a day counter if anything depends on the date.</li>

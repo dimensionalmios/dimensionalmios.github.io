@@ -54,7 +54,7 @@ func _physics_process(delta: float) -&gt; void:
 <h2>How it works</h2>
 <ul>
 <li>There is no velocity variable. A point's speed is the gap between its position now and one step ago, which is why moving a point by hand (the pinned ends) pulls the rest of the rope along without any force to tune.</li>
-<li><code>gravity * delta * delta</code> is the distance gravity adds in one step. It only stays right at a fixed step, so the rope runs in <code>_physics_process</code>, never in <code>_process</code>.</li>
+<li><code>gravity * delta * delta</code> is the distance gravity adds in one step. It only stays right at a fixed step, so the rope runs in <code>_physics_process</code>, never in <code>_process</code>. The physics step is <code>Engine.time_scale / Engine.physics_ticks_per_second</code>: it changes when you change the time scale, and this simple rope does not follow a slow motion correctly.</li>
 <li>One pass over the segments fixes each pair but disturbs its neighbours. Repeating the pass spreads the correction: 8 passes hold a 16 segment rope within a few percent of its length. More passes make it stiffer, fewer make it stretch like rubber.</li>
 <li>The points live in world space and are converted for drawing on the last line, so the rope does not turn or scale with its parent.</li>
 </ul>
