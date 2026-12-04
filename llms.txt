@@ -48,5 +48,7 @@
 - [How to add hitstop (freeze frame) on hit in Godot 4](https://dimensionalmios.github.io/guides/godot-4-hitstop/): Hitstop is a very short slowdown of the whole game when a hit lands, usually 0.05 to 0.12 seconds.
 - [How to draw a magic circle under a character in Godot 4](https://dimensionalmios.github.io/guides/godot-4-magic-circle/): Make a Node2D that draws rings and a pentagram with _draw(), add it as a child of your character, and turn on show_behind_parent so it sits under the sprite.
 - [How to make a 2D screen transition between scenes in Godot 4](https://dimensionalmios.github.io/guides/godot-4-scene-transition/): Put a full-screen black ColorRect on a high CanvasLayer inside an autoload, fade it in, change the scene, wait two frames, then fade it out.
+- [How to add screen shake to a Camera2D in Godot 4](https://dimensionalmios.github.io/guides/godot-4-screen-shake/): The usual way is a "trauma" value between 0 and 1 on the camera.
 - [How to play a sprite sheet flipbook effect in Godot 4](https://dimensionalmios.github.io/guides/godot-4-sprite-sheet-flipbook/): Use a Sprite2D with hframes and vframes set to the grid of the sheet, and step its frame property over time.
+- [How to make a sword or projectile trail in 2D in Godot 4](https://dimensionalmios.github.io/guides/godot-4-sword-trail-2d/): A trail is a list of the last positions of a point, drawn as a ribbon that gets thinner and fades toward its old end.
 
