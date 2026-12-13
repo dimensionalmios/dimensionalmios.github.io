@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UI Sound Effects, by Dimension Almios | Dimension Almios docs</title><meta name="description" content="312 interface sounds for menus, HUDs and shops, in 6 styles: clicks, hovers, confirms, toggles, slider ticks and more, for any engine."><link rel="canonical" href="https://dimensionalmios.github.io/almios-ui-sounds/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="UI Sound Effects, by Dimension Almios | Dimension Almios docs"><meta property="og:description" content="312 interface sounds for menus, HUDs and shops, in 6 styles: clicks, hovers, confirms, toggles, slider ticks and more, for any engine."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-ui-sounds.jpg" width="630" height="500" alt="Cover of UI Sound Effects, by Dimension Almios"><div><span class="tag">Paid pack</span><h1>UI Sound Effects, by Dimension Almios</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-ui-sounds">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr><pre class="readme">312 interface sounds for menus, HUDs and shops, in 6 styles: clicks, hovers, confirms,
+toggles, slider ticks and more, for any engine. Godot 4 users also get an autoload that
+plays them on every button with no code per button.
+
+wav/         &lt;family&gt;/&lt;sound&gt;_&lt;n&gt;.wav: 44.1 kHz, 16 bit, mono.
+ogg/         the same files in Ogg Vorbis, for the web and for small builds.
+godot/       a Godot 4 project (4.3 and newer): addons/almios_ui_sounds holds the UISounds
+             autoload and its own copy of the WAV files; demo/menu.tscn is a small game menu
+             that plays the pack.
+sounds.json  the list of every file: family, sound, variant, length in seconds.
+
+6 families x 13 sounds x 4 variants = 312 files per format, 89 seconds in all.
+The shortest sound lasts 0.03 s (a slider tick), the longest 1.03 s.
+
+Families
+--------
+soft        wooden, like a small marimba: short knocks
+retro       8-bit: a triangle lead with a thin pulse
+glass       bright bells
+bubble      water drops: a pitch that rises fast, a little ring
+magic       crystal shimmer: bells and short arpeggios with a sparkle tail
+scifi       digital beeps and sweeps through a soft filter
+
+Sounds in each family
+---------------------
+click, hover, confirm, cancel, error, notify, open, close, back, purchase, toggle_on,
+toggle_off, slider.
+
+Each sound has 4 variants (_1 to _4). Use them to rotate a repeated sound, so a menu does
+not play the same sample every time, or pick the one you like best.
+
+Every family is set to the same loudness, measured on the loudest 50 ms of each file and
+not on its peak: a square wave of the retro set is no louder than a bell of the glass set.
+Hover and slider sounds are quieter than the others on purpose.
+
+Godot 4
+-------
+Copy godot/addons/almios_ui_sounds into your project, then add
+res://addons/almios_ui_sounds/ui_sounds.gd as an autoload named UISounds
+(Project Settings, Globals). To try it first, open the godot/ folder as a project.
+
+From then on every Button, CheckBox, CheckButton, OptionButton and other BaseButton plays
+a hover sound (the mouse, or the focus moved by a key or a gamepad) and a press sound;
+CheckBox, CheckButton and any button in toggle mode play toggle_on and toggle_off; sliders
+tick as they move. Buttons added later are picked up too, and so are buttons made with
+duplicate().
+
+Toggles and sliders sound for what the player does, not for a value your code sets: an
+options menu that loads its saved settings stays quiet, and so does grab_focus() when a
+menu opens. A toggle or a slider changed from your own code for the player (a keyboard
+shortcut) is silent too: call UISounds.play(&quot;toggle_on&quot;) there.
+
+    UISounds.family = &quot;glass&quot;                        # one of the 9 folder names
+    UISounds.variant = 2                             # 1 to 4
+    $BuyButton.set_meta(&quot;ui_sound&quot;, &quot;purchase&quot;)      # this button plays another sound
+    $QuietButton.set_meta(&quot;ui_sound&quot;, &quot;none&quot;)        # this one stays silent
+    UISounds.play(&quot;notify&quot;)                          # any sound, from your own code
+    UISounds.enabled = false                         # everything off
+
+Settings of the autoload, all of them changeable at any time from code: volume_db (-6 by
+default), bus (an audio bus that exists, else Master), hover_gap and tick_gap (hover sounds and slider ticks closer than this are
+skipped, so a mouse sweeping a menu does not stack them), pitch_spread (a small random
+pitch on each press). It keeps playing while the game is paused.
+
+Export: the sounds are loaded by path, no scene refers to them. With the export mode
+&quot;Export all resources&quot; (the default) nothing is needed. A mode that keeps only what your
+scenes use leaves them out: choose &quot;Export selected resources&quot; and tick the folder
+addons/almios_ui_sounds/sounds as well.
+
+It reads the WAV files of its own sounds folder. To ship fewer files, delete the family
+folders you do not use from addons/almios_ui_sounds/sounds.
+
+Other engines
+-------------
+The files are plain WAV and OGG: import them like any other sound. In Unity, an
+AudioSource.PlayOneShot per event; in GameMaker, audio_play_sound.
+
+RPG Maker MV and MZ: copy the OGG files of a family into audio/se (give them names of your
+own, such as glass_hover.ogg: every family uses the same file names), then pick them in
+the Database, System tab (System 1 in MZ), in the sound effect list:
+    Cursor   hover          OK       confirm or click      Cancel   cancel
+    Buzzer   error          Equip    toggle_on             Save     notify
+    Shop     purchase       Load     open
+MV plays .ogg files on a computer and asks for an .m4a copy of each sound on phones and
+tablets and in a browser that cannot play Ogg. Those copies are not in this pack; ffmpeg
+makes one with: ffmpeg -i click_1.wav -c:a aac -b:a 128k click_1.m4a
+
+Made by code
+------------
+Every file is synthesized by a program (oscillators, noise, filters, envelopes). Nothing is
+recorded, nothing comes from a sample library, nothing is made with an audio AI. Code written
+with the help of an AI assistant, reviewed and tested by hand.
+
+Licence: see LICENSE.txt.
+
+A rating helps
+--------------
+If this pack helped your game, a rating on its itch.io page helps other developers find it:
+https://dimensionalmios.itch.io/almios-ui-sounds</pre></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
