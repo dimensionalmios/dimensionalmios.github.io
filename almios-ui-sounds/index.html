@@ -44,14 +44,14 @@ From then on every Button, CheckBox, CheckButton, OptionButton and other BaseBut
 a hover sound (the mouse, or the focus moved by a key or a gamepad) and a press sound;
 CheckBox, CheckButton and any button in toggle mode play toggle_on and toggle_off; sliders
 tick as they move. Buttons added later are picked up too, and so are buttons made with
-duplicate().
+duplicate() and the OK and Cancel buttons of a dialog.
 
 Toggles and sliders sound for what the player does, not for a value your code sets: an
 options menu that loads its saved settings stays quiet, and so does grab_focus() when a
 menu opens. A toggle or a slider changed from your own code for the player (a keyboard
 shortcut) is silent too: call UISounds.play(&quot;toggle_on&quot;) there.
 
-    UISounds.family = &quot;glass&quot;                        # one of the 9 folder names
+    UISounds.family = &quot;glass&quot;                        # one of the 6 folder names
     UISounds.variant = 2                             # 1 to 4
     $BuyButton.set_meta(&quot;ui_sound&quot;, &quot;purchase&quot;)      # this button plays another sound
     $QuietButton.set_meta(&quot;ui_sound&quot;, &quot;none&quot;)        # this one stays silent
@@ -93,6 +93,11 @@ recorded, nothing comes from a sample library, nothing is made with an audio AI.
 with the help of an AI assistant, reviewed and tested by hand.
 
 Licence: see LICENSE.txt.
+
+Changes
+-------
+1.0.1  Godot autoload: the OK and Cancel buttons of a dialog that is already in the scene
+       when the game starts now sound like any other button.
 
 A rating helps
 --------------
