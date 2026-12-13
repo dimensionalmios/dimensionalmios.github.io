@@ -53,7 +53,7 @@ on their own.</p>
 every setting live in a panel on the right (<strong>E</strong> opens it). <strong>Click or drag across the surface</strong> for impacts, <strong>1</strong> calm
 water, <strong>2</strong> the open sea, <strong>3</strong> freeze or thaw, <strong>4</strong> lava, <strong>R</strong> rain, <strong>N</strong> day and
 night, <strong>P</strong> other looks (acid lake, alien planet, swamp, sunset), <strong>K</strong> the waterfall's
-splash. Left alone, it goes through its states by itself.</p>
+splash, <strong>X</strong> the water in pixel art and <strong>B</strong> the terrain behind it (each cycles 2, 3, 4 and 6 pixels, then smooth). Left alone, it goes through its states by itself.</p>
 <hr />
 <h2 id="one-liquid-four-states-liquid2d">One liquid, four states (Liquid2D)</h2>
 <p><code>scenes/liquid.tscn</code> is one surface that is calm water, the open sea, ice or lava, and
@@ -176,6 +176,53 @@ func _on_settled(state: StringName) -&gt; void:
 </ul>
 <p>The ten separate effects below keep their defaults and their look. Liquid2D is a new node
 beside them, and the demo is now built on it.</p>
+<h3 id="pixel-art">Pixel art</h3>
+<p>For a game drawn in pixel art, set <code>pixel_size</code> on a Liquid2D (group "Pixel art" in the
+Inspector). The liquid, with its reflection, impacts and states, is then redrawn on a grid:
+one colour per cell of that many pixels of your game (the size of one pixel of your art at
+zoom 1; 1 already gives hard pixels at a camera zoom of 2 or more). At 0, the default,
+nothing changes and nothing is added.</p>
+<pre><code class="language-gdscript">$Lake.pixel_size = 4.0      # one colour per 4 x 4 block
+$Lake.pixel_colours = 10    # optional: 10 steps per colour channel
+$Lake.pixel_dither = 0.5    # optional: a checker of cells between two steps
+</code></pre>
+<ul>
+<li>The grid is fixed to the world, not to the screen: it does not swim when the camera
+  moves, and it grows with the camera's zoom like your sprites do.</li>
+<li>Children of the Liquid2D are drawn after the grid and stay as they are: a boat, a
+  lily pad or a splash sprite keeps its own pixels.</li>
+<li><code>pixel_colours</code> rounds the colours to a few steps (6 to 12 looks drawn by hand; 0 keeps
+  them all), and <code>pixel_dither</code> mixes two neighbouring steps in a checker of cells.</li>
+<li>A cell is a whole number of screen pixels when your window scale is a whole number
+  (the usual setup of a pixel art game). At a scale like 1.33, cells differ by one screen
+  pixel in size, as your sprites' pixels do.</li>
+</ul>
+<p>The other shaders of the pack (waterfall, lava, waves...) and anything else take the same
+grid from a <strong>PixelGrid2D</strong> node (<code>scenes/pixel_grid_2d.gd</code>, Add Node, "PixelGrid2D"). It
+redraws whatever is drawn under its rect, so put it after the effects it must redraw and
+before the sprites that must stay untouched:</p>
+<pre><code class="language-gdscript">var grid := PixelGrid2D.new()
+grid.pixel_size = 4.0
+grid.position = $Waterfall.position
+grid.size = $Waterfall.size
+add_child(grid)             # after the waterfall in the tree
+</code></pre>
+<p><code>grid_offset</code> moves its grid to line it up with your sprites. Each one copies the part of
+the screen under its rect, so ten small ones do not copy the whole screen ten times.</p>
+<ul>
+<li>The grid redraws what is on the screen, already lit and tinted: it keeps the darkening
+  of a <code>modulate</code> or a CanvasModulate and the lights as they are, and its own <code>modulate</code>
+  does nothing. What shows through a half transparent liquid is on the grid too.</li>
+<li>Another effect of yours that reads the screen (a CRT or palette filter on a ColorRect)
+  and is drawn after a grid in the same canvas: put it on a CanvasLayer, or give it its own
+  BackBufferCopy in Viewport mode, as after any BackBufferCopy.
+Cost, same measure as above (the card was shared with a game), Forward+ / Compatibility:
+about 0.02 / 0.03 ms more for a lake of 1920 x 540, 0.12 / 0.14 ms more for ten ponds of
+480 x 480. In the demo, <strong>X</strong> sets <code>pixel_size</code> on the Liquid2D (2, 3, 4, 6, then 0) and <strong>B</strong> puts
+PixelGrid2D nodes on the terrain: one placed before the knight for the sky and the cliffs,
+one over the waterfall alone, one in the open-sea backdrop. A grid redraws what is drawn
+before it, so the knight and the boat keep their own pixels.</li>
+</ul>
 <hr />
 <h2 id="the-shaders">The shaders</h2>
 <table>
@@ -298,4 +345,7 @@ modify freely. Do not resell or redistribute the pack itself.</p>
 <p>Themed packs are on dimensionalmios.itch.io: 2D FX Essentials (free), Elemental
 Combat FX, Aura &amp; Ambient FX, Water &amp; Liquids FX, Retro Display FX, Magic Circle FX,
 Scene Transition FX and the Game Feel Kit. Try them live in the browser player on the
-free 2D FX Essentials page, and follow for new packs.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
+free 2D FX Essentials page, and follow for new packs.</p>
+<h2 id="a-rating-helps">A rating helps</h2>
+<p>If this pack helped your game, a rating on its itch.io page helps other developers find it:
+https://dimensionalmios.itch.io/almios-water-liquids-fx</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

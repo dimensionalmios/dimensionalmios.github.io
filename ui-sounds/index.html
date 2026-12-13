@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI Sound Effects: listen to the 6 styles in your browser</title>
+<meta name="description" content="A small game menu that plays 54 of the 312 synthesized UI sounds of the pack: click, hover, confirm, cancel, error, purchase and toggles in 6 styles (soft wood, retro 8-bit, glass, bubbles, magic, sci-fi). WAV and OGG for any engine, with a Godot 4 autoload.">
+<link rel="canonical" href="https://dimensionalmios.github.io/ui-sounds/">
+<meta name="description" content="Hover and click a small game menu to hear 6 styles of synthesized UI sounds: soft wood, retro 8-bit, glass, bubbles, magic, sci-fi.">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #0e101a; color: #e6e9f2; font: 16px/1.5 "Open Sans", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 28px 18px 60px; }
+h1 { font-size: 40px; font-weight: 800; margin: 0; text-align: center; letter-spacing: 0.5px; }
+h1 b { color: #f2b233; }
+.sub { text-align: center; color: #c8d0e0; margin: 2px 0 22px; font-weight: 600; }
+.fams { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 24px; }
+.fam { background: #181c2a; color: #e6e9f2; border: 2px solid var(--c); border-radius: 12px; padding: 8px 12px;
+  font: inherit; font-weight: 700; cursor: pointer; }
+.fam.on { background: var(--c); color: #14141c; box-shadow: 0 0 18px var(--c); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+@media (max-width: 700px) { .cols { grid-template-columns: 1fr; } h1 { font-size: 30px; } }
+.panel { background: #1a1e2e; border: 2px solid #3c4660; border-radius: 18px; padding: 22px; }
+.panel h2 { margin: 0 0 14px; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; color: #9aa6c0; }
+.btn { display: block; width: 100%; margin: 0 0 12px; padding: 13px; border-radius: 12px; border: 2px solid #5a688c;
+  background: #282e42; color: #dce2ec; font: inherit; font-weight: 800; font-size: 18px; cursor: pointer; }
+.btn:hover, .btn:focus-visible { border-color: var(--fam); outline: none; }
+.btn.hot { background: #f2b233; border-color: #f2b233; color: #14141c; }
+.btn small { display: block; font-weight: 600; font-size: 12px; opacity: 0.7; }
+.row { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; font-weight: 700; }
+.row input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--fam); }
+.row input[type=range] { flex: 1; accent-color: var(--fam); }
+.one { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.one button { padding: 10px 4px; border-radius: 10px; border: 2px solid #3c4660; background: #181c2a; color: #dce2ec;
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.one button:hover { border-color: var(--fam); }
+.note { color: #9aa6c0; font-size: 14px; margin-top: 22px; text-align: center; }
+.note a, .get a { color: #f2b233; }
+.get { text-align: center; margin-top: 26px; font-weight: 700; font-size: 18px; }
+#hint { text-align: center; color: #f2b233; font-weight: 700; min-height: 24px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<main>
+<h1>UI <b>SOUNDS</b></h1>
+<p class="sub">312 synthesized sounds, 6 styles, any engine. Pick a style, then use the menu.</p>
+<div id="hint">Click anywhere once to turn the sound on.</div>
+<div class="fams" id="fams"></div>
+<div class="cols">
+ <div class="panel" id="menu">
+  <h2>A game menu</h2>
+  <button class="btn hot" data-s="confirm">PLAY<small>confirm</small></button>
+  <button class="btn" data-s="click">OPTIONS<small>click</small></button>
+  <button class="btn" data-s="purchase">BUY 100 GEMS<small>purchase</small></button>
+  <button class="btn" data-s="error">LOCKED<small>error</small></button>
+  <button class="btn" data-s="cancel">QUIT<small>cancel</small></button>
+  <label class="row"><input type="checkbox" id="tog"> Fullscreen <span style="opacity:.6;font-weight:600">(toggle on, toggle off)</span></label>
+  <label class="row">Volume <input type="range" id="sl" min="0" max="100" value="60"></label>
+ </div>
+ <div class="panel">
+  <h2>One sound at a time</h2>
+  <div class="one" id="one"></div>
+  <p class="note" style="text-align:left">Every button of the menu also plays <b>hover</b> under the mouse, as the Godot 4 autoload of the pack does in a game.</p>
+ </div>
+</div>
+<p class="get"><a href="https://dimensionalmios.itch.io/almios-ui-sounds">Get the pack on itch.io</a></p>
+<p class="note">This page plays 54 of the 312 sounds: one variant of 9 sounds per style. The pack has 4 variants of 13 sounds
+per style (also notify, open, close, back), as WAV and OGG, and a Godot 4 autoload that wires every button.<br>
+Every sound is synthesized by a program: nothing recorded, no sample library, no audio AI.<br>
+By <a href="https://dimensionalmios.itch.io">Dimension Almios</a>.</p>
+</main>
+<script>
+const FAMS = [["soft", "Soft wood", "#d9a05a"], ["retro", "Retro 8-bit", "#78c878"], ["glass", "Glass", "#8cc8f0"], ["bubble", "Bubbles", "#5aaae6"], ["magic", "Magic", "#c882e6"], ["scifi", "Sci-fi", "#6ee6d7"]];
+const SAMPLE = ["click", "hover", "confirm", "cancel", "error", "purchase", "toggle_on", "toggle_off", "slider"];
+let fam = FAMS[0][0], unlocked = false, lastHover = 0, lastTick = 0;
+const cache = {};
+// Ogg Vorbis where the browser plays it, else the MP3 copies (older Safari, iPhone)
+const OGG = new Audio().canPlayType('audio/ogg; codecs="vorbis"') !== "" && location.search.indexOf("mp3") < 0;
+const EXT = OGG ? "ogg" : "mp3";
+document.documentElement.dataset.format = EXT;
+function load(f) {
+  for (const s of SAMPLE) {
+    const k = f + "/" + s;
+    if (!cache[k]) { cache[k] = new Audio(EXT + "/" + k + "_1." + EXT); cache[k].preload = "auto"; }
+  }
+}
+function play(s, vol) {
+  if (!unlocked) return;
+  const a = cache[fam + "/" + s].cloneNode();
+  a.volume = vol === undefined ? 0.8 : vol;
+  a.play().catch(function (e) {
+    // a page that stays silent says why, instead of looking broken
+    if (e && e.name === "NotSupportedError")
+      document.getElementById("hint").textContent = "This browser cannot play the samples. The pack itself holds WAV and OGG files.";
+  });
+}
+function pick(f) {
+  fam = f;
+  load(f);
+  for (const b of document.querySelectorAll(".fam")) {
+    b.classList.toggle("on", b.dataset.f === f);
+    if (b.dataset.f === f) document.body.style.setProperty("--fam", b.style.getPropertyValue("--c"));
+  }
+}
+const fams = document.getElementById("fams");
+for (const [f, name, col] of FAMS) {
+  const b = document.createElement("button");
+  b.className = "fam"; b.textContent = name; b.dataset.f = f; b.style.setProperty("--c", col);
+  b.addEventListener("click", function () { pick(f); play("confirm"); });
+  fams.appendChild(b);
+}
+const one = document.getElementById("one");
+for (const s of SAMPLE) {
+  const b = document.createElement("button");
+  b.textContent = s.replace("_", " ");
+  b.addEventListener("click", function () { play(s); });
+  one.appendChild(b);
+}
+function hover() {
+  const now = performance.now();
+  if (now - lastHover < 50) return;
+  lastHover = now;
+  play("hover");
+}
+for (const b of document.querySelectorAll("#menu .btn")) {
+  b.addEventListener("mouseenter", hover);
+  // the focus sounds for a keyboard only: a mouse click also gives the focus, and its click follows
+  b.addEventListener("focus", function () { if (b.matches(":focus-visible")) hover(); });
+  b.addEventListener("click", function () { play(b.dataset.s); });
+}
+document.getElementById("tog").addEventListener("change", function (e) { play(e.target.checked ? "toggle_on" : "toggle_off"); });
+document.getElementById("sl").addEventListener("input", function () {
+  const now = performance.now();
+  if (now - lastTick < 45) return;
+  lastTick = now;
+  play("slider");
+});
+window.addEventListener("pointerdown", function () {
+  if (!unlocked) { unlocked = true; document.getElementById("hint").textContent = ""; }
+}, true);
+window.addEventListener("keydown", function () { unlocked = true; document.getElementById("hint").textContent = ""; }, true);
+pick(fam);
+</script>
+</body>
+</html>

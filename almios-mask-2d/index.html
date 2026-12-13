@@ -96,6 +96,14 @@ void fragment() {
 }
 </code></pre>
 <p>A target with a material that does not include the mask is skipped, with a warning.</p>
+<p>A new material with these two lines draws nothing until a mask attaches (no mask yet means
+nothing inside one); when the last mask lets a target go, that target is drawn whole again,
+and so is any target sharing its material.</p>
+<p>A material holds one set of mask values. Two targets that share one material (the same
+outline material on every enemy) are fine under the same masks. Cut by different masks they
+would overwrite each other, and a warning says so: give each target its own material (Local
+to Scene, or <code>duplicate()</code>). A node that shares the material but is in no mask's <code>targets</code>
+is cut as well.</p>
 <h2 id="good-to-know">Good to know</h2>
 <ul>
 <li>The mask is computed per pixel in the target's shader: there is no extra viewport and no
@@ -114,4 +122,7 @@ void fragment() {
   are worked out just before the frame is drawn.</li>
 <li><code>fill</code> rounds the moving end of a box with <code>corner</code> too. A shape smaller than about its
   <code>feather</code> fades out whole as it shrinks, so an iris closed with <code>close()</code> shows nothing.</li>
-</ul></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
+</ul>
+<h2 id="a-rating-helps">A rating helps</h2>
+<p>If this pack helped your game, a rating on its itch.io page helps other developers find it:
+https://dimensionalmios.itch.io/almios-mask-2d</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

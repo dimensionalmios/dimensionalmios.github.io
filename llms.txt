@@ -42,6 +42,7 @@
 ## Free tools in the browser
 
 - [Flipbook Player: free online sprite sheet viewer, GIF export, code snippets](https://dimensionalmios.github.io/flipbook-player/): Drop a sprite sheet in your browser, play it, export a GIF or a repacked sheet, and copy the code that plays it in Godot 4, Unity, CSS or JavaScript. Free, nothing to install, and your files stay on your device.
+- [UI Sound Effects: listen to the 6 styles in your browser](https://dimensionalmios.github.io/ui-sounds/): A small game menu that plays 54 of the 312 synthesized UI sounds of the pack: click, hover, confirm, cancel, error, purchase and toggles in 6 styles (soft wood, retro 8-bit, glass, bubbles, magic, sci-fi). WAV and OGG for any engine, with a Godot 4 autoload.
 
 ## Guides
 
