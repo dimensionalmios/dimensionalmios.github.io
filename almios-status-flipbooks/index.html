@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cartoon Status Effect VFX Flipbooks, by Dimension Almios | Dimension Almios docs</title><meta name="description" content="21 states for a character (burn, poison, stun, shield, stat up and more), each one as three sprite sheets: a start, a loop and an end."><link rel="canonical" href="https://dimensionalmios.github.io/almios-status-flipbooks/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Cartoon Status Effect VFX Flipbooks, by Dimension Almios | Dimension Almios docs"><meta property="og:description" content="21 states for a character (burn, poison, stun, shield, stat up and more), each one as three sprite sheets: a start, a loop and an end."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-status-flipbooks.jpg" width="630" height="500" alt="Cover of Cartoon Status Effect VFX Flipbooks, by Dimension Almios"><div><span class="tag">Paid pack</span><h1>Cartoon Status Effect VFX Flipbooks, by Dimension Almios</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-status-flipbooks">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><p class="also">Guide: <a href="https://dimensionalmios.com/guides/godot-4-status-effect-start-loop-end/">How to show a status effect on a character in Godot 4 (burn, freeze, stun)</a>.</p><hr><pre class="readme">21 states for a character (burn, poison, stun, shield, stat up and more), each one as three
+sprite sheets: a start, a loop and an end. Cartoon style: a dark outline, flat tones, a shade
+on the side away from the light, and pieces that shrink to nothing instead of fading out.
+
+What is in the pack
+-------------------
+sheets/           one PNG per state and phase: 36 frames in a 6 x 6 grid, 256 px a frame
+                  (a 1536 x 1536 image), RGBA with straight alpha. Flat shapes with a dark
+                  outline. 63 sheets: &lt;state&gt;_start_&lt;colour&gt;.png, &lt;state&gt;_loop_&lt;colour&gt;.png
+                  and &lt;state&gt;_end_&lt;colour&gt;.png.
+sheets_glow/      the same 63 sheets with a soft halo of light under the drawing.
+sheets_512/       the flat sheets at 512 px a frame (a 3072 x 3072 image), for close-ups.
+sheets_512_glow/  the halo sheets at 512 px a frame. A separate download on the page
+                  (halo-512): unzip it next to sheets_512/.
+icons/            15 icons for a status bar, one bold sign on a round badge, PNG at 32, 64
+                  and 128 px: &lt;state&gt;_32.png, &lt;state&gt;_64.png, &lt;state&gt;_128.png.
+godot/            flipbook_sprite.gd (plays a sheet), flipbook_status.gd (plays a state:
+                  start, loop, end) and gallery/ (gallery.tscn plays the 21 states: H halo or flat,
+                  B background, click a state to play it again). Godot 4.3 and newer.
+                  With two of our flipbook packs in one Godot project, keep one copy of
+                  flipbook_sprite.gd only: it is the same file in all of them, and two
+                  copies stop Godot with a class_name error.
+previews/         one GIF per state (start, loop, end in a row), to look at it without an
+                  engine.
+rpgmaker/         the 63 halo sheets in the animation layout of RPG Maker MV and MZ: cells of
+                  192 x 192 px, 5 per row, 18 cells per sheet; 63 ready database animations
+                  (Animations_almios.json, no sound) and a page that adds them to your project.
+webm/             every halo sheet as a transparent video (WebM, VP9 with alpha, 512 px,
+                  24 fps), for OBS, Foundry VTT and other virtual tables, and video editors.
+                  A separate download on the page (webm).
+flipbooks.json    the list of every sheet (the halo-512 download included): grid, frame size,
+                  state, phase (start, loop or end), colour, glow (true for a halo sheet),
+                  loop (true for the loop sheets), speed.
+
+That is 63 sheets per folder and four folders: 252 sheets in all, 126 at 256 px and 126 at
+512 px. There is no sound in this pack.
+
+The 21 states
+-------------
+Each state has one colour, the last word of its file names.
+
+Damage over time:  burn (fire), burn_wild (fire), poison (magic), bleed (blood),
+                   bleed_big (blood), curse (magic)
+Control:           stun (gold), sleep (ice), freeze (ice), paralysis (gold), confuse (magic),
+                   silence (ice), charm (pink), charm_crown (pink), slow (ice)
+Buffs and stats:   buff_up (fire), debuff_down (violet), haste (teal), rage (coral),
+                   shield (ice), shield_pulse (ice)
+
+burn_wild, bleed_big, charm_crown and shield_pulse are stronger or busier versions of burn,
+bleed, charm and shield.
+
+Start, loop, end
+----------------
+start   plays once when the state is applied: each piece pops in from nothing. Its last frame
+        is the loop&#x27;s last frame, so the loop follows from its frame 0 without a jump. The
+        stun start is drawn apart (a burst on the head, then the stars fly into their orbit)
+        and ends where the stun loop begins.
+loop    plays from frame 0 to 35 and starts again without a jump, as long as the state lasts.
+end     plays once when the state is removed: each piece shrinks to nothing, and the last
+        frame is empty. It begins on the loop&#x27;s frame 0: switch to it when the loop has shown
+        its last frame.
+
+You can also use a loop sheet alone and show or hide it: the start and the end are there for
+a cleaner entrance and exit.
+
+The effects are drawn for a character about half the frame tall, standing in the middle:
+the head about a third of the way down the frame, the feet about four fifths of the way
+down. Draw the sheet over the character, centred on it.
+
+Flat or halo?
+-------------
+The flat sheets stay sharp at any size and on any background. The halo sheets add a soft
+light of the effect&#x27;s own colour under the drawing: they read more like an effect on a dark
+or mid background, and the halo shows little on a light one. Both are made for normal alpha
+blending.
+
+How to use a sheet
+------------------
+Godot 4: Sprite2D, Hframes 6, Vframes 6, animate `frame` from 0 to 35 at 24 frames a second
+         (godot/flipbook_sprite.gd does it); or an AnimatedSprite2D with the sheet cut in a
+         6 x 6 grid.
+Unity:   Sprite Mode Multiple, slice Grid By Cell Count 6 x 6; or a Particle System with
+         Texture Sheet Animation, tiles 6 x 6.
+Unreal:  Niagara: a sprite renderer with Sub Image Size 6 x 6 and the SubUV Animation module;
+         or Paper2D: Extract Sprites on the texture (grid of 6 x 6), then Create Flipbook.
+Any other engine: a 6 x 6 grid, read row by row from the top left.
+
+Blend with normal alpha.
+
+A whole state in Godot (godot/flipbook_status.gd)
+-------------------------------------------------
+Copy godot/flipbook_sprite.gd, godot/flipbook_status.gd and the sheet folder you use into
+your project. Add a Node2D with flipbook_status.gd as a child of the character, name it
+FlipbookStatus, set its `folder` to the sheet folder, then:
+
+    $FlipbookStatus.apply(&quot;burn&quot;, &quot;fire&quot;)     # start once, then the loop
+    $FlipbookStatus.remove()                  # waits for the loop&#x27;s last frame, plays the end
+
+`removed` is emitted when the end has played. A new apply() replaces the state that plays.
+remove() during the start cuts to the end sheet at once. A second remove() while the state
+is ending does nothing.
+
+Icons (icons/)
+--------------
+15 icons, for these states: bleed, buff_up, burn, charm, confuse, curse, debuff_down, freeze,
+paralysis, poison, shield, silence, sleep, slow, stun. burn_wild, bleed_big, charm_crown and
+shield_pulse use the icon of their base state; haste and rage have no icon yet. The 32 and
+64 px icons have a thicker dark ring around the sign, so they are drawn for their size: use
+the file of the size you show, do not scale the 128 px one down. The poison icon is green
+(the usual colour of a poison sign in a status bar); the poison sheets are purple.
+
+RPG Maker MV and MZ (rpgmaker/)
+-------------------------------
+The quick way: open rpgmaker/merge_animations.html in your browser (it works offline and
+sends nothing), give it your project&#x27;s data/Animations.json and Animations_almios.json, and
+save the file it returns over data/Animations.json (keep a copy of yours first, with RPG
+Maker closed). Then copy the PNG sheets into img/animations of your project (in MZ, create
+that folder). You get 63 ready animations at the end of your list, named &quot;Almios ...&quot;: one
+cell per frame, centred on the target, Normal blend, no sound and no flash (add your own in
+the database).
+
+By hand: copy the sheets you want into img/animations, pick one as the image in the
+Animations tab and lay its cells out one per frame. In MZ, right-click an empty line of the
+list and pick &quot;create MV-compatible data&quot; first.
+
+Good to know:
+- Every state gives three animations: &quot;Almios burn start fire&quot;, &quot;Almios burn loop fire&quot; and
+  &quot;Almios burn end fire&quot;. The engine plays an animation once: for a state that lasts, play
+  the loop animation again each turn (or from a parallel event), the start when the state is
+  added and the end when it is removed.
+- Keep the blend of every cell on Normal. Additive erases the dark outline and burns the
+  effect to white.
+- The engine plays 15 cells a second. A sheet keeps every other frame of the 36 (18 cells).
+  The ready animation of a loop plays it twice.
+- Keep the sheets at 192 px a cell (an enlarged sheet turns blurry); use the scale of the
+  cell in the database for a bigger effect.
+- There is no Effekseer file.
+
+How this was checked: nine of the 63 ready animations (a start, a loop and an end among
+them) were played by the official RPG Maker MV core scripts (version 1.6.1, the open MIT
+release) in a browser, in WebGL and in canvas mode: every cell shows in order and nothing
+stays on screen at the end. All 63 sheets pass the file checks (cell size, layout, one cell
+per frame). They were not opened in the RPG Maker editor itself, MV or MZ.
+
+Videos (webm/)
+--------------
+OBS: add a Media Source, pick the file, tick Loop for a loop. Foundry VTT: drop the file on
+the scene as a tile, or use it as an animated token. Video editors: put it on a track above
+your footage; the background is transparent. A loop file plays its 36 frames four times; a
+start or an end file plays once.
+
+Made by code
+------------
+Every sheet and icon is drawn by a program (shapes and their distances), not painted and not
+made with an image AI. Code written with the help of an AI assistant, reviewed and tested by
+hand.
+
+Licence: see LICENSE.txt.
+
+A rating helps
+--------------
+If this pack helped your game, a rating on its itch.io page helps other developers find it:
+https://dimensionalmios.itch.io/almios-status-flipbooks</pre></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

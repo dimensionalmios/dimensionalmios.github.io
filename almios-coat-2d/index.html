@@ -144,8 +144,9 @@ $CoatWeather.snow_in(20.0)
   first read of a 640 x 680 picture takes about 2 ms. The texture must be readable from the
   CPU (the default import is; a VRAM compressed texture is decompressed once). On any other
   CanvasItem the coat works and the sprouts are left out.</li>
-<li>Cost, 40 coated sprites 180 px tall (RTX 4070 Ti): a falling coat (snow, moss, dust) adds
-  0.09 ms of GPU time, an edge coat (frost, rust, soot, ice, embers, which search 8 directions) 0.29 ms.
+<li>Cost, 40 coated sprites 180 px tall (RTX 4070 Ti at its full clock): a falling coat (snow, moss, dust) adds
+  about 0.1 ms of GPU time, an edge coat (frost, rust, soot, ice, lichen, blight, embers, which search 8 directions)
+  about 0.3 ms. A card that a light scene leaves at a low clock reports several times more.
   Sprouts on those 40 sprites: about 0.25 ms of script time a frame.</li>
 <li>Works in Forward+, Mobile and Compatibility, Godot 4.3 and later (tested on 4.3 and 4.7).</li>
 </ul>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cartoon Status Effect VFX Flipbooks Lite (free), by Dimension Almios | Dimension Almios docs</title><meta name="description" content="5 free states for a character (burn, freeze, stun, shield, stat up), each one as three sprite sheets: a start, a loop and an end."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-status-flipbooks-lite/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Cartoon Status Effect VFX Flipbooks Lite (free), by Dimension Almios | Dimension Almios docs"><meta property="og:description" content="5 free states for a character (burn, freeze, stun, shield, stat up), each one as three sprite sheets: a start, a loop and an end."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-status-flipbooks-lite.jpg" width="630" height="500" alt="Cover of Cartoon Status Effect VFX Flipbooks Lite (free), by Dimension Almios"><div><span class="tag free">Free</span><h1>Cartoon Status Effect VFX Flipbooks Lite (free), by Dimension Almios</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-status-flipbooks-lite">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr><pre class="readme">5 free states for a character (burn, freeze, stun, shield, stat up), each one as three sprite sheets: a start, a loop
+and an end. Cartoon style: a dark outline, flat tones, a shade on the side away from the
+light, and pieces that shrink to nothing instead of fading out. For any engine.
+
+sheets/       one PNG per state and phase: 36 frames in a 6 x 6 grid, 256 px a frame
+              (a 1536 x 1536 image), RGBA with straight alpha. Flat shapes with a dark
+              outline. 15 sheets: &lt;state&gt;_start_&lt;colour&gt;.png, &lt;state&gt;_loop_&lt;colour&gt;.png and
+              &lt;state&gt;_end_&lt;colour&gt;.png.
+sheets_glow/  the same 15 sheets with a soft halo of light under the drawing.
+frames/       the flat frames as separate PNG files (00.png to 35.png in one folder per
+              sheet), for engines that take a list of images: GDevelop, Construct, GameMaker.
+previews/     one GIF per state (start, loop, end in a row), to look at it without an engine.
+              To play any sheet in your browser and copy the code that plays it in your
+              engine: https://dimensionalmios.github.io/flipbook-player/
+godot/        flipbook_sprite.gd (plays a sheet), flipbook_status.gd (plays a state: start,
+              loop, end) and gallery/ (gallery.tscn plays the 5 states: H halo or flat,
+              B background, click a state to play it again). Godot 4.3 and newer.
+              With two of our flipbook packs in one Godot project, keep one copy of
+              flipbook_sprite.gd only: it is the same file in all of them, and two
+              copies stop Godot with a class_name error.
+flipbooks.json   the list of every sheet: grid, frame size, state, phase (start, loop or
+              end), colour, glow (true for a halo sheet), loop (true for the loop sheets), speed.
+
+30 sheets in all. Each state has one colour, the last word of its file names:
+burn (fire), freeze (ice), stun (gold), shield (ice), buff_up (fire).
+
+Start, loop, end
+----------------
+start   plays once when the state is applied: each piece pops in from nothing. Its last frame
+        is the loop&#x27;s last frame, so the loop follows from its frame 0 without a jump. The
+        stun start is drawn apart (a burst on the head, then the stars fly into their orbit)
+        and ends where the stun loop begins.
+loop    plays for as long as the state lasts: frame 35 is followed by frame 0 without a jump.
+end     plays once when the state is removed: it starts on the loop&#x27;s frame 0, each piece
+        shrinks to nothing, and the last frame is empty. Switch to it when the loop has shown
+        its last frame.
+
+You can also use a loop sheet alone and show or hide it.
+
+The effects are drawn for a character about half the frame tall, standing in the middle:
+the head about a third of the way down the frame, the feet about four fifths of the way
+down. Draw the sheet over the character, centred on it.
+
+Flat or halo?
+-------------
+The flat sheets stay sharp at any size and on any background. The halo sheets add a soft
+light of the effect&#x27;s own colour under the drawing: they read more like an effect on a dark
+or mid background, and the halo shows little on a light one. Both are made for normal alpha
+blending.
+
+How to use a sheet
+------------------
+Godot 4: Sprite2D, Hframes 6, Vframes 6, animate `frame` from 0 to 35 at 24 frames a second;
+         or put godot/flipbook_sprite.gd on the Sprite2D. godot/flipbook_status.gd plays the
+         three sheets of a state in order.
+Unity:   Sprite Mode Multiple, slice Grid By Cell Count 6 x 6; or a Particle System with
+         Texture Sheet Animation, tiles 6 x 6.
+Unreal:  Niagara: a sprite renderer with Sub Image Size 6 x 6 and the SubUV Animation module.
+Any other engine: a 6 x 6 grid, read row by row from the top left.
+
+Blend with normal alpha.
+
+A whole state in Godot (godot/flipbook_status.gd)
+-------------------------------------------------
+Copy godot/flipbook_sprite.gd, godot/flipbook_status.gd and the sheet folder you use into
+your project. Add a Node2D with flipbook_status.gd as a child of the character, name it
+FlipbookStatus, set its `folder` to the sheet folder, then:
+
+    $FlipbookStatus.apply(&quot;burn&quot;, &quot;fire&quot;)     # start once, then the loop
+    $FlipbookStatus.remove()                  # waits for the loop&#x27;s last frame, plays the end
+
+`removed` is emitted when the end has played. A new apply() replaces the state that plays.
+remove() during the start cuts to the end sheet at once. A second remove() while the state
+is ending does nothing.
+
+The full pack
+-------------
+Cartoon Status Effect VFX Flipbooks, the paid pack, has 21 states (these 5 and 16 more:
+poison or sleep, curse, charm, haste, rage, silence and others), every sheet also at 512 px a
+frame, 15 icons for a status bar, the sheets in the RPG Maker MV and MZ animation layout with
+ready database animations, and transparent WebM videos for OBS, Foundry VTT and video editors:
+https://dimensionalmios.itch.io/almios-status-flipbooks
+
+Made by code
+------------
+Every sheet is drawn by a program (shapes and their distances), not painted and not made
+with an image AI. Code written with the help of an AI assistant, reviewed and tested by hand.
+
+Licence: see LICENSE.txt.
+
+A rating helps
+--------------
+If this pack helped your game, a rating on its itch.io page helps other developers find it:
+https://dimensionalmios.itch.io/almios-free-status-flipbooks-lite</pre></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
