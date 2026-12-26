@@ -5,24 +5,6 @@ sheets/        one PNG per effect and colour: 36 frames in a 6 x 6 grid, 256 px 
                (a 1536 x 1536 image), RGBA with straight alpha. The greyscale sheets
                (*_greyscale.png) sit next to the colour ones.
 sheets_512/    the same sheets at 512 px a frame (a 3072 x 3072 image), for close-ups.
-slashes/       6 sword slashes in their own grid (16 frames, 4 x 4): slash_wide, slash_up,
-               slash_spin, slash_cross, slash_thrust, slash_claws, each in steel, fire, ice,
-               magic, toxic and greyscale, at 256 px (sheets_256/) and 512 px a frame
-               (sheets_512/). 72 sheets, one shots at 24 fps, frame 15 is empty. In Godot set
-               Hframes and Vframes to 4 on the FlipbookSprite, Loop off.
-circles/       6 magic circles: arcane, summon, holy, infernal, clockwork, frost, at 512 px a
-               frame, each in its own colour and in greyscale. Three sheets each: start (16
-               frames, 4 x 4), loop (48 frames, 8 x 6, closes on itself) and end (16 frames,
-               4 x 4). 36 sheets. Play start once, loop as long as the circle stays, end once.
-               On the ground, squash the sprite to about 40 % of its height.
-pixel/         the colour sheets again in pixel art: the 30 effects and the 6 slashes, 64 px
-               a frame, 9 colours at most per sheet, hard edges, no half transparent pixel.
-               129 sheets, same names, grids and speed. Show them at a whole scale (2, 3, 4)
-               with nearest filtering: in Godot, Texture Filter Nearest on the node; in Unity,
-               Filter Mode Point and Compression None. For a choppier pixel art look, play
-               one frame out of two at 12 frames a second.
-               slashes/, circles/ and pixel/ are not in the gallery, webm, rpgmaker, blender
-               and frames folders; each has its own flipbooks.json.
 frames         a separate download of the page, named &quot;frames&quot;: every 256 px sheet again as
                separate PNG files (one folder per effect and colour, 00.png to 35.png,
                4644 images), for engines that take a list of images: GDevelop, Construct,
