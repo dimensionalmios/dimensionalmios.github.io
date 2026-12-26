@@ -70,15 +70,15 @@ covers drawn brighter.</p>
 </tr>
 <tr>
 <td><code>style</code></td>
-<td>Soft, Glow (white-hot core), Energy (streaks racing along), Fire (one flame whose edge flickers in licks, readable even on a thin trail), Solid (flat, crisp), Fire Tongues (the tail splits into stretched flame tongues), Fire Strands (the tail tears into burning strands). The three fire styles keep your colour: the flame runs from deep red to white from it.</td>
+<td>Soft, Glow (white-hot core), Energy (streaks racing along), Fire (one flame whose edge flickers in licks, readable even on a thin trail), Solid (flat, crisp), Fire Tongues (the tail splits into stretched flame tongues), Fire Strands (the tail tears into burning strands), Brush (flat tones in bristles, like a slash drawn by hand: white edge, pale, your colour, a darker shade; the bristles run dry one by one instead of fading). The three fire styles keep your colour: the flame runs from deep red to white from it.</td>
 </tr>
 <tr>
 <td><code>core</code></td>
-<td>Brightness of the core line (Glow and Energy). It shows best on a coloured gradient: on the default white one a white core is lost.</td>
+<td>Brightness of the core line (Glow and Energy), or of the white edge (Brush: above 1.2 it also widens). It shows best on a coloured gradient: on the default white one a white core is lost.</td>
 </tr>
 <tr>
 <td><code>flow_speed</code></td>
-<td>Speed of the Energy and Fire patterns (nothing with Glow, Soft or Solid).</td>
+<td>Speed of the Energy and Fire patterns (nothing with Glow, Soft, Solid or Brush).</td>
 </tr>
 <tr>
 <td><code>light</code></td>
@@ -129,7 +129,7 @@ s.gradient = my_fire_gradient
 it and an <code>await s.finished</code> never returns.
 A crescent sweeps around its centre, then fades, then frees itself. <code>direction</code> (middle
 of the arc), <code>radius</code>, <code>thickness</code>, <code>arc</code> (degrees), <code>clockwise</code>, <code>sweep_time</code>,
-<code>fade_time</code>, <code>gradient</code>, <code>style</code>, <code>core</code> (above 1.2 the white band widens: 3 gives a
+<code>fade_time</code>, <code>gradient</code>, <code>style</code>, <code>core</code> (Glow, Energy, Brush; above 1.2 the white band widens: 3 gives a
 white-hot edge), <code>light</code>. Place it in a scene and turn off
 <code>autoplay</code> to call <code>play()</code> yourself. It emits <code>finished</code> when it has faded (also when a
 new <code>play()</code> cuts it short), and frees itself after that with <code>free_when_done</code>.</p>
@@ -138,6 +138,9 @@ new <code>play()</code> cuts it short), and frees itself after that with <code>f
 <li><strong>Sword</strong>: TrailFX2D in BLADE mode on the weapon's pivot, Glow style, <code>lifetime</code> 0.2,
   a gradient from light blue to transparent blue.</li>
 <li><strong>Fire blade</strong>: Fire style, orange to red, <code>light</code> 0.6.</li>
+<li><strong>Cartoon slash</strong>: <code>SlashFX2D</code> in Brush style, <code>light</code> 0 to 0.2 so the flat tones stay
+  flat, <code>arc</code> 180, <code>thickness</code> 0.55, <code>fade_time</code> 0.25. The gradient gives the colour. The
+  bristles end the stroke, at about 80 % of <code>fade_time</code>, whatever the gradient's alpha.</li>
 <li><strong>Magic missile</strong>: LINE mode on the projectile, Glow style, <code>width</code> 14, <code>light</code> 0.9, <code>unshaded</code> (the <code>magic_missile</code> preset).
   The trail is a child of the missile, so freeing the missile removes it at once. To
   let it fade after a hit: <code>$Trail.emitting = false</code>, stop the missile and hide its
@@ -163,6 +166,9 @@ ticks, so on a node moved in <code>_physics_process</code> the head can sit slig
 sprite. If you see it, set <code>physics_interpolation_mode</code> to Off on the node the trail follows.</p>
 <h2 id="license">License</h2>
 <p>See LICENSE.txt. Made by Dimension Almios: https://dimensionalmios.itch.io</p>
+<h2 id="more-from-dimension-almios">More from Dimension Almios</h2>
+<p>15 Dimension Almios packs for Godot 4 in one purchase, the Complete Collection:
+https://dimensionalmios.itch.io/almios-complete-collection</p>
 <h2 id="a-rating-helps">A rating helps</h2>
 <p>If this pack helped your game, a rating on its itch.io page helps other developers find it:
 https://dimensionalmios.itch.io/almios-trails-fx</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

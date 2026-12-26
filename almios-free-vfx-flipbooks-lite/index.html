@@ -6,6 +6,10 @@ sheets/      one PNG per effect and colour: 36 frames in a 6 x 6 grid, 256 px a 
              (a 1536 x 1536 image), RGBA with straight alpha.
 frames/      the same frames as separate PNG files (00.png to 35.png in one folder per effect
              and colour), for engines that take a list of images: GDevelop, Construct, GameMaker.
+pixel/       the 21 sheets again in pixel art: 64 px a frame, 9 colours at most per sheet, hard
+             edges, no half transparent pixel. Same names, grid and speed. Show them at a whole
+             scale (2, 3, 4) with nearest filtering: in Godot, Texture Filter Nearest on the
+             node; in Unity, Filter Mode Point and Compression None.
 rpgmaker/    the same sheets in the animation layout of RPG Maker MV and MZ (cells of 192 x 192 px,
              5 per row, 18 cells per effect) with 21 ready database animations. Open
              merge_animations.html in your browser (offline), give it your project&#x27;s

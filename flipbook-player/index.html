@@ -37,10 +37,10 @@ main { flex: 1; min-height: 0; display: flex; gap: 10px; padding: 0 10px; }
 .thumb img { width: 100%; height: 100%; display: block; }
 .thumb[aria-pressed="true"] { border-color: var(--accent); }
 .spacer { flex: 1; }
-aside { width: clamp(372px, 26vw, 520px); flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 4px 2px 0; }
+aside { width: clamp(372px, 26vw, 520px); flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding: 0 4px 2px 0; }
 details { background: var(--panel); border-radius: 6px; }
-summary { cursor: pointer; padding: 7px 10px; font-weight: 600; color: #fff; border-radius: 6px; }
-.group { padding: 2px 10px 8px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px 8px; }
+summary { cursor: pointer; padding: 6px 10px; font-weight: 600; color: #fff; border-radius: 6px; }
+.group { padding: 1px 10px 8px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px 8px; }
 .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; grid-column: span 2; }
 .two .field { grid-column: span 3; }
 .group .wide { grid-column: 1 / -1; }
@@ -145,11 +145,21 @@ footer a { color: var(--accent); }
         <div class="field check wide"><input id="onion" type="checkbox"><label for="onion">Onion skin (previous frame)</label></div>
       </div>
     </details>
+    <details id="d-pixel">
+      <summary>Pixel art</summary>
+      <div class="group two">
+        <div class="note wide">Redraws every frame on a small grid with a few colours, the same for the whole sheet. Clean shapes and flat colours give the best result.</div>
+        <div class="field"><label for="pxsize">Frame height</label><select id="pxsize"><option value="16">16 px</option><option value="24">24 px</option><option value="32">32 px</option><option value="48">48 px</option><option value="64" selected>64 px</option><option value="96">96 px</option><option value="128">128 px</option></select></div>
+        <div class="field"><label for="pxcolors">Colours</label><select id="pxcolors"><option value="4">4</option><option value="6">6</option><option value="9" selected>9</option><option value="16">16</option><option value="24">24</option></select></div>
+        <div class="wide row"><button id="btn-pixel" type="button">Make pixel art</button><button id="btn-pixback" type="button" class="ghost" disabled>Back to the original</button></div>
+        <div class="note wide" id="pxstatus" role="status" aria-live="polite">The result takes the place of the sheet: every export and snippet below then uses it.</div>
+      </div>
+    </details>
     <details id="d-export">
       <summary>Export</summary>
       <div class="group two">
         <div class="note wide">Made in this page, saved by your browser. Exports use the frame range and play mode set in Grid.</div>
-        <div class="field"><label for="gifscale">GIF size</label><select id="gifscale"><option value="1" selected>100 %</option><option value="0.5">50 %</option><option value="0.25">25 %</option></select></div>
+        <div class="field"><label for="gifscale">GIF size</label><select id="gifscale"><option value="4">400 %</option><option value="2">200 %</option><option value="1" selected>100 %</option><option value="0.5">50 %</option><option value="0.25">25 %</option></select></div>
         <div class="field"><label for="gifmatte">GIF matte colour</label><input id="gifmatte" type="color" value="#0b0e15"></div>
         <div class="wide row nw" style="flex-wrap:nowrap">
           <span class="check" title="GIF pixels are fully transparent or opaque: pixels less opaque than the threshold become transparent, the others are mixed with the matte colour"><input id="giftrans" type="checkbox" checked><label for="giftrans">Transparent</label></span>
@@ -159,7 +169,7 @@ footer a { color: var(--accent); }
         <div class="wide row"><button id="btn-gif" type="button">Export GIF</button><button id="btn-png" type="button" class="ghost">Save this frame as PNG</button></div>
         <div class="sub wide">Repacked sheet</div>
         <div class="field"><label for="rcols">New columns</label><input id="rcols" type="number" min="1" max="256" value="1"></div>
-        <div class="field"><label for="rscale">Scale</label><select id="rscale"><option value="1" selected>100 %</option><option value="0.5">50 %</option><option value="0.25">25 %</option></select></div>
+        <div class="field"><label for="rscale">Scale</label><select id="rscale"><option value="4">400 %</option><option value="2">200 %</option><option value="1" selected>100 %</option><option value="0.5">50 %</option><option value="0.25">25 %</option></select></div>
         <div class="field"><label for="rfrom">From frame</label><input id="rfrom" type="number" min="0" value="0"></div>
         <div class="field"><label for="rto">To frame (included)</label><input id="rto" type="number" min="0" value="0"></div>
         <div class="wide row"><button id="btn-sheet" type="button">Export sheet as PNG</button><button id="btn-zip" type="button" class="ghost" title="Each frame that plays, as its own PNG file">Save frames as ZIP</button></div>
@@ -202,7 +212,7 @@ var S = {
   cols: 1, rows: 1, first: 0, count: 1, fps: 24, mode: "loop", mx: 0, my: 0, sx: 0, sy: 0,
   pos: 0, dir: 1, playing: false, acc: 0, last: 0,
   speed: 1, zoom: "fit", zk: 1, panX: 0, panY: 0, drawn: null, smooth: true, bg: "checker", bgColor: "#35507a", bgImage: null,
-  blend: "normal", onion: false, overlay: false, guess: null, overlayRect: null
+  blend: "normal", orig: null, onion: false, overlay: false, guess: null, overlayRect: null
 };
 var view = $("view"), vctx = view.getContext("2d"), dirty = true, checker = null;
 
@@ -397,6 +407,7 @@ function setSheet(img, name, preset) {
     catch (e) { S.locked = true; }
   }
   if (!S.guess) { var g = sizeGuess(c.width, c.height); S.guess = { cols: g[0], rows: g[1], frames: g[0] * g[1], mx: 0, my: 0, sx: 0, sy: 0, how: HOW.size }; }
+  S.orig = null;
   S.mx = S.my = S.sx = S.sy = 0;
   if (preset) {
     S.cols = preset.columns; S.rows = preset.rows; S.first = 0; S.count = preset.frames; S.fps = preset.fps;
@@ -414,6 +425,7 @@ function setSheet(img, name, preset) {
   $("hint").hidden = !preset || !!preset.built;   // the one line hint stays while a built-in example plays
   $("sheetinfo").textContent = name + ", " + c.width + " x " + c.height + " px";
   status("");
+  syncPixel();
   syncInputs(true);
 }
 function showGuess(isExample) {
@@ -903,6 +915,117 @@ function makeRepack(opts) {
   }
   return { canvas: c, cols: cols, rows: rows, frames: count, cellW: cw, cellH: ch };
 }
+/* ---------- pixel art ---------- */
+function perceptual(r, g, b) {   // a space where equal distances look about equal (Oklab)
+  function lin(c) { c /= 255; return c > 0.04045 ? Math.pow((c + 0.055) / 1.055, 2.4) : c / 12.92; }
+  r = lin(r); g = lin(g); b = lin(b);
+  var l = Math.cbrt(0.4122 * r + 0.5363 * g + 0.0514 * b), m = Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b), s = Math.cbrt(0.0883 * r + 0.2817 * g + 0.6300 * b);
+  return [0.2105 * l + 0.7936 * m - 0.0041 * s, 1.9780 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s];
+}
+function far2(a, b) { var x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2]; return x * x + y * y + z * z; }
+// the tones the sheet uses most, far enough from each other; a map gives the nearest one for any colour
+function pixelPalette(d, max) {
+  var N = 32768, hist = new Float64Array(N), sr = new Float64Array(N), sg = new Float64Array(N), sb = new Float64Array(N), i, b, solid = 0;
+  for (var pass = 0; pass < 2 && !solid; pass++) {   // a soft glow may hold no opaque pixel at all
+    var cut = pass ? 127 : 250;
+    for (i = 0; i < d.length; i += 4) {
+      if (d[i + 3] <= cut) continue;
+      b = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3);
+      hist[b]++; sr[b] += d[i]; sg[b] += d[i + 1]; sb[b] += d[i + 2]; solid++;
+    }
+  }
+  if (!solid) return null;
+  var used = [];
+  for (b = 0; b < N; b++) if (hist[b]) used.push(b);
+  used.sort(function (p, q) { return hist[q] - hist[p]; });
+  var tones = [], apart = 0.165 / Math.sqrt(max); apart *= apart;
+  for (i = 0; i < used.length && tones.length < max; i++) {
+    b = used[i];
+    if (hist[b] < hist[used[0]] * 0.004) break;
+    var c = [Math.round(sr[b] / hist[b]), Math.round(sg[b] / hist[b]), Math.round(sb[b] / hist[b])], q = perceptual(c[0], c[1], c[2]);
+    if (tones.every(function (t) { return far2(t.q, q) > apart; })) tones.push({ c: c, q: q });
+  }
+  var map = new Int16Array(N).fill(-1), dark = 0;
+  tones.forEach(function (t, k) { if (t.q[0] < tones[dark].q[0]) dark = k; });
+  return { tones: tones, dark: dark, nearest: function (r, g, b2) {
+    var bin = ((r >> 3) << 10) | ((g >> 3) << 5) | (b2 >> 3);
+    if (map[bin] < 0) {
+      var p = perceptual((r & 248) + 4, (g & 248) + 4, (b2 & 248) + 4), best = 0, bd = 1e9;
+      for (var k = 0; k < tones.length; k++) { var v = far2(tones[k].q, p); if (v < bd) { bd = v; best = k; } }
+      map[bin] = best;
+    }
+    return map[bin];
+  } };
+}
+// each small pixel takes the tone it covers most; thin dark outlines count for more, or they would lose every time
+function makePixel(opts) {
+  var cw = cellW(), ch = cellH(), h = opts.height, w = Math.max(1, Math.round(cw * h / ch));
+  if (h > ch || w > cw) return null;
+  var ctx = S.sheet.getContext("2d"), pal = pixelPalette(ctx.getImageData(0, 0, S.sheetW, S.sheetH).data, opts.colors);
+  if (!pal) return null;
+  var c = document.createElement("canvas"); c.width = w * S.cols; c.height = h * S.rows;
+  var o = c.getContext("2d"), T = pal.tones.length, x, y, i, k;
+  var mapX = new Int32Array(cw), mapY = new Int32Array(ch), room = new Float64Array(w * h);
+  for (x = 0; x < cw; x++) mapX[x] = Math.min(w - 1, Math.floor(x * w / cw));
+  for (y = 0; y < ch; y++) mapY[y] = Math.min(h - 1, Math.floor(y * h / ch));
+  for (y = 0; y < ch; y++) for (x = 0; x < cw; x++) room[mapY[y] * w + mapX[x]]++;
+  for (var f = 0; f < total(); f++) {
+    var d = ctx.getImageData(cellX(f), cellY(f), cw, ch).data, votes = new Float64Array(w * h * T), full = new Float64Array(w * h);
+    for (y = 0, i = 0; y < ch; y++) for (x = 0; x < cw; x++, i += 4) {
+      if (d[i + 3] <= 127) continue;
+      k = mapY[y] * w + mapX[x]; full[k]++; votes[k * T + pal.nearest(d[i], d[i + 1], d[i + 2])]++;
+    }
+    var im = o.createImageData(w, h), on = function (px, py) { return px >= 0 && py >= 0 && px < w && py < h && full[py * w + px] >= room[py * w + px] * 0.42; };
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      if (!on(x, y)) continue;
+      if (!(on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1) || on(x - 1, y - 1) || on(x + 1, y - 1) || on(x - 1, y + 1) || on(x + 1, y + 1))) continue;   // a lone pixel is rounding dust
+      k = y * w + x;
+      for (var best = 0, bv = -1, j = 0; j < T; j++) { var v = votes[k * T + j] * (j === pal.dark ? 1.5 : 1); if (v > bv) { bv = v; best = j; } }
+      i = k * 4; pal.tones[best].used = true; im.data[i] = pal.tones[best].c[0]; im.data[i + 1] = pal.tones[best].c[1]; im.data[i + 2] = pal.tones[best].c[2]; im.data[i + 3] = 255;
+    }
+    o.putImageData(im, f % S.cols * w, Math.floor(f / S.cols) * h);
+  }
+  return { canvas: c, cellW: w, cellH: h, colors: pal.tones.filter(function (t) { return t.used; }).length };
+}
+function syncPixel() {
+  $("btn-pixback").disabled = !S.orig;
+  if (!S.orig) $("pxstatus").textContent = "The result takes the place of the sheet: every export and snippet below then uses it.";
+}
+function gridNow() {
+  return { sheet: S.sheet, name: S.name, cols: S.cols, rows: S.rows, first: S.first, count: S.count, fps: S.fps, mode: S.mode, mx: S.mx, my: S.my, sx: S.sx, sy: S.sy,
+    smooth: S.smooth, guess: $("guess").textContent };
+}
+function putGrid(g, name, sheet, note, smooth, gaps) {
+  var pos = S.pos, playing = S.playing;
+  setSheet(sheet, name, { columns: g.cols, rows: g.rows, frames: g.count, fps: S.fps, loop: true, built: note });
+  S.first = g.first; S.count = g.count; S.mode = g.mode;
+  if (gaps) { S.mx = g.mx; S.my = g.my; S.sx = g.sx; S.sy = g.sy; }
+  S.smooth = smooth; $("scaling").value = smooth ? "smooth" : "pixel";
+  S.pos = Math.min(pos, S.count - 1); S.playing = playing;
+  syncInputs(true);
+}
+function toPixel() {
+  if (!S.sheet) { $("pxstatus").textContent = "Open a sheet first."; return; }
+  var now = gridNow(), orig = S.orig;
+  if (orig) {   // from the original again, never from the small version; the frame range set since is kept
+    if (now.cols === orig.cols && now.rows === orig.rows) { orig.first = now.first; orig.count = now.count; orig.mode = now.mode; }
+    putGrid(orig, orig.name, orig.sheet, orig.guess, orig.smooth, true);
+  } else orig = now;
+  try {
+    var h = parseInt($("pxsize").value, 10), was = cellW() + " x " + cellH(), high = cellH(), r = makePixel({ height: h, colors: parseInt($("pxcolors").value, 10) });
+    if (!r) { S.orig = null; syncPixel(); $("pxstatus").textContent = h > high ? "The frames are only " + high + " px high: pick a smaller height." : "Nothing to draw: the sheet is empty."; return; }
+    putGrid(orig, orig.name.replace(/\.[a-z0-9]+$/i, "") + " pixel", r.canvas, "Same grid as the original: " + orig.cols + " columns x " + orig.rows + " rows.", false, false);
+    S.orig = orig; syncPixel();
+    $("pxstatus").textContent = "Done: frames of " + r.cellW + " x " + r.cellH + " px (they were " + was + "), " + r.colors + " colours. Export GIF and Export sheet can enlarge it 2 or 4 times.";
+  } catch (e) {
+    S.orig = null; syncPixel();
+    $("pxstatus").textContent = e && e.name === "SecurityError" ? "The browser blocks this on the built-in examples when the page is opened from disk. Drop the PNG file on the preview instead." : "This sheet could not be converted: " + (e && e.message ? e.message : e);
+  }
+}
+function fromPixel() {
+  var o = S.orig;
+  if (o) { putGrid(o, o.name, o.sheet, o.guess, o.smooth, true); $("pxstatus").textContent = "Back to the original sheet."; }
+}
 function save(blob, name) {
   var a = document.createElement("a"), url = URL.createObjectURL(blob);
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -1352,12 +1475,14 @@ $("btn-play").addEventListener("click", togglePlay);
 $("btn-prev").addEventListener("click", function () { step(-1); });
 $("btn-next").addEventListener("click", function () { step(1); });
 $("scrub").addEventListener("input", function () { if (!S.sheet) return; S.playing = false; S.pos = clampInt(this.value, 0, S.count - 1, 0); dirty = true; });
+$("btn-pixel").addEventListener("click", function () { $("pxstatus").textContent = "Drawing the frames"; setTimeout(toPixel, 30); });
+$("btn-pixback").addEventListener("click", fromPixel);
 $("btn-gif").addEventListener("click", exportGif);
 $("btn-png").addEventListener("click", exportPng);
 $("btn-sheet").addEventListener("click", exportSheet);
 $("btn-zip").addEventListener("click", exportZip);
 $("snip").addEventListener("change", updateCode);
-["d-export", "d-code"].forEach(function (id) {
+["d-pixel", "d-export", "d-code"].forEach(function (id) {
   // a group opened low in the panel comes into view, so its controls are not left under the fold
   $(id).addEventListener("toggle", function () { if (this.open && this.contains(document.activeElement)) this.scrollIntoView({ block: "start" }); });
 });
