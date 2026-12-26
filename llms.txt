@@ -50,6 +50,8 @@
 
 ## Guides
 
+- [How to import a sprite sheet effect in GameMaker](https://dimensionalmios.com/guides/gamemaker-import-sprite-sheet-effect/): Create a sprite, open it in the Image Editor, and use Import Strip Image in the Image menu: you give the number of frames, the frames per row and the size of a frame,...
+- [How to load a scene in the background with a loading bar in Godot 4](https://dimensionalmios.com/guides/godot-4-background-loading-screen/): Call ResourceLoader.load_threaded_request(path) once, ask load_threaded_get_status() every frame, and when it answers THREAD_LOAD_LOADED, take the scene with...
 - [How to add camera recoil (a kick) in Godot 4](https://dimensionalmios.com/guides/godot-4-camera-recoil/): A shake says "something big happened". A kick says where it came from: the view jumps a few pixels in one direction when a gun fires or a blow lands, then springs back.
 - [How to make a lightning bolt and chain lightning in 2D in Godot 4](https://dimensionalmios.com/guides/godot-4-chain-lightning-2d/): A lightning bolt is a straight line cut into short segments, with each inner point pushed sideways by a random amount.
 - [How to make a CRT or VHS screen effect in Godot 4](https://dimensionalmios.com/guides/godot-4-crt-vhs-effect/): Put a full-screen ColorRect on a top CanvasLayer and give it a canvas_item shader that reads hint_screen_texture.
@@ -75,4 +77,7 @@
 - [How to make a typewriter text effect in Godot 4](https://dimensionalmios.com/guides/godot-4-typewriter-text/): Do not add letters to the string one by one. Set the whole text at once, then reveal it with visible_characters.
 - [How to play a sound on every button in Godot 4](https://dimensionalmios.com/guides/godot-4-ui-sounds-every-button/): Wiring pressed and mouse_entered by hand on each button does not last: the tenth menu has a silent button.
 - [How to use a GIF in Godot 4](https://dimensionalmios.com/guides/godot-4-use-a-gif/): Godot 4 does not import GIF files: a GIF copied into the project does not become a texture.
+- [How to play a sprite sheet animation in JavaScript (canvas)](https://dimensionalmios.com/guides/javascript-canvas-sprite-sheet-animation/): Load the sheet as an image, work out which frame to show from the time, and draw only that cell with the long form of drawImage(). No library needed.
+- [How to use a sprite sheet animation in RPG Maker MZ](https://dimensionalmios.com/guides/rpg-maker-mz-sprite-sheet-animation/): RPG Maker MZ plays Effekseer particle files by default, but since version 1.4.0 its editor can also make animations from drawn frames, in the format of RPG Maker MV.
+- [How to play a sprite sheet effect (flipbook) in Unity](https://dimensionalmios.com/guides/unity-play-sprite-sheet-effect/): There are three ways to play an explosion or a spell drawn as a grid of frames: a Particle System with the Texture Sheet Animation module (no code, best for effects), an...
 
