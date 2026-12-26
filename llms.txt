@@ -51,6 +51,7 @@
 ## Guides
 
 - [How to import a sprite sheet effect in GameMaker](https://dimensionalmios.com/guides/gamemaker-import-sprite-sheet-effect/): Create a sprite, open it in the Image Editor, and use Import Strip Image in the Image menu: you give the number of frames, the frames per row and the size of a frame,...
+- [How to show where an attack will land in Godot 4 (telegraph zones)](https://dimensionalmios.com/guides/godot-4-attack-warning-zone/): Describe the danger zone as one polygon, draw that polygon with _draw(), and use the same polygon to decide who gets hit.
 - [How to load a scene in the background with a loading bar in Godot 4](https://dimensionalmios.com/guides/godot-4-background-loading-screen/): Call ResourceLoader.load_threaded_request(path) once, ask load_threaded_get_status() every frame, and when it answers THREAD_LOAD_LOADED, take the scene with...
 - [How to add camera recoil (a kick) in Godot 4](https://dimensionalmios.com/guides/godot-4-camera-recoil/): A shake says "something big happened". A kick says where it came from: the view jumps a few pixels in one direction when a gun fires or a blow lands, then springs back.
 - [How to make a lightning bolt and chain lightning in 2D in Godot 4](https://dimensionalmios.com/guides/godot-4-chain-lightning-2d/): A lightning bolt is a straight line cut into short segments, with each inner point pushed sideways by a random amount.
