@@ -13,6 +13,11 @@ sheets_glow/      the same 63 sheets with a soft halo of light under the drawing
 sheets_512/       the flat sheets at 512 px a frame (a 3072 x 3072 image), for close-ups.
 sheets_512_glow/  the halo sheets at 512 px a frame. A separate download on the page
                   (halo-512): unzip it next to sheets_512/.
+frames            a separate download on the page (frames): every 256 px sheet again as
+                  separate PNG files, one folder per state, phase and colour, 00.png to
+                  35.png. frames/ holds the flat sheets (63 folders) and frames_glow/ the
+                  halo ones (63 folders), 4536 images in all, for engines that take a list
+                  of images: GDevelop, Construct, GameMaker.
 icons/            15 icons for a status bar, one bold sign on a round badge, PNG at 32, 64
                   and 128 px: &lt;state&gt;_32.png, &lt;state&gt;_64.png, &lt;state&gt;_128.png.
 godot/            flipbook_sprite.gd (plays a sheet), flipbook_status.gd (plays a state:
@@ -84,6 +89,8 @@ Unity:   Sprite Mode Multiple, slice Grid By Cell Count 6 x 6; or a Particle Sys
          Texture Sheet Animation, tiles 6 x 6.
 Unreal:  Niagara: a sprite renderer with Sub Image Size 6 x 6 and the SubUV Animation module;
          or Paper2D: Extract Sprites on the texture (grid of 6 x 6), then Create Flipbook.
+GDevelop, Construct, GameMaker: import the 36 separate files of a sheet from the &quot;frames&quot;
+         download; its README.txt gives the steps for each of the three.
 Any other engine: a 6 x 6 grid, read row by row from the top left.
 
 Blend with normal alpha.

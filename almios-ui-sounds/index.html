@@ -32,7 +32,8 @@ not play the same sample every time, or pick the one you like best.
 
 Every family is set to the same loudness, measured on the loudest 50 ms of each file and
 not on its peak: a square wave of the retro set is no louder than a bell of the glass set.
-Hover and slider sounds are quieter than the others on purpose.
+Inside a family the levels follow the role: clicks, back and toggles are a little softer
+than confirm or notify, hover and slider much quieter.
 
 Godot 4
 -------
@@ -48,7 +49,7 @@ duplicate() and the OK and Cancel buttons of a dialog.
 
 Toggles and sliders sound for what the player does, not for a value your code sets: an
 options menu that loads its saved settings stays quiet, and so does grab_focus() when a
-menu opens. A toggle or a slider changed from your own code for the player (a keyboard
+menu opens, unless a key or a pad button opened it: the focus then plays the hover sound. A toggle or a slider changed from your own code for the player (a keyboard
 shortcut) is silent too: call UISounds.play(&quot;toggle_on&quot;) there.
 
     UISounds.family = &quot;glass&quot;                        # one of the 6 folder names

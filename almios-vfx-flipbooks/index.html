@@ -5,6 +5,10 @@ sheets/        one PNG per effect and colour: 36 frames in a 6 x 6 grid, 256 px 
                (a 1536 x 1536 image), RGBA with straight alpha. The greyscale sheets
                (*_greyscale.png) sit next to the colour ones.
 sheets_512/    the same sheets at 512 px a frame (a 3072 x 3072 image), for close-ups.
+frames         a separate download of the page, named &quot;frames&quot;: every 256 px sheet again as
+               separate PNG files (one folder per effect and colour, 00.png to 35.png,
+               4644 images), for engines that take a list of images: GDevelop, Construct,
+               GameMaker.
 godot/         flipbook_sprite.gd (plays a sheet), flipbook_gradient.gdshader (colours a
                greyscale sheet with a gradient), gradients/ (one ready gradient per colour
                of the pack) and gallery/ (gallery.tscn plays every effect: 1 to 4 colour,
@@ -54,6 +58,8 @@ Unity:   Sprite Mode Multiple, slice Grid By Cell Count 6 x 6; or a Particle Sys
          Texture Sheet Animation, tiles 6 x 6.
 Unreal:  Niagara: a sprite renderer with Sub Image Size 6 x 6 and the SubUV Animation module;
          or Paper2D: Extract Sprites on the texture (grid of 6 x 6), then Create Flipbook.
+GDevelop, Construct, GameMaker: import the 36 separate files of an effect from the &quot;frames&quot;
+         download; its README.txt gives the steps for each of the three.
 Any other engine: a 6 x 6 grid, read row by row from the top left.
 
 Blend with normal alpha.
