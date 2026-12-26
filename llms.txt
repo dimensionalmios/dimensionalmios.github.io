@@ -44,7 +44,7 @@
 
 ## Free tools in the browser
 
-- [Flipbook Player: free online sprite sheet viewer, GIF export, code snippets](https://dimensionalmios.github.io/flipbook-player/): Drop a sprite sheet in your browser, play it, export a GIF or a repacked sheet, and copy the code that plays it in Godot 4, Unity, CSS or JavaScript. Free, nothing to install, and your files stay on your device.
+- [GIF to sprite sheet, sprite sheet viewer and frame packer: Flipbook Player, free online](https://dimensionalmios.github.io/flipbook-player/): Turn a GIF or loose frames into a sprite sheet, play any sheet, export GIF, PNG or ZIP, and copy the code that plays it in Godot 4, Unity, CSS or JavaScript. Free, nothing to install, and your files stay on your device.
 - [UI Sound Effects: listen to the 6 styles in your browser](https://dimensionalmios.github.io/ui-sounds/): A small game menu that plays 54 of the 312 synthesized UI sounds of the pack: click, hover, confirm, cancel, error, purchase and toggles in 6 styles (soft wood, retro 8-bit, glass, bubbles, magic, sci-fi). WAV and OGG for any engine, with a Godot 4 autoload.
 
 ## Guides
@@ -73,4 +73,5 @@
 - [How to make a sword or projectile trail in 2D in Godot 4](https://dimensionalmios.com/guides/godot-4-sword-trail-2d/): A trail is a list of the last positions of a point, drawn as a ribbon that gets thinner and fades toward its old end.
 - [How to make a typewriter text effect in Godot 4](https://dimensionalmios.com/guides/godot-4-typewriter-text/): Do not add letters to the string one by one. Set the whole text at once, then reveal it with visible_characters.
 - [How to play a sound on every button in Godot 4](https://dimensionalmios.com/guides/godot-4-ui-sounds-every-button/): Wiring pressed and mouse_entered by hand on each button does not last: the tenth menu has a silent button.
+- [How to use a GIF in Godot 4](https://dimensionalmios.com/guides/godot-4-use-a-gif/): Godot 4 does not import GIF files: a GIF copied into the project does not become a texture.
 

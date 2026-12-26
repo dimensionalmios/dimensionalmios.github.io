@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flipbook Player: free online sprite sheet viewer, GIF export, code snippets</title>
-<meta name="description" content="Drop a sprite sheet in your browser, play it, export a GIF or a repacked sheet, and copy the code that plays it in Godot 4, Unity, CSS or JavaScript. Free, nothing to install, and your files stay on your device.">
+<title>GIF to sprite sheet, sprite sheet viewer and frame packer: Flipbook Player, free online</title>
+<meta name="description" content="Turn a GIF or loose frames into a sprite sheet, play any sheet, export GIF, PNG or ZIP, and copy the code that plays it in Godot 4, Unity, CSS or JavaScript. Free, nothing to install, and your files stay on your device.">
 <link rel="canonical" href="https://dimensionalmios.github.io/flipbook-player/">
 <link rel="icon" href="data:,">
 <style>
@@ -30,16 +30,17 @@ main { flex: 1; min-height: 0; display: flex; gap: 10px; padding: 0 10px; }
 #transport { display: flex; align-items: center; gap: 8px; background: var(--panel); border-radius: 6px; padding: 6px 8px; }
 #scrub { flex: 1; min-width: 60px; accent-color: var(--accent); }
 #frameinfo { font-size: 13px; min-width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
-#examples { display: flex; align-items: center; gap: 8px; background: var(--panel); padding: 6px 8px; border-radius: 6px; overflow-x: auto; }
+#examples { display: flex; align-items: center; gap: 8px; row-gap: 3px; flex-wrap: wrap; background: var(--panel); padding: 6px 8px; border-radius: 6px; overflow-x: auto; }
+#sheetinfo { white-space: nowrap; margin-left: auto; }
 #examples .lab { flex: none; }
-.thumb { width: 56px; height: 56px; padding: 0; border: 2px solid var(--line); border-radius: 6px; background: #0b0e15; cursor: pointer; flex: none; overflow: hidden; }
+.thumb { width: 50px; height: 50px; padding: 0; border: 2px solid var(--line); border-radius: 6px; background: #0b0e15; cursor: pointer; flex: none; overflow: hidden; }
 .thumb img { width: 100%; height: 100%; display: block; }
 .thumb[aria-pressed="true"] { border-color: var(--accent); }
 .spacer { flex: 1; }
 aside { width: clamp(372px, 26vw, 520px); flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 4px 2px 0; }
 details { background: var(--panel); border-radius: 6px; }
 summary { cursor: pointer; padding: 7px 10px; font-weight: 600; color: #fff; border-radius: 6px; }
-.group { padding: 2px 10px 10px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px 8px; }
+.group { padding: 2px 10px 8px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px 8px; }
 .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; grid-column: span 2; }
 .two .field { grid-column: span 3; }
 .group .wide { grid-column: 1 / -1; }
@@ -86,9 +87,9 @@ footer a { color: var(--accent); }
   <section id="stage" aria-label="Preview">
     <div id="viewport" tabindex="0" aria-label="Animation preview. Space plays or pauses, left and right arrows step one frame. Mouse wheel zooms, drag pans, double click fits.">
       <canvas id="view"></canvas>
-      <div id="empty" hidden><div><b>Drop a sprite sheet here</b><br>or paste one with Ctrl+V, or use Open file</div></div>
+      <div id="empty" hidden><div><b>Drop a sprite sheet, a GIF or all your frames here</b><br>or paste with Ctrl+V, or use Open files</div></div>
       <div id="badge" hidden></div>
-      <div id="hint" hidden>Drop a sprite sheet here, paste with Ctrl+V, or Open file</div>
+      <div id="hint" hidden>Drop a sprite sheet, a GIF or all your frames here, or Open files</div>
     </div>
     <div id="transport">
       <button id="btn-play" type="button">Play</button>
@@ -99,10 +100,10 @@ footer a { color: var(--accent); }
       <span id="frameinfo" aria-live="off">no sheet</span>
     </div>
     <div id="examples">
-      <button id="btn-open" type="button">Open file</button>
-      <input id="file" type="file" accept="image/*" hidden aria-label="Sprite sheet image file">
+      <button id="btn-open" type="button" title="One sheet, one GIF, or several images: these become the frames of a sheet">Open files</button>
+      <input id="file" type="file" accept="image/*" multiple hidden aria-label="Sprite sheet, GIF, or frame images">
       <span class="lab">Examples:</span>
-      <span id="thumbs" class="row" style="flex-wrap:nowrap"></span>
+      <span id="thumbs" class="row" style="flex-wrap:nowrap;gap:6px"></span>
       <span class="spacer"></span>
       <span class="note" id="sheetinfo"></span>
     </div>
@@ -161,7 +162,7 @@ footer a { color: var(--accent); }
         <div class="field"><label for="rscale">Scale</label><select id="rscale"><option value="1" selected>100 %</option><option value="0.5">50 %</option><option value="0.25">25 %</option></select></div>
         <div class="field"><label for="rfrom">From frame</label><input id="rfrom" type="number" min="0" value="0"></div>
         <div class="field"><label for="rto">To frame (included)</label><input id="rto" type="number" min="0" value="0"></div>
-        <div class="wide row"><button id="btn-sheet" type="button">Export sheet as PNG</button></div>
+        <div class="wide row"><button id="btn-sheet" type="button">Export sheet as PNG</button><button id="btn-zip" type="button" class="ghost" title="Each frame that plays, as its own PNG file">Save frames as ZIP</button></div>
         <div class="note wide" id="status" role="status" aria-live="polite"></div>
       </div>
     </details>
@@ -387,7 +388,7 @@ function detectGrid(im) {
 function status(t) { $("status").textContent = t; }
 function setSheet(img, name, preset) {
   var c = document.createElement("canvas");
-  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;   // an image, or a canvas built from frames
   var ctx = c.getContext("2d");
   ctx.drawImage(img, 0, 0);
   S.sheet = c; S.sheetW = c.width; S.sheetH = c.height; S.name = name; S.locked = false; S.guess = null;
@@ -404,12 +405,13 @@ function setSheet(img, name, preset) {
     S.cols = S.guess.cols; S.rows = S.guess.rows; S.first = 0; S.count = S.guess.frames;
     S.mx = S.guess.mx; S.my = S.guess.my; S.sx = S.guess.sx; S.sy = S.guess.sy;
   }
-  showGuess(!!preset);
+  if (preset && preset.built) $("guess").textContent = preset.built;
+  else showGuess(!!preset);
   S.pos = 0; S.dir = 1; S.acc = 0; S.playing = true; S.loads++;
   S.panX = S.panY = 0;
   if (S.zoom === "custom") { S.zoom = "fit"; $("zoom").value = "fit"; }
   $("empty").hidden = true;
-  $("hint").hidden = !preset;   // the one line hint stays while a built-in example plays
+  $("hint").hidden = !preset || !!preset.built;   // the one line hint stays while a built-in example plays
   $("sheetinfo").textContent = name + ", " + c.width + " x " + c.height + " px";
   status("");
   syncInputs(true);
@@ -423,21 +425,24 @@ function showGuess(isExample) {
   $("guess").textContent = t;
 }
 function loadBlob(blob, name) {
+  opening++;
   var url = URL.createObjectURL(blob), img = new Image();
   img.onload = function () { URL.revokeObjectURL(url); markExample(null); setSheet(img, name || "pasted image", null); };
   img.onerror = function () { URL.revokeObjectURL(url); status("This file is not an image the browser can read."); $("sheetinfo").textContent = "Could not read " + (name || "the image"); };
   img.src = url;
 }
 function loadExample(ex, auto) {
-  var img = new Image();
+  var img = new Image(), mine = auto ? 0 : ++opening;
   img.onload = function () {
-    if (auto && S.sheet) return;   // the visitor opened a file before the start example arrived
+    if (!auto && mine !== opening) return;   // something else was opened since
+    if (auto && (S.sheet || opening)) return;   // the visitor opened a file before the start example arrived
     markExample(ex); setSheet(img, ex.name, ex);
     if (!auto) $("viewport").focus({ preventScroll: true });
   };
   img.onerror = function () {
-    $("sheetinfo").textContent = "Could not load the example " + ex.name;
     if (!S.sheet) $("empty").hidden = false;
+    if (auto) return;   // the start-up guess is not in every page's set: its miss says nothing, the page's own first example follows
+    $("sheetinfo").textContent = "Could not load the example " + ex.name;
   };
   img.src = "examples/" + ex.file;
 }
@@ -458,6 +463,117 @@ function buildExamples(list) {
     b.appendChild(im);
     b.addEventListener("click", function () { loadExample(ex); });
     box.appendChild(b);
+  });
+}
+
+/* ---------- frames to a sheet: several images, or the frames of an animated file ---------- */
+var opening = 0;   // counts what the visitor opened: a slow file never replaces a later one
+var MAX_SIDE = 16384, MAX_AREA = 1e8;   // what browsers draw in one canvas, with some room
+function sheetOf(n, w, h) {
+  var cols = Math.ceil(Math.sqrt(n));
+  while (cols > 1 && cols * w > MAX_SIDE) cols--;
+  var rows = Math.ceil(n / cols);
+  if (cols * w > MAX_SIDE || rows * h > MAX_SIDE || cols * w * rows * h > MAX_AREA)
+    throw new Error(n + " frames of " + w + " x " + h + " px do not fit in one sheet. Use fewer or smaller frames.");
+  var c = document.createElement("canvas"); c.width = cols * w; c.height = rows * h;
+  return { canvas: c, ctx: c.getContext("2d"), cols: cols, rows: rows };
+}
+function byName(a, b) { return a.name.localeCompare(b.name, "en", { numeric: true }); }   // frame_2 before frame_10
+function readImage(file) {
+  return new Promise(function (ok, no) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () { URL.revokeObjectURL(url); ok(img); };
+    img.onerror = function () { URL.revokeObjectURL(url); no(new Error(file.name + " is not an image the browser can read.")); };
+    img.src = url;
+  });
+}
+function loadFrames(files) {
+  var mine = ++opening, list = files.slice().sort(byName);
+  status("Reading " + list.length + " images");
+  return Promise.all(list.map(readImage)).then(function (imgs) {
+    if (mine !== opening) return;
+    var w = 0, h = 0, mixed = false;
+    imgs.forEach(function (im) {
+      mixed = mixed || (w > 0 && (im.naturalWidth !== w || im.naturalHeight !== h));
+      w = Math.max(w, im.naturalWidth); h = Math.max(h, im.naturalHeight);
+    });
+    var s = sheetOf(imgs.length, w, h);
+    imgs.forEach(function (im, i) {
+      s.ctx.drawImage(im, (i % s.cols) * w + Math.floor((w - im.naturalWidth) / 2), Math.floor(i / s.cols) * h + Math.floor((h - im.naturalHeight) / 2));
+    });
+    markExample(null);
+    var stem = list[0].name.replace(/\.[a-z0-9]+$/i, "").replace(/[ _.(-]*\d+\)?$/, "") || "frames";
+    setSheet(s.canvas, stem, { columns: s.cols, rows: s.rows, frames: imgs.length, fps: S.fps, loop: S.mode !== "once",
+      built: imgs.length + " images, in the order of their names, put in a sheet of " + s.cols + " columns x " + s.rows + " rows, cells of " + w + " x " + h + " px." +
+        (mixed ? " They have different sizes: the smaller ones are centred." : "") });
+  }).catch(function (e) { if (mine === opening) status(e.message); });
+}
+// GIF, animated PNG and animated WebP. Resolves to false when the file holds one picture.
+function loadAnimated(file) {
+  if (!window.ImageDecoder) return Promise.resolve(false);
+  var mine = ++opening, dec = null;
+  return file.arrayBuffer().then(function (buf) {
+    dec = new ImageDecoder({ data: buf, type: file.type, preferAnimation: true });
+    return dec.tracks.ready;
+  }).then(function () { return dec.completed; }).then(function () {
+    var track = dec.tracks.selectedTrack, n = track ? track.frameCount : 1;
+    if (n < 2) return false;
+    var s = null, w = 0, h = 0, time = 0, uneven = false, firstTime = 0;
+    status("Reading " + n + " frames");
+    function next(i) {
+      if (mine !== opening) return true;   // something else was opened meanwhile
+      if (i === n) {
+        var fps = time > 0 ? clampInt(Math.round(n * 1e6 / time), 1, 120, 24) : 24;
+        markExample(null);
+        setSheet(s.canvas, file.name, { columns: s.cols, rows: s.rows, frames: n, fps: fps, loop: track.repetitionCount !== 0,
+          built: n + " frames read from " + file.name + ", put in a sheet of " + s.cols + " columns x " + s.rows + " rows, cells of " + w + " x " + h + " px." +
+            (uneven ? " Its frames last different times: " + fps + " FPS is their average." : "") });
+        return true;
+      }
+      return dec.decode({ frameIndex: i }).then(function (r) {
+        var im = r.image;
+        if (!s) {
+          w = im.displayWidth; h = im.displayHeight; firstTime = im.duration || 0;
+          try { s = sheetOf(n, w, h); } catch (e) { im.close(); throw e; }
+        }
+        s.ctx.drawImage(im, (i % s.cols) * w, Math.floor(i / s.cols) * h);
+        uneven = uneven || Math.abs((im.duration || 0) - firstTime) > 11000;   // a GIF counts in hundredths of a second
+        time += im.duration || 0;
+        im.close();
+        return next(i + 1);
+      });
+    }
+    return next(0);
+  }).catch(function (e) {
+    if (mine !== opening) return true;
+    if (/do not fit/.test(e.message)) { status(e.message); return true; }
+    return false;
+  }).then(function (done) { if (dec) dec.close(); return done; });
+}
+function imagesOf(files) { return Array.prototype.filter.call(files || [], function (f) { return /^image\//.test(f.type); }); }
+function openFiles(files) {
+  var list = imagesOf(files);
+  if (!list.length) return Promise.resolve();
+  if (list.length > 1) return loadFrames(list);
+  var f = list[0];
+  if (!/^image\/(gif|webp|png|apng)$/.test(f.type)) { loadBlob(f, f.name); return Promise.resolve(); }
+  return isAnimated(f).then(function (yes) {
+    if (!yes) { loadBlob(f, f.name); return; }
+    return loadAnimated(f).then(function (done) {
+      if (done) return;
+      loadBlob(f, f.name);
+      if (!window.ImageDecoder) setTimeout(function () { status("This browser shows only the first frame of an animated file. Chrome, Edge and recent Firefox read them all."); }, 400);
+    });
+  });
+}
+// a still PNG or WebP goes the short way: the mark of an animation sits in the first bytes
+function isAnimated(f) {
+  if (f.type === "image/gif") return Promise.resolve(true);
+  return f.slice(0, 65536).arrayBuffer().then(function (buf) {
+    var b = new Uint8Array(buf), mark = f.type === "image/webp" ? "ANIM" : "acTL";
+    for (var i = 0; i + 3 < b.length; i++)
+      if (b[i] === mark.charCodeAt(0) && b[i + 1] === mark.charCodeAt(1) && b[i + 2] === mark.charCodeAt(2) && b[i + 3] === mark.charCodeAt(3)) return true;
+    return false;
   });
 }
 function firstImage(files) {
@@ -518,7 +634,8 @@ function cellY(index) { return gapped() ? S.my + Math.floor(index / S.cols) * (c
 function resize() {
   var r = $("viewport").getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   var w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
-  if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
+  // drawn at once: a canvas that changes size is emptied, and the next frame comes too late (18/12: one black frame)
+  if (view.width !== w || view.height !== h) { view.width = w; view.height = h; draw(); }
   dirty = true;
 }
 function drawBackground(ctx, W, H) {
@@ -792,6 +909,58 @@ function save(blob, name) {
   setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
 }
 function baseName() { return (S.name || "flipbook").replace(/\.[a-z0-9]+$/i, "").replace(/[^a-z0-9_-]+/gi, "_").toLowerCase() || "flipbook"; }
+/* a ZIP with no compression: PNG files are compressed already */
+var CRC = (function () {
+  var t = new Uint32Array(256);
+  for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {   // [{name, bytes}]
+  var parts = [], dir = new Bytes(), at = 0;
+  function u32(o, v) { o.u16(v & 65535); o.u16(v >>> 16); }
+  function common(o, f, crc) {   // the fields both headers share, from the version needed to the length of the name
+    o.u16(20); o.u16(0); o.u16(0); o.u16(0); o.u16(33);   // stored, 1 January 1980
+    u32(o, crc); u32(o, f.bytes.length); u32(o, f.bytes.length); o.u16(f.name.length); o.u16(0);
+  }
+  files.forEach(function (f) {
+    var crc = crc32(f.bytes), h = new Bytes();
+    u32(h, 0x04034b50); common(h, f, crc); h.str(f.name);
+    u32(dir, 0x02014b50); dir.u16(20); common(dir, f, crc); dir.u16(0); dir.u16(0); dir.u16(0); u32(dir, 0); u32(dir, at); dir.str(f.name);
+    var head = h.done(); parts.push(head, f.bytes); at += head.length + f.bytes.length;
+  });
+  var d = dir.done(), e = new Bytes();
+  u32(e, 0x06054b50); e.u16(0); e.u16(0); e.u16(files.length); e.u16(files.length); u32(e, d.length); u32(e, at); e.u16(0);
+  parts.push(d, e.done());
+  return new Blob(parts, { type: "application/zip" });
+}
+function framePng(index) {
+  return new Promise(function (ok, no) {
+    frameCanvas(index, 1, false).toBlob(function (b) { if (b) b.arrayBuffer().then(function (a) { ok(new Uint8Array(a)); }, no); else no(new Error("a frame could not be written")); }, "image/png");
+  });
+}
+function framesZip() {
+  var out = [], n = S.count, first = S.first, stem = baseName(), pad = Math.max(3, String(n - 1).length);
+  function next(i) {
+    if (i === n) return makeZip(out);
+    return framePng(first + i).then(function (bytes) {
+      out.push({ name: stem + "_" + String(i).padStart(pad, "0") + ".png", bytes: bytes });
+      return next(i + 1);
+    });
+  }
+  return next(0);
+}
+function exportZip() {
+  guarded(function () {
+    var n = S.count, name = baseName(), loads = S.loads;
+    status("Writing " + n + " frames"); $("btn-zip").disabled = true;
+    S.sheet.getContext("2d").getImageData(0, 0, 1, 1);   // throws here when the browser locks the picture
+    framesZip().then(function (z) {
+      if (loads !== S.loads) { status("Another sheet was opened: press the button again."); return; }
+      save(z, name + "_frames.zip"); status("ZIP saved: " + n + " PNG files, " + kb(z.size) + ".");
+    }, function (e) { status("Export failed: " + e.message); }).then(function () { $("btn-zip").disabled = false; });
+  });
+}
 function guarded(fn) {
   if (!S.sheet) { status("Open a sheet first."); return; }
   try { fn(); }
@@ -1178,7 +1347,7 @@ $("btn-bg").addEventListener("click", function () { $("bgfile").click(); });
 $("bgfile").addEventListener("change", function () { var f = firstImage(this.files); if (f) loadBackground(f); this.value = ""; });
 $("onion").addEventListener("change", function () { S.onion = this.checked; dirty = true; });
 $("btn-open").addEventListener("click", function () { $("file").click(); });
-$("file").addEventListener("change", function () { var f = firstImage(this.files); if (f) loadBlob(f, f.name); this.value = ""; });
+$("file").addEventListener("change", function () { openFiles(Array.prototype.slice.call(this.files)); this.value = ""; });
 $("btn-play").addEventListener("click", togglePlay);
 $("btn-prev").addEventListener("click", function () { step(-1); });
 $("btn-next").addEventListener("click", function () { step(1); });
@@ -1186,6 +1355,7 @@ $("scrub").addEventListener("input", function () { if (!S.sheet) return; S.playi
 $("btn-gif").addEventListener("click", exportGif);
 $("btn-png").addEventListener("click", exportPng);
 $("btn-sheet").addEventListener("click", exportSheet);
+$("btn-zip").addEventListener("click", exportZip);
 $("snip").addEventListener("change", updateCode);
 ["d-export", "d-code"].forEach(function (id) {
   // a group opened low in the panel comes into view, so its controls are not left under the fold
@@ -1225,7 +1395,10 @@ document.addEventListener("paste", function (e) {
       if (it.kind === "file" && /^image\//.test(it.type)) { f = it.getAsFile(); break; }
     }
   }
-  if (f) { e.preventDefault(); loadBlob(f, f.name && f.name !== "image.png" ? f.name : "pasted image"); }
+  if (!f) return;
+  e.preventDefault();
+  if (imagesOf(e.clipboardData.files).length > 1 || f.type === "image/gif") openFiles(e.clipboardData.files);
+  else loadBlob(f, f.name && f.name !== "image.png" ? f.name : "pasted image");
 });
 function inBgDrop(e) { return !!(e.target && e.target.closest && e.target.closest("#bgdrop")); }
 window.addEventListener("dragover", function (e) {
@@ -1239,7 +1412,7 @@ window.addEventListener("drop", function (e) {
   $("bgdrop").classList.remove("drop"); $("viewport").classList.remove("drop");
   var f = e.dataTransfer ? firstImage(e.dataTransfer.files) : null;
   if (!f) { if (S.sheet) status("Drop an image file (PNG, WebP, JPEG, GIF)."); else $("sheetinfo").textContent = "Drop an image file (PNG, WebP, JPEG, GIF)."; return; }
-  if (inBgDrop(e)) loadBackground(f); else loadBlob(f, f.name);
+  if (inBgDrop(e)) loadBackground(f); else openFiles(e.dataTransfer.files);
 });
 if (window.ResizeObserver) new ResizeObserver(resize).observe($("viewport"));
 window.addEventListener("resize", resize);
@@ -1257,7 +1430,7 @@ if (window.innerHeight >= 1000 && window.innerWidth > 900) $("d-export").open = 
 resize(); updateCode();
 requestAnimationFrame(tick);
 
-window.FlipbookPlayer = { state: S, detectGrid: detectGrid, makeGif: makeGif, makeRepack: makeRepack, snippets: snippets, loadBlob: loadBlob, redraw: function () { draw(); updateTransport(); }, gifOpts: gifOpts };
+window.FlipbookPlayer = { state: S, detectGrid: detectGrid, makeGif: makeGif, makeRepack: makeRepack, snippets: snippets, loadBlob: loadBlob, openFiles: openFiles, framesZip: framesZip, redraw: function () { draw(); updateTransport(); }, gifOpts: gifOpts };
 })();
 </script>
 </body>
