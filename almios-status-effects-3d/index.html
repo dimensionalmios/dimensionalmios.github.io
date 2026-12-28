@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Status Effects 3D | Dimension Almios docs</title><meta name="description" content="Status effects for any 3D character in Godot 4.3 and later: burn, freeze, poison, petrify, electric, curse, heal, shield, stun, charm, sleep, haste, rage, and the flash..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-status-effects-3d/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Status Effects 3D | Dimension Almios docs"><meta property="og:description" content="Status effects for any 3D character in Godot 4.3 and later: burn, freeze, poison, petrify, electric, curse, heal, shield, stun, charm, sleep, haste, rage, and the flash..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-status-effects-3d.jpg" width="630" height="500" alt="Cover of Status Effects 3D"><div><span class="tag">Paid pack</span><h1>Status Effects 3D</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-status-effects-3d">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Status effects for any 3D character in Godot 4.3 and later: burn, freeze, poison, petrify,
+electric, curse, heal, shield, stun, charm, sleep, haste, rage, and the flash of a hit. One
+node, one line of code. Your models, their materials and their UVs stay as they are. Tested on
+Godot 4.3 and 4.7 with the Forward+, Mobile and Compatibility renderers, and in a Web export.</p>
+<h2 id="install">Install</h2>
+<p>Copy <code>addons/almios_status_effects_3d</code> into your project. There is no plugin to enable:
+<code>StatusFX3D</code> appears in the Add Node dialog. The demo is <code>demo/status_demo.tscn</code>.</p>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>Add a <code>StatusFX3D</code> node under your character, next to its meshes or its skeleton.</li>
+<li>Call it:</li>
+</ol>
+<pre><code class="language-gdscript">@onready var fx: StatusFX3D = $StatusFX3D
+
+func set_on_fire() -&gt; void:
+    fx.apply(&amp;&quot;burn&quot;, 4.0)     # four seconds; leave the number out and it stays
+</code></pre>
+<p><code>fx.clear()</code> fades the state out. From code only, with no node in the scene:</p>
+<pre><code class="language-gdscript">var fx := StatusFX3D.new()
+add_child(fx)
+fx.apply(&amp;&quot;shield&quot;)
+</code></pre>
+<h2 id="the-states">The states</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What you see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>burn</code></td>
+<td>flames that climb the body, charred patches, embers</td>
+</tr>
+<tr>
+<td><code>freeze</code></td>
+<td>plates of clear ice with frost, growing from the feet; the pose is held</td>
+</tr>
+<tr>
+<td><code>poison</code></td>
+<td>a green that seeps over the body, bubbles</td>
+</tr>
+<tr>
+<td><code>petrify</code></td>
+<td>stone plates with cracks, growing from the feet; the pose is held</td>
+</tr>
+<tr>
+<td><code>electric</code></td>
+<td>arcs that jump over the body, sparks</td>
+</tr>
+<tr>
+<td><code>curse</code></td>
+<td>a violet shadow that crawls up, dark smoke</td>
+</tr>
+<tr>
+<td><code>heal</code></td>
+<td>a soft light that breathes, rising streaks and crosses</td>
+</tr>
+<tr>
+<td><code>shield</code></td>
+<td>a clear bubble, with rings of light that run over it</td>
+</tr>
+<tr>
+<td><code>stun</code></td>
+<td>three stars that circle over the head</td>
+</tr>
+<tr>
+<td><code>charm</code></td>
+<td>hearts over the head, a light that beats</td>
+</tr>
+<tr>
+<td><code>sleep</code></td>
+<td>the Z of sleep, the body dims</td>
+</tr>
+<tr>
+<td><code>haste</code></td>
+<td>ribbons of wind around the body, chevrons</td>
+</tr>
+<tr>
+<td><code>rage</code></td>
+<td>a dark body with a hot outline, the sign of anger over the head</td>
+</tr>
+<tr>
+<td><code>hit_flash</code></td>
+<td>the whole body lit for an instant</td>
+</tr>
+</tbody>
+</table>
+<p><code>burn</code> to <code>rage</code> replace each other. The hit lies over them, so an enemy on fire can be struck
+and goes on burning:</p>
+<pre><code class="language-gdscript">func take_damage() -&gt; void:
+    fx.flash()                          # white, 0.2 s
+    fx.flash(Color.ORANGE_RED, 0.3)     # or your own
+</code></pre>
+<p>For two lasting states at once (poison and curse), put two <code>StatusFX3D</code> nodes under the character.</p>
+<h2 id="it-fits-your-character">It fits your character</h2>
+<ul>
+<li><strong>Any size.</strong> The node measures the model, and everything follows: a rat, a hero, a giant, a
+  model made in centimetres. When a raised sword or wide wings make it measure too big, set
+  <code>body_size</code> to the size of the body in metres.</li>
+<li><strong>Skeletons.</strong> The flames leave from where the arms are now, the stars follow the head (the
+  first bone with "head" in its name, or the one you give in <code>head_bone</code>), and the ice and the
+  stone stay on the skin while the character moves.</li>
+<li><strong>Several meshes.</strong> Armour, hair and weapons are covered too, also a sword that hangs from a
+  <code>BoneAttachment3D</code>. After you swap a weapon, call <code>fx.refresh()</code>: the state that shows goes on.</li>
+<li><strong>The pose is held.</strong> Freeze and petrify stop every <code>AnimationPlayer</code> and <code>AnimationTree</code> of the
+  character where it is, root motion included, and let it go on from there. Turn it off with <code>hold_pose</code>.</li>
+<li><strong>An outline or another overlay</strong> already on the meshes stays, drawn with the effect, and is
+  given back untouched. An overlay your game sets during a state is kept too.</li>
+</ul>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>target</code></td>
+<td>the character, when the node is not under it</td>
+</tr>
+<tr>
+<td><code>fade_time</code></td>
+<td>seconds to fade in and out (0.3)</td>
+</tr>
+<tr>
+<td><code>hold_pose</code></td>
+<td>freeze and petrify stop the character's animation, then let it go on (on)</td>
+</tr>
+<tr>
+<td><code>state_colors</code></td>
+<td>your colour for a state, its shapes and its ring: <code>{&amp;"burn": Color.DODGER_BLUE}</code></td>
+</tr>
+<tr>
+<td><code>coat</code></td>
+<td>strength of the effect drawn on the body, 0 to 1</td>
+</tr>
+<tr>
+<td><code>shapes</code>, <code>ring</code></td>
+<td>the shapes around the body, the ring on the ground: on or off</td>
+</tr>
+<tr>
+<td><code>size_scale</code></td>
+<td>size of the shapes, over the one found from the model</td>
+</tr>
+<tr>
+<td><code>head_bone</code>, <code>body_size</code></td>
+<td>see above</td>
+</tr>
+<tr>
+<td><code>light_energy</code></td>
+<td>a lamp in the colour of the state; 0, the default, means no lamp</td>
+</tr>
+<tr>
+<td><code>light_mask</code></td>
+<td>the render layers that lamp lights</td>
+</tr>
+<tr>
+<td><code>sounds_dir</code>, <code>volume_db</code>, <code>bus</code></td>
+<td>the sounds; empty the folder to stay silent</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-gdscript">fx.state_colors = {&amp;&quot;burn&quot;: Color(0.2, 0.45, 1.0)}   # blue fire
+fx.apply(&amp;&quot;burn&quot;)
+</code></pre>
+<p>Signals: <code>state_started(state)</code> and <code>state_ended(state)</code>. <code>current()</code> gives the state that
+shows, <code>states()</code> all the names.</p>
+<h2 id="sounds">Sounds</h2>
+<p>Fourteen WAV files in <code>addons/almios_status_effects_3d/sounds</code>, one for each state, played from the
+character (<code>AudioStreamPlayer3D</code>). The lasting ones loop with no seam. To use yours, put files
+with the same names in a folder and give it to <code>sounds_dir</code>.</p>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>One state is one more pass over the character's pixels. See Cost.</li>
+<li>The first time a model with a skeleton gets the node, its mesh is copied once with the rest
+  position of each vertex, which is what keeps the ice on the skin. Every character that uses
+  the mesh shares the copy. A mesh with blend shapes is left alone: the pattern then slides a
+  little over the parts that bend.</li>
+<li>A mesh that must stay out of it (a health bar, a selection ring): put it in the group
+  <code>no_status_fx</code>. A mesh whose materials are all billboards is left out by itself.</li>
+<li>A mesh that mixes solid surfaces and cut-out ones (hair cards on a solid head): the coat follows
+  the cut-out texture on a mesh with a skeleton, when its cut-out surfaces share one texture. Without
+  a skeleton, or with blend shapes, the coat covers the whole cards.</li>
+<li>The coat goes on <code>MeshInstance3D</code> nodes. CSG shapes, a <code>MultiMesh</code> or a <code>Sprite3D</code> do not get it;
+  the shapes and the ring still show around them, once you give their size in <code>body_size</code>.</li>
+<li>The light of the flames is added to the picture. With <code>glow</code> on in your <code>Environment</code> they
+  shine more; it is not needed.</li>
+</ul>
+<h2 id="cost">Cost</h2>
+<p>GPU time added by one state worn by 12 knights at once, 1920x1080, Godot 4.7, on an
+RTX 4070 Ti at its full clock:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Forward+</th>
+<th>Compatibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stun</code></td>
+<td>0.01 ms</td>
+<td>under 0.01 ms</td>
+</tr>
+<tr>
+<td><code>shield</code></td>
+<td>0.03</td>
+<td>0.02</td>
+</tr>
+<tr>
+<td><code>burn</code>, <code>poison</code>, <code>curse</code>, <code>heal</code>, <code>charm</code>, <code>sleep</code>, <code>haste</code>, <code>rage</code>, <code>electric</code></td>
+<td>0.03 to 0.05</td>
+<td>0.03 to 0.04</td>
+</tr>
+<tr>
+<td><code>freeze</code>, <code>petrify</code></td>
+<td>0.08</td>
+<td>0.08 to 0.09</td>
+</tr>
+</tbody>
+</table>
+<p>Script: 20 burning golems take 0.18 ms of CPU a frame (Ryzen 9 7950X); a character with no
+state takes nothing. The first character of a kind reads its mesh once: 27 ms in all for our
+golem (3 500 vertices), about 2 ms for each one after it. Spawn one during your loading
+screen and call <code>apply()</code> on it if you want no hitch in play.</p>
+<h2 id="licence">Licence</h2>
+<p>Use it in as many games as you like, commercial ones included. You may not resell the pack
+itself. See <code>LICENSE.txt</code>.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
