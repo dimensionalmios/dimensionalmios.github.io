@@ -81,7 +81,7 @@ footer a { color: var(--accent); }
 <body data-start="motion">
 <header>
   <h1>Motion vector <span>generator</span></h1>
-  <div class="tag">Makes the motion vectors of any sprite sheet, for smooth slow motion. Drop a sheet, then Make motion sheet. Nothing is uploaded.</div>
+  <div class="tag">Makes the motion vectors of any sprite sheet, for smooth slow motion. Drop a sheet, then Make motion sheet. Nothing is uploaded. <a href='#about' style='color:var(--accent)'>How it works</a></div>
 </header>
 <main>
   <section id="stage" aria-label="Preview">
@@ -1930,5 +1930,40 @@ requestAnimationFrame(tick);
 window.FlipbookPlayer = { state: S, detectGrid: detectGrid, makeGif: makeGif, makeRepack: makeRepack, snippets: snippets, loadBlob: loadBlob, openFiles: openFiles, framesZip: framesZip, redraw: function () { draw(); updateTransport(); }, gifOpts: gifOpts, motion: function () { return moOk() ? MO : null; } };
 })();
 </script>
+<style>
+body{position:relative}
+#about{position:absolute;top:100%;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);font-size:16px;line-height:1.6}
+#about div{max-width:820px;margin:0 auto;padding:18px 20px 60px}
+#about h2{color:#fff;font-size:21px;margin:30px 0 8px}#about a{color:var(--accent)}
+#about pre{background:#0f131c;border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:14px}
+</style>
+<section id="about"><div>
+<h2>What is a motion vector sheet?</h2>
+<p>A sprite sheet has few frames, often 16 to 64. Slowed down, each one stays on screen too long and the animation jumps. A plain fade between two frames shows both at once, like a ghost.</p>
+<p>A motion vector sheet is a second texture on the same grid. For each pixel, it says where that pixel goes between a frame and the next one. A shader moves the two frames towards each other, then blends them, and an explosion in slow motion swells instead of jumping.</p>
+<h2>The PNG you save</h2>
+<ul>
+<li>Same columns and rows as your sheet, with frames of 160 px at most (a 256 px frame gives 128 px).</li>
+<li>Red is a move to the right, green a move down, or up if you choose it above. 128 is no move.</li>
+<li>The largest move is 0.125 of a frame, each way.</li>
+<li>In a loop the last frame points to the first one. In a one shot the last frame does not move.</li>
+<li>Import it as plain data: sRGB off, no compression that changes the colours.</li>
+</ul>
+<h2>The formula, for a shader of your own</h2>
+<pre>m      = motion sheet, frame k, at uv
+move   = (m.rg * 255 - 128) / 127 * 0.125        (1 is the width of a frame)
+a      = sheet, frame k,     at uv - move * t
+b      = sheet, frame k + 1, at uv + move * (1 - t)
+colour = mix(a, b, t)                             (colours multiplied by their alpha)</pre>
+<p>Here t goes from 0 to 1 between the two frames, uv runs from 0 to 1 inside a frame and starts at its top left corner.</p>
+<h2>Godot 4, Unity and engines without shaders</h2>
+<p><strong>Godot 4:</strong> the tool writes the shader and the script for your sheet, filled with its grid. We compiled and ran them on Godot 4.3 and 4.7.</p>
+<p><strong>Unity:</strong> the VFX Graph has this blend ready: UV Mode Flipbook Motion Blend, with a Motion Vector Scale of 0.125 and the green of the PNG saved as a move up. This comes from its documentation and source; we have not tried it in Unity itself.</p>
+<p><strong>No shader:</strong> ask for more frames instead. You get a normal sheet with 2, 3 or 4 times as many frames, the new ones drawn with the same motion.</p>
+<h2>When it helps, and when it does not</h2>
+<p>It follows shapes that move: smoke, fire, bubbles, debris, rings. It cannot follow what changes without moving, like a flash or an electric arc, nor something that crosses a big part of the frame at once, like a sword slash. The tool tells you which case you are in: it takes a frame out, rebuilds it from its neighbours, and says how much closer it gets than a plain fade.</p>
+<h2>Your files</h2>
+<p>Everything runs in this page and nothing is uploaded. The motion sheet comes from your own sheet: use it in any project, commercial games included. The same tool also plays sheets, makes them from a GIF and turns them into pixel art: <a href="https://dimensionalmios.itch.io/almios-free-flipbook-player">Flipbook Player</a>.</p>
+</div></section>
 </body>
 </html>
