@@ -105,7 +105,9 @@ func _on_settled(state: StringName) -&gt; void:
   with <code>sea_to</code>, <code>freeze_to</code> and <code>heat_to(amount, seconds)</code>. Each emits
   <code>transition_finished(state)</code> when it ends (<code>&amp;"sea"</code>, <code>&amp;"freeze"</code> or <code>&amp;"heat"</code>), and
   two can run at once (a sea that freezes while it calms); a transition cut short by a
-  new call on the same state does not emit. Setting the state directly (a level reset)
+  new call on the same state does not emit. Call them once, when the change starts:
+  called in every frame (an <code>if</code> in <code>_process</code>), each call starts over and the water
+  hardly changes. Setting the state directly (a level reset)
   stops its transition, which then emits at once. Set <code>sea</code>, <code>freeze</code>, <code>heat</code> and <code>rain</code>
   on the node, not on the material: the node writes its values there. <code>splash(global_position, strength)</code> takes up
   to 8 impacts at a time (the faintest gives way); <code>impact_life</code> sets how long they are
@@ -164,7 +166,8 @@ func _on_settled(state: StringName) -&gt; void:
   the screen it needs by itself, only of the part its mirror can read (ten small ponds
   do not copy the whole screen ten times), and no copy at all while <code>reflection</code> is 0,
   the pond is seen from straight above, it is all lava, or it is frozen all over with no
-  inflow.</li>
+  inflow. While another viewport shows the same world (split screen, a minimap: a SubViewport
+  given the same <code>world_2d</code>), it copies the whole screen in each, by itself.</li>
 <li>The node keeps its own clock: it pauses with the game and follows <code>Engine.time_scale</code>.</li>
 <li>Cost, measured with 10 surfaces of 480 x 480 on an RTX 4070 Ti (best of 4 runs, the
   card was shared with a desktop), Forward+ / Compatibility: calm water 0.25 / 0.33 ms,
@@ -208,7 +211,9 @@ grid.size = $Waterfall.size
 add_child(grid)             # after the waterfall in the tree
 </code></pre>
 <p><code>grid_offset</code> moves its grid to line it up with your sprites. Each one copies the part of
-the screen under its rect, so ten small ones do not copy the whole screen ten times.</p>
+the screen under its rect, so ten small ones do not copy the whole screen ten times. It
+copies the whole screen while a second viewport shows it, and while it moves with physics
+interpolation on.</p>
 <ul>
 <li>The grid redraws what is on the screen, already lit and tinted: it keeps the darkening
   of a <code>modulate</code> or a CanvasModulate and the lights as they are, and its own <code>modulate</code>
@@ -346,6 +351,8 @@ modify freely. Do not resell or redistribute the pack itself.</p>
 Combat FX, Aura &amp; Ambient FX, Water &amp; Liquids FX, Retro Display FX, Magic Circle FX,
 Scene Transition FX and the Game Feel Kit. Try them live in the browser player on the
 free 2D FX Essentials page, and follow for new packs.</p>
+<p>15 Dimension Almios packs for Godot 4 in one purchase, the Complete Collection:
+https://dimensionalmios.itch.io/almios-complete-collection</p>
 <h2 id="a-rating-helps">A rating helps</h2>
 <p>If this pack helped your game, a rating on its itch.io page helps other developers find it:
 https://dimensionalmios.itch.io/almios-water-liquids-fx</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

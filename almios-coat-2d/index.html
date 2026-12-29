@@ -130,12 +130,16 @@ $CoatWeather.snow_in(20.0)
   a layer drawn over it by itself, and back when that material is cleared. So a petrified
   golem can still get snow. Any other CanvasItem with a material of its own is left alone
   (a warning says so); <code>refresh()</code> puts the coat back once it is cleared.</li>
+<li>A sprite with <code>use_parent_material</code> on (an arm of a cut-out character) is coated on that
+  layer too. When its parent wears a coat, it is drawn with the parent's coat; a Coat2D of its
+  own adds only its sprouts there. Turn <code>use_parent_material</code> off to give the arm its own coat.</li>
 <li>Two coats on one sprite work too (moss, then snow on it): add both as children; the
   second one is drawn over the first.</li>
 <li>The coat follows the sprite's picture, not what another shader does to its shape: when an
   effect makes the sprite vanish (a dissolve, an invisibility), <code>melt()</code> the coat with it.</li>
 <li>A tween from <code>grow()</code>, <code>melt()</code> or <code>snow_in()</code> is replaced by the next call: <code>await</code> the
-  latest one only.</li>
+  latest one only. Call them once, when the change starts: called in every frame (an <code>if</code> in
+  <code>_process</code>), each call starts over and the coat hardly moves.</li>
 <li>Sprite sheets: leave at least <code>thickness_px</code> of empty space between frames (most
   packers add 2 px; raise the padding), or the coat of one frame reads its neighbour.</li>
 <li><code>from_direction</code> is on screen: a rotated sprite still gets its snow from the sky.</li>
@@ -150,6 +154,9 @@ $CoatWeather.snow_in(20.0)
   Sprouts on those 40 sprites: about 0.25 ms of script time a frame.</li>
 <li>Works in Forward+, Mobile and Compatibility, Godot 4.3 and later (tested on 4.3 and 4.7).</li>
 </ul>
+<h2 id="more-from-dimension-almios">More from Dimension Almios</h2>
+<p>15 Dimension Almios packs for Godot 4 in one purchase, the Complete Collection:
+https://dimensionalmios.itch.io/almios-complete-collection</p>
 <h2 id="a-rating-helps">A rating helps</h2>
 <p>If this pack helped your game, a rating on its itch.io page helps other developers find it:
 https://dimensionalmios.itch.io/almios-coat-2d</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

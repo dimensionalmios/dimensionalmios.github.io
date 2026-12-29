@@ -225,7 +225,8 @@ var file := FileAccess.open(&quot;user://marks.save&quot;, FileAccess.WRITE)
 file.store_var(state)                 # store_var or var_to_bytes, not JSON (Vector2, Color)
 file.close()
 
-$Marks.load_state(FileAccess.open(&quot;user://marks.save&quot;, FileAccess.READ).get_var())
+if FileAccess.file_exists(&quot;user://marks.save&quot;):      # (not there on the first run)
+    $Marks.load_state(FileAccess.open(&quot;user://marks.save&quot;, FileAccess.READ).get_var())
 </code></pre>
 <p><code>load_state()</code> needs the same backend, <code>tile_size</code> and <code>resolution</code> (it warns and
 does nothing otherwise).
@@ -242,9 +243,11 @@ $Marks3D.stamp(SurfaceMarks2D.Brush.SCORCH, hit_pos, hit_normal, 2.5, Color(0.04
 <p>The 3D emitters work like the 2D ones (they take the layer as <code>marks</code>; ground rays
 reach <code>reach</code> metres and hit <code>ground_mask</code>):
 - <strong>FootprintEmitter3D</strong> under a character: left and right prints on the ground below
-  it, following slopes and stopping in the air; red after walking through blood.
+  it, following slopes; red after walking through blood. The ground is looked for up to <code>reach</code>
+  (1.5 m) below this node, so a small jump still leaves prints: put the node at the feet and set
+  <code>reach</code> to 0.3 to stop them as soon as the feet leave the ground.
 - <strong>TrackEmitter3D</strong> under a vehicle: one continuous ribbon per wheel (<code>wheels</code>, in
-  this node's space), laid on the ground and following bumps, broken when the wheel
+  this node's space; the ground must be less than <code>reach</code>, 0.35 m, below them), laid on the ground and following bumps, broken when the wheel
   leaves the ground, darker when the vehicle slides (skid marks), coloured for
   <code>wet_length</code> metres after rolling through a wet mark. The ribbons are not decals:
   each wheel keeps <code>max_points</code> points, one every <code>spacing</code> metres (1024 x 0.15 m,
@@ -260,7 +263,7 @@ reach <code>reach</code> metres and hit <code>ground_mask</code>):
 <p><code>stamp()</code> returns an id that <code>grow(id, size, seconds)</code> uses to spread a mark, and
 <code>wet_at(position)</code> and the signal <code>stamped(brush, position)</code> work as in 2D. Also:
 <code>clear()</code>, <code>erase_at(position, radius)</code> (marks made in game; painted ones stay),
-<code>get_count()</code> (marks on screen), <code>SurfaceMarks3D.find_layer(node)</code> and
+<code>get_count()</code> (marks on screen), <code>SurfaceMarks3D.find_layer(node)</code> (when you need it, not in <code>_ready</code>) and
 <code>SurfaceMarks3D.angle_along(normal, direction)</code> (the angle that points a brush along a
 direction on a surface, for your own <code>stamp()</code> calls).</p>
 <p>The marks are kept in a ring of <code>max_marks</code> (the oldest is reused). They dry
@@ -381,8 +384,13 @@ it moves.</p>
 <p>A 3D shooter:</p>
 <pre><code class="language-gdscript">var hit = $Marks3D.stamp_ray(muzzle, muzzle + aim * 80.0, SurfaceMarks2D.Brush.CRACK, 0.25, Color(0.1, 0.1, 0.1))
 if enemy_hit:
-    $Splatter3D.splat(enemy.global_position, aim)
+    $Splatter3D.splat(enemy.global_position + Vector3.UP * 0.8, aim)   # chest height, for an origin at the feet
 </code></pre>
+<p>With a level aim the splash falls by a third of its <code>reach</code>: 1 m with the default 3. Give it a
+point less than 0.9 m above the floor, or raise <code>reach</code> (4 for a point at 1.2 m), or it finds no
+floor and only a wall behind the enemy gets marked. Marks stay where they land: if the shots hit
+enemies too, take their physics layer out of the <code>ray_mask</code> of the SurfaceMarks3D, or a crack
+hangs in the air once the enemy has walked off.</p>
 <h2 id="when-something-looks-wrong">When something looks wrong</h2>
 <ul>
 <li><strong>2D marks do not show, or show over the characters.</strong> The layer draws where it sits
@@ -455,6 +463,9 @@ renderers, 2D and 3D.</p>
   and a 3D room painted in the editor, to open and paint on.</li>
 </ul>
 <p>Surface Marks FX by Dimension Almios. See LICENSE.txt.</p>
+<h2 id="more-from-dimension-almios">More from Dimension Almios</h2>
+<p>15 Dimension Almios packs for Godot 4 in one purchase, the Complete Collection:
+https://dimensionalmios.itch.io/almios-complete-collection</p>
 <h2 id="a-rating-helps">A rating helps</h2>
 <p>If this pack helped your game, a rating on its itch.io page helps other developers find it:
 https://dimensionalmios.itch.io/almios-surface-marks</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
