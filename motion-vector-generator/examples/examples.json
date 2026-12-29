@@ -1,0 +1,65 @@
+{
+ "note": "Sheets from Cartoon VFX Flipbooks Lite by Dimension Almios. See LICENSE.txt.",
+ "examples": [
+  {
+   "name": "Energy ball",
+   "file": "energy_ball_loop_magic.png",
+   "thumb": "thumb_energy_ball_loop_magic.png",
+   "columns": 6,
+   "rows": 6,
+   "frames": 36,
+   "fps": 24,
+   "loop": true
+  },
+  {
+   "name": "Fire",
+   "file": "fire_loop_fire.png",
+   "thumb": "thumb_fire_loop_fire.png",
+   "columns": 6,
+   "rows": 6,
+   "frames": 36,
+   "fps": 24,
+   "loop": true
+  },
+  {
+   "name": "Hit spark",
+   "file": "hit_spark_fire.png",
+   "thumb": "thumb_hit_spark_fire.png",
+   "columns": 6,
+   "rows": 6,
+   "frames": 36,
+   "fps": 24,
+   "loop": false
+  },
+  {
+   "name": "Shockwave",
+   "file": "shockwave_ice.png",
+   "thumb": "thumb_shockwave_ice.png",
+   "columns": 6,
+   "rows": 6,
+   "frames": 36,
+   "fps": 24,
+   "loop": false
+  },
+  {
+   "name": "Smoke puff",
+   "file": "smoke_puff_smoke.png",
+   "thumb": "thumb_smoke_puff_smoke.png",
+   "columns": 6,
+   "rows": 6,
+   "frames": 36,
+   "fps": 24,
+   "loop": false
+  },
+  {
+   "name": "Sparkles",
+   "file": "sparkle_loop_toxic.png",
+   "thumb": "thumb_sparkle_loop_toxic.png",
+   "columns": 6,
+   "rows": 6,
+   "frames": 36,
+   "fps": 24,
+   "loop": true
+  }
+ ]
+}

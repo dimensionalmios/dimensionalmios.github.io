@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flipbook motion vector generator: free, online, from any sprite sheet</title>
+<meta name="description" content="Drop a sprite sheet and get its motion vector texture as a PNG, for smooth slow motion in Godot, in Unity&#x27;s VFX Graph or in a shader of your own. See the result before you save it, or get a sheet with 2 to 4 times as many frames. Free, nothing to install, your files stay on your device.">
+<link rel="canonical" href="https://dimensionalmios.github.io/motion-vector-generator/">
+<link rel="icon" href="data:,">
+<style>
+:root { --bg: #0b0e15; --panel: #151a24; --panel2: #1c2230; --line: #2c3547; --text: #cfd6e4; --dim: #93a0b6; --accent: #f2b233; --btn: #d9862b; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; display: flex; flex-direction: column; }
+header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding: 8px 14px 6px; }
+h1 { font-size: 18px; margin: 0; color: #fff; letter-spacing: 0.2px; }
+h1 span { color: var(--accent); }
+.tag { color: var(--dim); font-size: 13px; }
+main { flex: 1; min-height: 0; display: flex; gap: 10px; padding: 0 10px; }
+#stage { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+#viewport { flex: 1; min-height: 0; position: relative; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #000; }
+#viewport.drop { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+#viewport.panning { cursor: grabbing; }
+#view { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+#empty { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--text); font-size: 16px; padding: 20px; pointer-events: none; }
+#empty b { color: var(--accent); }
+#badge, #hint { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); background: rgba(11, 14, 21, 0.78); color: var(--text); font-size: 12px; padding: 3px 7px; border-radius: 4px; pointer-events: none; }
+#hint { top: auto; bottom: 8px; }
+#transport { display: flex; align-items: center; gap: 8px; background: var(--panel); border-radius: 6px; padding: 6px 8px; }
+#scrub { flex: 1; min-width: 60px; accent-color: var(--accent); }
+#frameinfo { font-size: 13px; min-width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
+#examples { display: flex; align-items: center; gap: 8px; row-gap: 3px; flex-wrap: wrap; background: var(--panel); padding: 6px 8px; border-radius: 6px; overflow-x: auto; }
+#sheetinfo { white-space: nowrap; margin-left: auto; }
+#examples .lab { flex: none; }
+.thumb { width: 50px; height: 50px; padding: 0; border: 2px solid var(--line); border-radius: 6px; background: #0b0e15; cursor: pointer; flex: none; overflow: hidden; }
+.thumb img { width: 100%; height: 100%; display: block; }
+.thumb[aria-pressed="true"] { border-color: var(--accent); }
+.spacer { flex: 1; }
+aside { width: clamp(372px, 26vw, 520px); flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 0 4px 0 0; }
+details { background: var(--panel); border-radius: 6px; }
+summary { cursor: pointer; padding: 5px 10px; font-weight: 600; color: #fff; border-radius: 6px; }
+.group { padding: 1px 10px 6px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px 8px; }
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; grid-column: span 2; }
+.two .field { grid-column: span 3; }
+.group .wide { grid-column: 1 / -1; }
+.nw label, .nw .note { white-space: nowrap; }
+.quad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px 8px; }
+.quad .field { grid-column: auto; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+label, .lab { font-size: 12px; color: var(--dim); }
+input[type=number], select { background: #0b0e15; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font: inherit; width: 100%; height: 30px; }
+input[type=color] { width: 44px; height: 30px; padding: 1px; background: #0b0e15; border: 1px solid var(--line); border-radius: 4px; }
+input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+.check { display: flex; flex-direction: row; align-items: center; gap: 7px; }
+.check label { font-size: 13px; color: var(--text); }
+button { background: var(--btn); color: #14100a; border: 0; border-radius: 4px; padding: 6px 12px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+button:hover { filter: brightness(1.1); }
+button.ghost { background: var(--panel2); color: var(--text); border: 1px solid var(--line); font-weight: 500; }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { font-size: 12px; color: var(--dim); }
+.guess { font-size: 13px; color: var(--text); background: var(--panel2); border-left: 3px solid var(--accent); padding: 5px 8px; border-radius: 3px; }
+.sub { font-size: 12px; font-weight: 600; color: #fff; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 2px; }
+#bgdrop { border: 1px dashed var(--line); border-radius: 4px; padding: 5px 8px; }
+#bgdrop.drop { border-color: var(--accent); }
+pre { margin: 0; max-height: 300px; overflow: auto; font: 12px/1.45 ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; background: #0b0e15; color: #dfe5f0; border: 1px solid var(--line); padding: 8px; border-radius: 4px; tab-size: 4; white-space: pre; }
+#status { min-height: 18px; color: var(--accent); }
+footer { padding: 6px 14px 8px; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+footer a { color: var(--accent); }
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  main { flex-direction: column; }
+  #viewport { flex: none; height: 62vh; min-height: 280px; }
+  aside { width: auto; overflow: visible; padding: 0; }
+  #frameinfo { min-width: 0; }
+  footer { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Motion vector <span>generator</span></h1>
+  <div class="tag">Makes the motion vectors of any sprite sheet, for smooth slow motion. Drop a sheet, then Make motion sheet. Nothing is uploaded.</div>
+</header>
+<main>
+  <section id="stage" aria-label="Preview">
+    <div id="viewport" tabindex="0" aria-label="Animation preview. Space plays or pauses, left and right arrows step one frame. Mouse wheel zooms, drag pans, double click fits.">
+      <canvas id="view"></canvas>
+      <div id="empty" hidden><div><b>Drop a sprite sheet, a GIF or all your frames here</b><br>or paste with Ctrl+V, or use Open files</div></div>
+      <div id="badge" hidden></div>
+      <div id="hint" hidden>Drop a sprite sheet, a GIF or all your frames here, or Open files</div>
+    </div>
+    <div id="transport">
+      <button id="btn-play" type="button">Play</button>
+      <button id="btn-prev" type="button" class="ghost" aria-label="Previous frame">Prev</button>
+      <button id="btn-next" type="button" class="ghost" aria-label="Next frame">Next</button>
+      <label for="scrub" class="lab">Frame</label>
+      <input id="scrub" type="range" min="0" max="0" value="0" step="1">
+      <span id="frameinfo" aria-live="off">no sheet</span>
+    </div>
+    <div id="examples">
+      <button id="btn-open" type="button" title="One sheet, one GIF, or several images: these become the frames of a sheet">Open files</button>
+      <input id="file" type="file" accept="image/*" multiple hidden aria-label="Sprite sheet, GIF, or frame images">
+      <span class="lab">Examples:</span>
+      <span id="thumbs" class="row" style="flex-wrap:nowrap;gap:6px"></span>
+      <span class="spacer"></span>
+      <span class="note" id="sheetinfo"></span>
+    </div>
+  </section>
+  <aside aria-label="Controls">
+    <details open>
+      <summary>Grid</summary>
+      <div class="group">
+        <div class="guess wide" id="guess">Open a sheet: the grid is detected for you.</div>
+        <div class="field"><label for="cols">Columns</label><input id="cols" type="number" min="1" max="256" value="1"></div>
+        <div class="field"><label for="rows">Rows</label><input id="rows" type="number" min="1" max="256" value="1"></div>
+        <div class="field"><label for="count">Frame count</label><input id="count" type="number" min="1" value="1"></div>
+        <div class="field"><label for="first" title="Frames are counted from 0, the top left cell, row by row">First frame</label><input id="first" type="number" min="0" value="0"></div>
+        <div class="field"><label for="fps">FPS</label><input id="fps" type="number" min="1" max="120" value="24"></div>
+        <div class="field"><label for="mode">Play mode</label><select id="mode"><option value="loop">Loop</option><option value="once">Once</option><option value="pingpong">Ping-pong</option></select></div>
+        <div class="wide quad" title="Empty pixels around the sheet and between cells, as in a tile sheet">
+          <div class="field"><label for="mx">Margin left</label><input id="mx" type="number" min="0" max="4096" value="0"></div>
+          <div class="field"><label for="my">Margin top</label><input id="my" type="number" min="0" max="4096" value="0"></div>
+          <div class="field"><label for="sx">Spacing X</label><input id="sx" type="number" min="0" max="4096" value="0"></div>
+          <div class="field"><label for="sy">Spacing Y</label><input id="sy" type="number" min="0" max="4096" value="0"></div>
+        </div>
+        <div class="wide row"><span class="check" title="Click a cell of the sheet to jump to that frame"><input id="overlay" type="checkbox"><label for="overlay">Full sheet with cell lines</label></span><span class="spacer"></span><button id="btn-detect" type="button" class="ghost">Detect again</button></div>
+      </div>
+    </details>
+    <details>
+      <summary>Player</summary>
+      <div class="group">
+        <div class="field"><label for="speed">Speed</label><select id="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></div>
+        <div class="field"><label for="zoom">Zoom</label><select id="zoom"><option value="fit" selected>Fit</option><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option><option value="custom" hidden>Wheel</option></select></div>
+        <div class="field"><label for="scaling">Scaling</label><select id="scaling"><option value="smooth" selected>Smooth</option><option value="pixel">Pixel perfect</option></select></div>
+        <div class="field"><label for="blend">Blend</label><select id="blend"><option value="normal" selected>Normal</option><option value="add">Additive</option></select></div>
+        <div class="field"><label for="bg">Background</label><select id="bg"><option value="checker" selected>Checker</option><option value="dark">Dark</option><option value="light">Light</option><option value="color">Colour</option><option value="image">Image</option></select></div>
+        <div class="field"><label for="bgcolor">Colour</label><input id="bgcolor" type="color" value="#35507a"></div>
+        <div class="wide row" id="bgdrop">
+          <button id="btn-bg" type="button" class="ghost">Background image</button>
+          <input id="bgfile" type="file" accept="image/*" hidden aria-label="Background image file">
+          <span class="note" id="bginfo">or drop an image here</span>
+        </div>
+        <div class="field check wide"><input id="onion" type="checkbox"><label for="onion">Onion skin (previous frame)</label></div>
+      </div>
+    </details>
+    <details id="d-pixel">
+      <summary>Pixel art</summary>
+      <div class="group two">
+        <div class="note wide">Redraws every frame on a small grid with a few colours, the same for the whole sheet. Clean shapes and flat colours give the best result.</div>
+        <div class="field"><label for="pxsize">Frame height</label><select id="pxsize"><option value="16">16 px</option><option value="24">24 px</option><option value="32">32 px</option><option value="48">48 px</option><option value="64" selected>64 px</option><option value="96">96 px</option><option value="128">128 px</option></select></div>
+        <div class="field"><label for="pxcolors">Colours</label><select id="pxcolors"><option value="4">4</option><option value="6">6</option><option value="9" selected>9</option><option value="16">16</option><option value="24">24</option></select></div>
+        <div class="wide row"><button id="btn-pixel" type="button">Make pixel art</button><button id="btn-pixback" type="button" class="ghost" disabled>Back to the original</button></div>
+        <div class="note wide" id="pxstatus" role="status" aria-live="polite">The result takes the place of the sheet: every export and snippet below then uses it.</div>
+      </div>
+    </details>
+    <details id="d-motion" open>
+      <summary>Slow motion (motion vectors)</summary>
+      <div class="group two">
+        <div class="note wide">Slowed down, a sheet jumps from frame to frame. A motion sheet says where each pixel goes, so a shader can draw the moments in between.</div>
+        <div class="wide row"><button id="btn-motion" type="button">Make motion sheet</button><button id="btn-mosave" type="button" class="ghost" disabled>Save it as PNG</button></div>
+        <div class="field check wide"><input id="moshow" type="checkbox" disabled><label for="moshow">Smooth preview with the motion sheet</label></div>
+        <div class="field wide"><label for="mogreen">Green in the PNG</label><select id="mogreen"><option value="down" selected>A move down (Godot, Unreal, web)</option><option value="up">A move up (Unity, where v goes up)</option></select></div>
+        <div class="sub wide">No shader? Add frames</div>
+        <div class="field"><label for="motimes">Frames</label><select id="motimes"><option value="2" selected>Twice as many</option><option value="3">3 times as many</option><option value="4">4 times as many</option></select></div>
+        <div class="wide row"><button id="btn-tween" type="button">Make a longer sheet</button><button id="btn-moback" type="button" class="ghost" disabled>Back to the original</button></div>
+        <div class="note wide" id="mostatus" role="status" aria-live="polite">Made in this page: your sheet is not sent anywhere.</div>
+      </div>
+    </details>
+    <details id="d-export">
+      <summary>Export</summary>
+      <div class="group two">
+        <div class="note wide">Made in this page, saved by your browser. Exports use the frame range and play mode set in Grid.</div>
+        <div class="field"><label for="gifscale">GIF size</label><select id="gifscale"><option value="4">400 %</option><option value="2">200 %</option><option value="1" selected>100 %</option><option value="0.5">50 %</option><option value="0.25">25 %</option></select></div>
+        <div class="field"><label for="gifmatte">GIF matte colour</label><input id="gifmatte" type="color" value="#0b0e15"></div>
+        <div class="wide row nw" style="flex-wrap:nowrap">
+          <span class="check" title="GIF pixels are fully transparent or opaque: pixels less opaque than the threshold become transparent, the others are mixed with the matte colour"><input id="giftrans" type="checkbox" checked><label for="giftrans">Transparent</label></span>
+          <input id="gifalpha" type="range" min="1" max="99" value="50" aria-label="Alpha threshold" title="Alpha threshold: less opaque pixels become transparent" style="flex:1;min-width:40px;accent-color:var(--accent)"><span class="note" id="gifalphav">50 %</span>
+          <span class="check"><input id="gifloop" type="checkbox" checked><label for="gifloop">Loop forever</label></span>
+        </div>
+        <div class="wide row"><button id="btn-gif" type="button">Export GIF</button><button id="btn-png" type="button" class="ghost">Save this frame as PNG</button></div>
+        <div class="sub wide">Repacked sheet</div>
+        <div class="field"><label for="rcols">New columns</label><input id="rcols" type="number" min="1" max="256" value="1"></div>
+        <div class="field"><label for="rscale">Scale</label><select id="rscale"><option value="4">400 %</option><option value="2">200 %</option><option value="1" selected>100 %</option><option value="0.5">50 %</option><option value="0.25">25 %</option></select></div>
+        <div class="field"><label for="rfrom">From frame</label><input id="rfrom" type="number" min="0" value="0"></div>
+        <div class="field"><label for="rto">To frame (included)</label><input id="rto" type="number" min="0" value="0"></div>
+        <div class="wide row"><button id="btn-sheet" type="button">Export sheet as PNG</button><button id="btn-zip" type="button" class="ghost" title="Each frame that plays, as its own PNG file">Save frames as ZIP</button></div>
+        <div class="note wide" id="status" role="status" aria-live="polite"></div>
+      </div>
+    </details>
+    <details id="d-code">
+      <summary>Use it in your engine</summary>
+      <div class="group">
+        <div class="field wide"><label for="snip">Snippet, filled with the numbers above</label><select id="snip">
+          <option value="godot_sprite2d">Godot 4: Sprite2D with hframes and vframes</option>
+          <option value="godot_animated">Godot 4: AnimatedSprite2D built by code</option>
+          <option value="godot_motion">Godot 4: slow motion with a motion sheet (shader)</option>
+          <option value="motion_any">Unity VFX Graph, or any shader: slow motion with a motion sheet</option>
+          <option value="unity">Unity: C# script, UV offset on a quad</option>
+          <option value="css">CSS: steps() keyframes</option>
+          <option value="js">JavaScript: canvas</option>
+        </select></div>
+        <pre class="wide" id="code" tabindex="0" aria-label="Code snippet"></pre>
+        <div class="wide row"><button id="btn-copy" type="button">Copy</button><span class="note" id="copied" role="status" aria-live="polite"></span></div>
+      </div>
+    </details>
+  </aside>
+</main>
+<footer>More sprite sheets by Dimension Almios: <a href="https://dimensionalmios.itch.io/almios-vfx-flipbooks" target="_blank" rel="noopener">Cartoon VFX Flipbooks</a> | <a href="https://dimensionalmios.itch.io/almios-reward-flipbooks" target="_blank" rel="noopener">Cartoon Reward VFX Flipbooks</a> | <a href="https://dimensionalmios.itch.io/almios-free-vfx-flipbooks-lite" target="_blank" rel="noopener">the free pack of 6</a> | <a href="https://dimensionalmios.itch.io/almios-free-reward-flipbooks-lite" target="_blank" rel="noopener">the free pack of 5</a></footer>
+<script>
+(function () {
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+
+var FALLBACK_EXAMPLES = [
+  { name: "Energy ball", file: "energy_ball_loop_magic.png", thumb: "thumb_energy_ball_loop_magic.png", columns: 6, rows: 6, frames: 36, fps: 24, loop: true },
+  { name: "Fire", file: "fire_loop_fire.png", thumb: "thumb_fire_loop_fire.png", columns: 6, rows: 6, frames: 36, fps: 24, loop: true },
+  { name: "Hit spark", file: "hit_spark_fire.png", thumb: "thumb_hit_spark_fire.png", columns: 6, rows: 6, frames: 36, fps: 24, loop: false },
+  { name: "Shockwave", file: "shockwave_ice.png", thumb: "thumb_shockwave_ice.png", columns: 6, rows: 6, frames: 36, fps: 24, loop: false },
+  { name: "Smoke puff", file: "smoke_puff_smoke.png", thumb: "thumb_smoke_puff_smoke.png", columns: 6, rows: 6, frames: 36, fps: 24, loop: false },
+  { name: "Sparkles", file: "sparkle_loop_toxic.png", thumb: "thumb_sparkle_loop_toxic.png", columns: 6, rows: 6, frames: 36, fps: 24, loop: true }
+];
+
+var S = {
+  sheet: null, sheetW: 0, sheetH: 0, name: "", locked: false, loads: 0, exampleFile: null,
+  cols: 1, rows: 1, first: 0, count: 1, fps: 24, mode: "loop", mx: 0, my: 0, sx: 0, sy: 0,
+  pos: 0, dir: 1, playing: false, acc: 0, last: 0,
+  speed: 1, zoom: "fit", zk: 1, panX: 0, panY: 0, drawn: null, smooth: true, bg: "checker", bgColor: "#35507a", bgImage: null,
+  blend: "normal", orig: null, onion: false, overlay: false, guess: null, overlayRect: null
+};
+var view = $("view"), vctx = view.getContext("2d"), dirty = true, checker = null;
+
+/* ---------- grid detection ---------- */
+function divisors(n) {
+  var out = [], max = Math.min(64, Math.floor(n / 2));
+  for (var c = 1; c <= max; c++) if (n % c === 0) out.push(c);
+  if (!out.length) out.push(1);
+  return out;
+}
+function stripsOk(n, c, content, trailingOk) {
+  var s = n / c, seenEmpty = false;
+  for (var k = 0; k < c; k++) {
+    var has = false;
+    for (var i = k * s; i < (k + 1) * s; i++) if (content[i] > 0) { has = true; break; }
+    if (has) { if (seenEmpty) return false; }
+    else { if (!trailingOk || k === 0) return false; seenEmpty = true; }
+  }
+  return true;
+}
+function hardGutters(n, content, trailingOk) {
+  var best = 1, ds = divisors(n);
+  for (var j = 0; j < ds.length; j++) {
+    var c = ds[j]; if (c === 1) continue;
+    var s = n / c, ok = true;
+    // a cell edge is clean when the line on one side of it is empty: an effect may start on the first line of its cell
+    for (var k = 1; k < c; k++) if (content[k * s - 1] > 0 && content[k * s] > 0) { ok = false; break; }
+    if (ok && stripsOk(n, c, content, trailingOk)) best = c;
+  }
+  return best;
+}
+function softValleys(n, weight, trailingOk) {
+  var total = 0, i;
+  for (i = 0; i < n; i++) total += weight[i];
+  if (!total) return 1;
+  var mean = total / n, best = 1, ds = divisors(n);
+  for (var j = 0; j < ds.length; j++) {
+    var c = ds[j]; if (c === 1) continue;
+    var s = n / c, b = 0;
+    for (var k = 1; k < c; k++) b += Math.min(weight[k * s - 1], weight[k * s]);
+    b /= (c - 1);
+    if (b <= 0.2 * mean && stripsOk(n, c, weight, trailingOk)) best = c;
+  }
+  return best;
+}
+function edgePeaks(n, edge) {
+  var total = 0, i;
+  for (i = 1; i < n; i++) total += edge[i];
+  var mean = total / Math.max(1, n - 1);
+  if (!mean) return 1;
+  var cand = [], max = 0, ds = divisors(n);
+  for (var j = 0; j < ds.length; j++) {
+    var c = ds[j]; if (c === 1) continue;
+    var s = n / c, b = 0;
+    for (var k = 1; k < c; k++) b += edge[k * s];
+    b /= (c - 1);
+    cand.push([c, b]);
+    if (b > max) max = b;
+  }
+  if (max < 3 * mean) return 1;
+  var best = 1;
+  for (i = 0; i < cand.length; i++) if (cand[i][1] >= 0.6 * max) best = cand[i][0];
+  return best;
+}
+function nearestDivisor(n, target) {
+  var best = 1, bd = Infinity;
+  for (var c = 1; c <= Math.min(256, n); c++) {
+    if (n % c) continue;
+    var d = Math.abs(n / c - target);
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best;
+}
+function sizeGuess(w, h) {
+  if (w >= 2 * h && w % h === 0) return [w / h, 1];
+  if (h >= 2 * w && h % w === 0) return [1, h / w];
+  var best = [1, 1], bs = Infinity;
+  for (var c = 1; c <= 16; c++) {
+    if (w % c) continue;
+    for (var r = 1; r <= 16; r++) {
+      if (h % r || c * r < 2) continue;
+      var asp = Math.abs(Math.log((w / c) / (h / r)));
+      if (asp > 0.25) continue;
+      var sc = asp * 10 + Math.abs(Math.log(c * r / 16) / Math.LN2);
+      if (sc < bs) { bs = sc; best = [c, r]; }
+    }
+  }
+  return best;
+}
+var HOW = {
+  hard: "transparent gutters", bg: "background colour gutters", soft: "low alpha lines between cells",
+  edge: "colour edges between cells", square: "square cells", size: "image size only, check the numbers",
+  gap: "margin and spacing of constant width"
+};
+// Lines of a sheet with constant transparent gutters: margin, cell, spacing, cell, ..., cell, margin.
+// Evenly padded cells (spacing twice the margin) are a plain grid and give null.
+function gapRuns(n, occ) {
+  var runs = [], i = 0;
+  while (i < n) { var e = occ[i] === 0, j = i; while (j < n && (occ[j] === 0) === e) j++; runs.push(j - i); i = j; }
+  var lead = occ[0] === 0 ? runs.shift() : 0, trail = occ[n - 1] === 0 && runs.length ? runs.pop() : 0;
+  if (!runs.length || lead !== trail) return null;
+  if (runs.length === 1) return { m: lead, s: 0, n: 1 };
+  var cw = runs[0], sp = runs[1];
+  for (var k = 0; k < runs.length; k++) if (runs[k] !== (k % 2 ? sp : cw)) return null;
+  if (Math.abs(2 * lead - sp) <= 2) return null;
+  return { m: lead, s: sp, n: (runs.length + 1) / 2 };
+}
+function detectGrid(im) {
+  var w = im.width, h = im.height, d = im.data, x, y, p;
+  var colN = new Float64Array(w), rowN = new Float64Array(h), colA = new Float64Array(w), rowA = new Float64Array(h);
+  var transparent = 0;
+  for (y = 0, p = 3; y < h; y++) {
+    var rn = 0, ra = 0;
+    for (x = 0; x < w; x++, p += 4) {
+      var a = d[p];
+      if (a) { colN[x]++; colA[x] += a; rn++; ra += a; } else transparent++;
+    }
+    rowN[y] = rn; rowA[y] = ra;
+  }
+  var opaque = transparent === 0, howX = "none", howY = "none", cols = 1, rows = 1, mx = 0, my = 0, sx = 0, sy = 0;
+  var br = d[d.length - 4], bg_ = d[d.length - 3], bb = d[d.length - 2];
+  var isEmpty;
+  if (!opaque) {
+    isEmpty = function (q) { return d[q + 3] === 0; };
+    var gx = gapRuns(w, colN), gy = gapRuns(h, rowN);
+    if (gx && gy && (gx.n > 1 || gy.n > 1) && (gx.m || gy.m || gx.s || gy.s)) {
+      cols = gx.n; rows = gy.n; mx = gx.m; my = gy.m; sx = gx.s; sy = gy.s; howX = howY = "gap";
+    }
+  }
+  if (!opaque && howX === "gap") {
+    // found above
+  } else if (!opaque) {
+    cols = hardGutters(w, colN, false); if (cols > 1) howX = "hard";
+    rows = hardGutters(h, rowN, true); if (rows > 1) howY = "hard";
+    if (cols === 1) { cols = softValleys(w, colA, false); if (cols > 1) howX = "soft"; }
+    if (rows === 1) { rows = softValleys(h, rowA, true); if (rows > 1) howY = "soft"; }
+  } else {
+    isEmpty = function (q) { return Math.abs(d[q] - br) <= 6 && Math.abs(d[q + 1] - bg_) <= 6 && Math.abs(d[q + 2] - bb) <= 6; };
+    var r0 = d[0], g0 = d[1], b0 = d[2];
+    colN.fill(0); rowN.fill(0);
+    var colE = new Float64Array(w), rowE = new Float64Array(h);
+    for (y = 0, p = 0; y < h; y++) {
+      for (x = 0; x < w; x++, p += 4) {
+        if (Math.abs(d[p] - r0) > 6 || Math.abs(d[p + 1] - g0) > 6 || Math.abs(d[p + 2] - b0) > 6) { colN[x]++; rowN[y]++; }
+        if (x) colE[x] += Math.abs(d[p] - d[p - 4]) + Math.abs(d[p + 1] - d[p - 3]) + Math.abs(d[p + 2] - d[p - 2]);
+        if (y) { var q = p - w * 4; rowE[y] += Math.abs(d[p] - d[q]) + Math.abs(d[p + 1] - d[q + 1]) + Math.abs(d[p + 2] - d[q + 2]); }
+      }
+    }
+    cols = hardGutters(w, colN, false); if (cols > 1) howX = "bg";
+    rows = hardGutters(h, rowN, true); if (rows > 1) howY = "bg";
+    if (cols === 1) { cols = edgePeaks(w, colE); if (cols > 1) howX = "edge"; }
+    if (rows === 1) { rows = edgePeaks(h, rowE); if (rows > 1) howY = "edge"; }
+  }
+  if (howX === "gap") {
+    // nothing to guess
+  } else if (cols > 1 && rows === 1) {
+    if (h / (w / cols) >= 1.8) { rows = nearestDivisor(h, w / cols); if (rows > 1) howY = "square"; }
+  } else if (rows > 1 && cols === 1) {
+    if (w / (h / rows) >= 1.8) { cols = nearestDivisor(w, h / rows); if (cols > 1) howX = "square"; }
+  } else if (cols === 1 && rows === 1) {
+    var g = sizeGuess(w, h); cols = g[0]; rows = g[1]; howX = howY = "size";
+  }
+  var frames = cols * rows;
+  if (howX !== "size") {
+    var cw = Math.floor((w - 2 * mx - (cols - 1) * sx) / cols), ch = Math.floor((h - 2 * my - (rows - 1) * sy) / rows);
+    for (var i = cols * rows - 1; i > 0; i--) {
+      var x0 = mx + (i % cols) * (cw + sx), y0 = my + Math.floor(i / cols) * (ch + sy), empty = true;
+      for (y = y0; y < y0 + ch && empty; y++) {
+        p = (y * w + x0) * 4;
+        for (x = 0; x < cw; x++, p += 4) if (!isEmpty(p)) { empty = false; break; }
+      }
+      if (!empty) break;
+      frames = i;
+    }
+  }
+  var parts = [];
+  if (howX !== "none") parts.push(HOW[howX]);
+  if (howY !== "none" && howY !== howX) parts.push(HOW[howY]);
+  return { cols: cols, rows: rows, frames: frames, mx: mx, my: my, sx: sx, sy: sy, how: parts.join(" and ") || "single frame" };
+}
+
+/* ---------- sheet loading ---------- */
+function status(t) { $("status").textContent = t; }
+function setSheet(img, name, preset) {
+  var c = document.createElement("canvas");
+  c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;   // an image, or a canvas built from frames
+  var ctx = c.getContext("2d");
+  ctx.drawImage(img, 0, 0);
+  S.sheet = c; S.sheetW = c.width; S.sheetH = c.height; S.name = name; S.locked = false; S.guess = null;
+  if (c.width * c.height <= 36e6) {
+    try { S.guess = detectGrid(ctx.getImageData(0, 0, c.width, c.height)); }
+    catch (e) { S.locked = true; }
+  }
+  if (!S.guess) { var g = sizeGuess(c.width, c.height); S.guess = { cols: g[0], rows: g[1], frames: g[0] * g[1], mx: 0, my: 0, sx: 0, sy: 0, how: HOW.size }; }
+  S.orig = null;
+  S.mx = S.my = S.sx = S.sy = 0;
+  if (preset) {
+    S.cols = preset.columns; S.rows = preset.rows; S.first = 0; S.count = preset.frames; S.fps = preset.fps;
+    S.mode = preset.loop ? "loop" : "once";
+  } else {
+    S.cols = S.guess.cols; S.rows = S.guess.rows; S.first = 0; S.count = S.guess.frames;
+    S.mx = S.guess.mx; S.my = S.guess.my; S.sx = S.guess.sx; S.sy = S.guess.sy;
+  }
+  if (preset && preset.built) $("guess").textContent = preset.built;
+  else showGuess(!!preset);
+  S.pos = 0; S.dir = 1; S.acc = 0; S.playing = true; S.loads++;
+  S.panX = S.panY = 0;
+  if (S.zoom === "custom") { S.zoom = "fit"; $("zoom").value = "fit"; }
+  $("empty").hidden = true;
+  $("hint").hidden = !preset || !!preset.built;   // the one line hint stays while a built-in example plays
+  $("sheetinfo").textContent = name + ", " + c.width + " x " + c.height + " px";
+  status("");
+  syncPixel();
+  syncInputs(true);
+}
+function showGuess(isExample) {
+  var g = S.guess;
+  var t = "Guess: " + g.cols + " columns x " + g.rows + " rows, " + g.frames + " frames (" + g.how + ").";
+  if (g.mx || g.my || g.sx || g.sy) t += " Margin " + g.mx + ", " + g.my + " px, spacing " + g.sx + ", " + g.sy + " px.";
+  if (isExample) t += " This example ships with its own numbers.";
+  else t += " Change any number below if it is wrong.";
+  $("guess").textContent = t;
+}
+function loadBlob(blob, name) {
+  opening++;
+  var url = URL.createObjectURL(blob), img = new Image();
+  img.onload = function () { URL.revokeObjectURL(url); markExample(null); setSheet(img, name || "pasted image", null); };
+  img.onerror = function () { URL.revokeObjectURL(url); status("This file is not an image the browser can read."); $("sheetinfo").textContent = "Could not read " + (name || "the image"); };
+  img.src = url;
+}
+function loadExample(ex, auto) {
+  var img = new Image(), mine = auto ? 0 : ++opening;
+  img.onload = function () {
+    if (!auto && mine !== opening) return;   // something else was opened since
+    if (auto && (S.sheet || opening)) return;   // the visitor opened a file before the start example arrived
+    markExample(ex); setSheet(img, ex.name, ex);
+    if (!auto) $("viewport").focus({ preventScroll: true });
+  };
+  img.onerror = function () {
+    if (!S.sheet) $("empty").hidden = false;
+    if (auto) return;   // the start-up guess is not in every page's set: its miss says nothing, the page's own first example follows
+    $("sheetinfo").textContent = "Could not load the example " + ex.name;
+  };
+  img.src = "examples/" + ex.file;
+}
+function markExample(ex) {
+  S.exampleFile = ex ? ex.file : null;
+  var bs = $("thumbs").children;
+  for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", ex && bs[i].dataset.file === ex.file ? "true" : "false");
+}
+function buildExamples(list) {
+  var box = $("thumbs"); box.textContent = "";
+  list.forEach(function (ex) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "thumb"; b.title = ex.name; b.dataset.file = ex.file;
+    b.setAttribute("aria-label", "Example: " + ex.name); b.setAttribute("aria-pressed", ex.file === S.exampleFile ? "true" : "false");
+    var im = document.createElement("img"); im.alt = ""; im.width = 52; im.height = 52;
+    im.onerror = function () { b.hidden = true; };   // no broken picture when an example is missing
+    im.src = "examples/" + ex.thumb;
+    b.appendChild(im);
+    b.addEventListener("click", function () { loadExample(ex); });
+    box.appendChild(b);
+  });
+}
+
+/* ---------- frames to a sheet: several images, or the frames of an animated file ---------- */
+var opening = 0;   // counts what the visitor opened: a slow file never replaces a later one
+var MAX_SIDE = 16384, MAX_AREA = 1e8;   // what browsers draw in one canvas, with some room
+function sheetOf(n, w, h) {
+  var cols = Math.ceil(Math.sqrt(n));
+  while (cols > 1 && cols * w > MAX_SIDE) cols--;
+  var rows = Math.ceil(n / cols);
+  if (cols * w > MAX_SIDE || rows * h > MAX_SIDE || cols * w * rows * h > MAX_AREA)
+    throw new Error(n + " frames of " + w + " x " + h + " px do not fit in one sheet. Use fewer or smaller frames.");
+  var c = document.createElement("canvas"); c.width = cols * w; c.height = rows * h;
+  return { canvas: c, ctx: c.getContext("2d"), cols: cols, rows: rows };
+}
+function byName(a, b) { return a.name.localeCompare(b.name, "en", { numeric: true }); }   // frame_2 before frame_10
+function readImage(file) {
+  return new Promise(function (ok, no) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () { URL.revokeObjectURL(url); ok(img); };
+    img.onerror = function () { URL.revokeObjectURL(url); no(new Error(file.name + " is not an image the browser can read.")); };
+    img.src = url;
+  });
+}
+function loadFrames(files) {
+  var mine = ++opening, list = files.slice().sort(byName);
+  status("Reading " + list.length + " images");
+  return Promise.all(list.map(readImage)).then(function (imgs) {
+    if (mine !== opening) return;
+    var w = 0, h = 0, mixed = false;
+    imgs.forEach(function (im) {
+      mixed = mixed || (w > 0 && (im.naturalWidth !== w || im.naturalHeight !== h));
+      w = Math.max(w, im.naturalWidth); h = Math.max(h, im.naturalHeight);
+    });
+    var s = sheetOf(imgs.length, w, h);
+    imgs.forEach(function (im, i) {
+      s.ctx.drawImage(im, (i % s.cols) * w + Math.floor((w - im.naturalWidth) / 2), Math.floor(i / s.cols) * h + Math.floor((h - im.naturalHeight) / 2));
+    });
+    markExample(null);
+    var stem = list[0].name.replace(/\.[a-z0-9]+$/i, "").replace(/[ _.(-]*\d+\)?$/, "") || "frames";
+    setSheet(s.canvas, stem, { columns: s.cols, rows: s.rows, frames: imgs.length, fps: S.fps, loop: S.mode !== "once",
+      built: imgs.length + " images, in the order of their names, put in a sheet of " + s.cols + " columns x " + s.rows + " rows, cells of " + w + " x " + h + " px." +
+        (mixed ? " They have different sizes: the smaller ones are centred." : "") });
+  }).catch(function (e) { if (mine === opening) status(e.message); });
+}
+// GIF, animated PNG and animated WebP. Resolves to false when the file holds one picture.
+function loadAnimated(file) {
+  if (!window.ImageDecoder) return Promise.resolve(false);
+  var mine = ++opening, dec = null;
+  return file.arrayBuffer().then(function (buf) {
+    dec = new ImageDecoder({ data: buf, type: file.type, preferAnimation: true });
+    return dec.tracks.ready;
+  }).then(function () { return dec.completed; }).then(function () {
+    var track = dec.tracks.selectedTrack, n = track ? track.frameCount : 1;
+    if (n < 2) return false;
+    var s = null, w = 0, h = 0, time = 0, uneven = false, firstTime = 0;
+    status("Reading " + n + " frames");
+    function next(i) {
+      if (mine !== opening) return true;   // something else was opened meanwhile
+      if (i === n) {
+        var fps = time > 0 ? clampInt(Math.round(n * 1e6 / time), 1, 120, 24) : 24;
+        markExample(null);
+        setSheet(s.canvas, file.name, { columns: s.cols, rows: s.rows, frames: n, fps: fps, loop: track.repetitionCount !== 0,
+          built: n + " frames read from " + file.name + ", put in a sheet of " + s.cols + " columns x " + s.rows + " rows, cells of " + w + " x " + h + " px." +
+            (uneven ? " Its frames last different times: " + fps + " FPS is their average." : "") });
+        return true;
+      }
+      return dec.decode({ frameIndex: i }).then(function (r) {
+        var im = r.image;
+        if (!s) {
+          w = im.displayWidth; h = im.displayHeight; firstTime = im.duration || 0;
+          try { s = sheetOf(n, w, h); } catch (e) { im.close(); throw e; }
+        }
+        s.ctx.drawImage(im, (i % s.cols) * w, Math.floor(i / s.cols) * h);
+        uneven = uneven || Math.abs((im.duration || 0) - firstTime) > 11000;   // a GIF counts in hundredths of a second
+        time += im.duration || 0;
+        im.close();
+        return next(i + 1);
+      });
+    }
+    return next(0);
+  }).catch(function (e) {
+    if (mine !== opening) return true;
+    if (/do not fit/.test(e.message)) { status(e.message); return true; }
+    return false;
+  }).then(function (done) { if (dec) dec.close(); return done; });
+}
+function imagesOf(files) { return Array.prototype.filter.call(files || [], function (f) { return /^image\//.test(f.type); }); }
+function openFiles(files) {
+  var list = imagesOf(files);
+  if (!list.length) return Promise.resolve();
+  if (list.length > 1) return loadFrames(list);
+  var f = list[0];
+  if (!/^image\/(gif|webp|png|apng)$/.test(f.type)) { loadBlob(f, f.name); return Promise.resolve(); }
+  return isAnimated(f).then(function (yes) {
+    if (!yes) { loadBlob(f, f.name); return; }
+    return loadAnimated(f).then(function (done) {
+      if (done) return;
+      loadBlob(f, f.name);
+      if (!window.ImageDecoder) setTimeout(function () { status("This browser shows only the first frame of an animated file. Chrome, Edge and recent Firefox read them all."); }, 400);
+    });
+  });
+}
+// a still PNG or WebP goes the short way: the mark of an animation sits in the first bytes
+function isAnimated(f) {
+  if (f.type === "image/gif") return Promise.resolve(true);
+  return f.slice(0, 65536).arrayBuffer().then(function (buf) {
+    var b = new Uint8Array(buf), mark = f.type === "image/webp" ? "ANIM" : "acTL";
+    for (var i = 0; i + 3 < b.length; i++)
+      if (b[i] === mark.charCodeAt(0) && b[i + 1] === mark.charCodeAt(1) && b[i + 2] === mark.charCodeAt(2) && b[i + 3] === mark.charCodeAt(3)) return true;
+    return false;
+  });
+}
+function firstImage(files) {
+  for (var i = 0; files && i < files.length; i++) if (/^image\//.test(files[i].type)) return files[i];
+  return null;
+}
+function loadBackground(file) {
+  var url = URL.createObjectURL(file), img = new Image();
+  img.onload = function () { URL.revokeObjectURL(url); S.bgImage = img; S.bg = "image"; $("bg").value = "image"; $("bginfo").textContent = file.name; dirty = true; followBackground(); };
+  img.onerror = function () { URL.revokeObjectURL(url); $("bginfo").textContent = "Could not read that image"; };
+  img.src = url;
+}
+
+/* ---------- grid inputs ---------- */
+function clampInt(v, lo, hi, def) { v = parseInt(v, 10); if (isNaN(v)) v = def; return Math.max(lo, Math.min(hi, v)); }
+function total() { return S.cols * S.rows; }
+function syncInputs(resetRepack) {
+  $("cols").value = S.cols; $("rows").value = S.rows; $("first").value = S.first; $("count").value = S.count;
+  $("fps").value = S.fps; $("mode").value = S.mode;
+  $("mx").value = S.mx; $("my").value = S.my; $("sx").value = S.sx; $("sy").value = S.sy;
+  $("first").max = total() - 1; $("count").max = total() - S.first;
+  if (resetRepack) { $("rcols").value = S.cols; $("rfrom").value = S.first; $("rto").value = S.first + S.count - 1; }
+  $("rfrom").max = total() - 1; $("rto").max = total() - 1;
+  $("gifloop").checked = S.mode !== "once";
+  if (S.pos > S.count - 1) S.pos = S.count - 1;
+  $("scrub").max = Math.max(0, S.count - 1);
+  updateCode(); moSync(); dirty = true;
+}
+function readGrid(ev) {
+  var id = ev.target.id;
+  var cols = clampInt($("cols").value, 1, 256, S.cols), rows = clampInt($("rows").value, 1, 256, S.rows);
+  if (cols !== S.cols || rows !== S.rows) {
+    S.cols = cols; S.rows = rows; S.first = 0; S.count = cols * rows;
+    if (id !== "first") $("first").value = 0;
+    if (id !== "count") $("count").value = S.count;
+  } else {
+    S.first = clampInt($("first").value, 0, total() - 1, S.first);
+    S.count = clampInt($("count").value, 1, total() - S.first, S.count);
+  }
+  S.fps = clampInt($("fps").value, 1, 120, S.fps);
+  S.mode = $("mode").value;
+  S.mx = clampInt($("mx").value, 0, 4096, S.mx); S.my = clampInt($("my").value, 0, 4096, S.my);
+  S.sx = clampInt($("sx").value, 0, 4096, S.sx); S.sy = clampInt($("sy").value, 0, 4096, S.sy);
+  if (S.pos > S.count - 1) S.pos = S.count - 1;
+  $("scrub").max = Math.max(0, S.count - 1);
+  $("rcols").value = S.cols; $("rfrom").value = S.first; $("rto").value = S.first + S.count - 1;
+  $("gifloop").checked = S.mode !== "once";
+  updateCode(); moSync(); dirty = true;
+}
+
+/* ---------- drawing ---------- */
+// margin on both sides of the sheet (left = right, top = bottom), spacing between cells, as in Tiled and Godot tile sheets
+function gapped() { return S.mx || S.my || S.sx || S.sy; }
+function cellW() { return Math.max(1, Math.floor((S.sheetW - 2 * S.mx - (S.cols - 1) * S.sx) / S.cols)); }
+function cellH() { return Math.max(1, Math.floor((S.sheetH - 2 * S.my - (S.rows - 1) * S.sy) / S.rows)); }
+function cellX(index) { return gapped() ? S.mx + (index % S.cols) * (cellW() + S.sx) : Math.floor((index % S.cols) * S.sheetW / S.cols); }
+function cellY(index) { return gapped() ? S.my + Math.floor(index / S.cols) * (cellH() + S.sy) : Math.floor(Math.floor(index / S.cols) * S.sheetH / S.rows); }
+function resize() {
+  var r = $("viewport").getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  var w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  // drawn at once: a canvas that changes size is emptied, and the next frame comes too late (18/12: one black frame)
+  if (view.width !== w || view.height !== h) { view.width = w; view.height = h; draw(); }
+  dirty = true;
+}
+function drawBackground(ctx, W, H) {
+  if (S.bg === "dark") { ctx.fillStyle = "#0b0e15"; ctx.fillRect(0, 0, W, H); }
+  else if (S.bg === "light") { ctx.fillStyle = "#e6eaf1"; ctx.fillRect(0, 0, W, H); }
+  else if (S.bg === "color") { ctx.fillStyle = S.bgColor; ctx.fillRect(0, 0, W, H); }
+  else if (S.bg === "image" && S.bgImage) {
+    var im = S.bgImage, k = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+    ctx.fillStyle = "#0b0e15"; ctx.fillRect(0, 0, W, H);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(im, (W - im.naturalWidth * k) / 2, (H - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k);
+  } else {
+    if (!checker) {
+      var t = document.createElement("canvas"); t.width = t.height = 32;
+      var c = t.getContext("2d");
+      c.fillStyle = "#232a38"; c.fillRect(0, 0, 32, 32);
+      c.fillStyle = "#2e3749"; c.fillRect(0, 0, 16, 16); c.fillRect(16, 16, 16, 16);
+      checker = ctx.createPattern(t, "repeat");
+    }
+    ctx.fillStyle = checker; ctx.fillRect(0, 0, W, H);
+  }
+}
+function draw() {
+  var ctx = vctx, W = view.width, H = view.height, dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  drawBackground(ctx, W, H);
+  S.overlayRect = null; S.drawn = null;
+  if (!S.sheet) return;
+  ctx.imageSmoothingEnabled = S.smooth; ctx.imageSmoothingQuality = "high";
+  var cur = S.first + S.pos, cw = cellW(), ch = cellH();
+  if (S.overlay) {
+    var k = Math.min(W / S.sheetW, H / S.sheetH) * 0.94;
+    var ox = Math.round((W - S.sheetW * k) / 2), oy = Math.round((H - S.sheetH * k) / 2);
+    ctx.drawImage(S.sheet, ox, oy, S.sheetW * k, S.sheetH * k);
+    var sx = S.sheetW * k / S.cols, sy = S.sheetH * k / S.rows, i, gap = gapped();
+    var cx = function (j) { return gap ? ox + cellX(j) * k : ox + (j % S.cols) * sx; };
+    var cy = function (j) { return gap ? oy + cellY(j) * k : oy + Math.floor(j / S.cols) * sy; };
+    var ew = gap ? cw * k : sx, eh = gap ? ch * k : sy;
+    ctx.fillStyle = "rgba(11, 14, 21, 0.62)";
+    for (i = 0; i < total(); i++) if (i < S.first || i >= S.first + S.count) ctx.fillRect(cx(i), cy(i), ew, eh);
+    ctx.strokeStyle = "rgba(242, 178, 51, 0.55)"; ctx.lineWidth = Math.max(1, Math.round(dpr));
+    ctx.beginPath();
+    if (gap) {
+      for (i = 0; i < total(); i++) ctx.rect(Math.round(cx(i)) + 0.5, Math.round(cy(i)) + 0.5, Math.round(ew) - 1, Math.round(eh) - 1);
+    } else {
+      for (i = 0; i <= S.cols; i++) { var gx = Math.round(ox + i * sx) + 0.5; ctx.moveTo(gx, oy); ctx.lineTo(gx, oy + S.sheetH * k); }
+      for (i = 0; i <= S.rows; i++) { var gy = Math.round(oy + i * sy) + 0.5; ctx.moveTo(ox, gy); ctx.lineTo(ox + S.sheetW * k, gy); }
+    }
+    ctx.stroke();
+    ctx.strokeStyle = "#f2b233"; ctx.lineWidth = Math.max(3, Math.round(3 * dpr));
+    ctx.strokeRect(cx(cur), cy(cur), ew, eh);
+    S.overlayRect = { x: ox / dpr, y: oy / dpr, w: S.sheetW * k / dpr, h: S.sheetH * k / dpr };
+    return;
+  }
+  var scale = S.zoom === "fit" ? Math.min(W / cw, H / ch) * 0.94 : (S.zoom === "custom" ? S.zk : parseFloat(S.zoom)) * dpr;
+  var dw = cw * scale, dh = ch * scale, dx = Math.round((W - dw) / 2 + S.panX), dy = Math.round((H - dh) / 2 + S.panY);
+  S.drawn = { x: dx / dpr, y: dy / dpr, s: scale / dpr };
+  if (S.onion && S.count > 1) {
+    var pp = S.pos - 1;
+    if (pp < 0) pp = S.mode === "loop" ? S.count - 1 : -1;
+    if (pp >= 0) {
+      ctx.globalAlpha = 0.35;
+      ctx.drawImage(S.sheet, cellX(S.first + pp), cellY(S.first + pp), cw, ch, dx, dy, dw, dh);
+      ctx.globalAlpha = 1;
+    }
+  }
+  if (S.blend === "add") ctx.globalCompositeOperation = "lighter";
+  if (!drawBetween(ctx, dx, dy, dw, dh)) ctx.drawImage(S.sheet, cellX(cur), cellY(cur), cw, ch, dx, dy, dw, dh);
+  ctx.globalCompositeOperation = "source-over";
+}
+function updateTransport() {
+  $("btn-play").textContent = S.playing ? "Pause" : "Play";
+  if (!S.sheet) { $("frameinfo").textContent = "no sheet"; return; }
+  $("scrub").value = S.pos;
+  $("frameinfo").textContent = "frame " + (S.first + S.pos) + " (" + (S.pos + 1) + " of " + S.count + ")";
+  var b = $("badge");
+  b.hidden = false;
+  var ended = !S.playing && S.mode === "once" && S.count > 1 && S.pos >= S.count - 1;
+  b.textContent = cellW() + " x " + cellH() + " px cell, " + S.fps + " fps" + (S.overlay ? ", full sheet" : "") + (ended ? ", ended: Space plays it again" : "");
+}
+
+/* ---------- playback ---------- */
+function advance(steps) {
+  var n = S.count;
+  if (n < 2) return;
+  for (var i = 0; i < steps; i++) {
+    if (S.mode === "loop") S.pos = (S.pos + 1) % n;
+    else if (S.mode === "once") { if (S.pos >= n - 1) { S.playing = false; break; } S.pos++; }
+    else { if (S.pos + S.dir > n - 1 || S.pos + S.dir < 0) S.dir = -S.dir; S.pos += S.dir; }
+  }
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  var dt = Math.min(0.25, Math.max(0, (now - S.last) / 1000)); S.last = now;
+  if (S.playing && S.sheet) {
+    S.acc += dt * S.fps * S.speed;
+    var steps = Math.floor(S.acc);
+    if (steps > 0) { S.acc -= steps; advance(steps); dirty = true; }
+    if (MO) dirty = true;      // the smooth preview changes between two frames
+  }
+  if (dirty) { dirty = false; draw(); updateTransport(); }
+}
+function togglePlay() {
+  if (!S.sheet) return;
+  if (!S.playing && S.mode === "once" && S.pos >= S.count - 1) S.pos = 0;
+  S.playing = !S.playing; S.acc = 0; dirty = true;
+}
+function step(d) {
+  if (!S.sheet) return;
+  S.playing = false;
+  S.pos = ((S.pos + d) % S.count + S.count) % S.count;
+  dirty = true;
+}
+
+/* ---------- export ---------- */
+function orderList() {
+  var a = [], i;
+  for (i = 0; i < S.count; i++) a.push(S.first + i);
+  if (S.mode === "pingpong") for (i = S.count - 2; i >= 1; i--) a.push(S.first + i);
+  return a;
+}
+function frameCanvas(index, scale, smooth) {
+  var cw = cellW(), ch = cellH(), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(cw * scale)); c.height = Math.max(1, Math.round(ch * scale));
+  var ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = smooth && scale !== 1; ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(S.sheet, cellX(index), cellY(index), cw, ch, 0, 0, c.width, c.height);
+  return c;
+}
+function hexToRgb(hex) {
+  var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex) || [0, "0b", "0e", "15"];
+  return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+}
+function Bytes() { this.b = new Uint8Array(1 << 16); this.n = 0; }
+Bytes.prototype.need = function (k) {
+  if (this.n + k > this.b.length) {
+    var nb = new Uint8Array(Math.max(this.b.length * 2, this.n + k));
+    nb.set(this.b.subarray(0, this.n)); this.b = nb;
+  }
+};
+Bytes.prototype.u8 = function (v) { this.need(1); this.b[this.n++] = v & 255; };
+Bytes.prototype.u16 = function (v) { this.need(2); this.b[this.n++] = v & 255; this.b[this.n++] = (v >> 8) & 255; };
+Bytes.prototype.str = function (s) { for (var i = 0; i < s.length; i++) this.u8(s.charCodeAt(i)); };
+Bytes.prototype.done = function () { return this.b.slice(0, this.n); };
+
+function medianCut(hist, sr, sg, sb, maxColors) {
+  var used = [], i;
+  for (i = 0; i < 32768; i++) if (hist[i]) used.push(i);
+  function mkBox(bins) {
+    var r0 = 31, r1 = 0, g0 = 31, g1 = 0, b0 = 31, b1 = 0, n = 0;
+    for (var j = 0; j < bins.length; j++) {
+      var bin = bins[j], r = bin >> 10, g = (bin >> 5) & 31, b = bin & 31;
+      if (r < r0) r0 = r; if (r > r1) r1 = r; if (g < g0) g0 = g; if (g > g1) g1 = g; if (b < b0) b0 = b; if (b > b1) b1 = b;
+      n += hist[bin];
+    }
+    return { bins: bins, n: n, dr: r1 - r0, dg: g1 - g0, db: b1 - b0 };
+  }
+  var boxes = used.length ? [mkBox(used)] : [];
+  while (boxes.length && boxes.length < maxColors) {
+    var bi = -1, bs = 0;
+    for (i = 0; i < boxes.length; i++) {
+      var bx = boxes[i];
+      if (bx.bins.length < 2) continue;
+      var sc = (Math.max(bx.dr, bx.dg, bx.db) + 1) * Math.sqrt(bx.n);
+      if (sc > bs) { bs = sc; bi = i; }
+    }
+    if (bi < 0) break;
+    var b = boxes[bi];
+    var sh = (b.dg >= b.dr && b.dg >= b.db) ? 5 : (b.dr >= b.db ? 10 : 0);
+    b.bins.sort(function (p, q) { return ((p >> sh) & 31) - ((q >> sh) & 31); });
+    var half = b.n / 2, acc = 0, cut = 1;
+    for (i = 0; i < b.bins.length - 1; i++) { acc += hist[b.bins[i]]; cut = i + 1; if (acc >= half) break; }
+    boxes.splice(bi, 1, mkBox(b.bins.slice(0, cut)), mkBox(b.bins.slice(cut)));
+  }
+  var palette = new Uint8Array(768), map = new Uint8Array(32768);
+  for (i = 0; i < boxes.length; i++) {
+    var bins = boxes[i].bins, n = 0, r = 0, g = 0, bl = 0;
+    for (var j = 0; j < bins.length; j++) { var k = bins[j]; n += hist[k]; r += sr[k]; g += sg[k]; bl += sb[k]; map[k] = i; }
+    palette[i * 3] = Math.round(r / n); palette[i * 3 + 1] = Math.round(g / n); palette[i * 3 + 2] = Math.round(bl / n);
+  }
+  return { palette: palette, map: map, colors: boxes.length };
+}
+function lzw(out, idx, minCode) {
+  var clear = 1 << minCode, eoi = clear + 1, size = minCode + 1, next = eoi + 1;
+  var cur = 0, bits = 0, block = new Uint8Array(255), bn = 0;
+  function flush() { if (bn) { out.u8(bn); out.need(bn); out.b.set(block.subarray(0, bn), out.n); out.n += bn; bn = 0; } }
+  function emit(code) {
+    cur |= code << bits; bits += size;
+    while (bits >= 8) { block[bn++] = cur & 255; cur >>>= 8; bits -= 8; if (bn === 255) flush(); }
+  }
+  var dict = new Map();
+  emit(clear);
+  var prefix = idx[0];
+  for (var i = 1; i < idx.length; i++) {
+    var k = idx[i], key = (prefix << 8) | k, found = dict.get(key);
+    if (found !== undefined) { prefix = found; continue; }
+    emit(prefix);
+    if (next === 4096) { emit(clear); dict.clear(); next = eoi + 1; size = minCode + 1; }
+    else { if (next >= (1 << size)) size++; dict.set(key, next++); }
+    prefix = k;
+  }
+  emit(prefix); emit(eoi);
+  if (bits > 0) { block[bn++] = cur & 255; if (bn === 255) flush(); }
+  flush();
+  out.u8(0);
+}
+function gifDelays(n, fps) {
+  var d = [], per = 100 / fps;
+  for (var i = 0; i < n; i++) d.push(Math.max(2, Math.round((i + 1) * per) - Math.round(i * per)));
+  return d;
+}
+function makeGif(opts) {
+  var scale = opts.scale || 1, transparent = !!opts.transparent, matte = hexToRgb(opts.matte || "#0b0e15");
+  var cut = Math.max(1, Math.min(255, Math.round((opts.threshold == null ? 0.5 : opts.threshold) * 255)));   // alpha below this: transparent
+  var order = orderList(), cache = {}, frames = [], i, p;
+  var w = Math.max(1, Math.round(cellW() * scale)), h = Math.max(1, Math.round(cellH() * scale));
+  var hist = new Uint32Array(32768), sr = new Float64Array(32768), sg = new Float64Array(32768), sb = new Float64Array(32768);
+  for (var f = 0; f < order.length; f++) {
+    var index = order[f];
+    if (!cache[index]) {
+      var d = frameCanvas(index, scale, S.smooth).getContext("2d").getImageData(0, 0, w, h).data;
+      var px = new Uint16Array(w * h);
+      for (i = 0, p = 0; i < px.length; i++, p += 4) {
+        var a = d[p + 3];
+        if (transparent && a < cut) { px[i] = 0xFFFF; continue; }
+        var k = a / 255, r = Math.round(d[p] * k + matte[0] * (1 - k)), g = Math.round(d[p + 1] * k + matte[1] * (1 - k)), b = Math.round(d[p + 2] * k + matte[2] * (1 - k));
+        var bin = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+        px[i] = bin; hist[bin]++; sr[bin] += r; sg[bin] += g; sb[bin] += b;
+      }
+      cache[index] = px;
+    }
+    frames.push(cache[index]);
+  }
+  var q = medianCut(hist, sr, sg, sb, transparent ? 255 : 256);
+  var out = new Bytes(), delays = gifDelays(frames.length, S.fps), done = {};
+  out.str("GIF89a"); out.u16(w); out.u16(h); out.u8(0xF7); out.u8(0); out.u8(0);
+  out.need(768); out.b.set(q.palette, out.n); out.n += 768;
+  if (opts.loop) { out.u8(0x21); out.u8(0xFF); out.u8(11); out.str("NETSCAPE2.0"); out.u8(3); out.u8(1); out.u16(0); out.u8(0); }
+  for (f = 0; f < frames.length; f++) {
+    var src = frames[f], key = order[f], idx = done[key];
+    if (!idx) {
+      idx = new Uint8Array(w * h);
+      for (i = 0; i < idx.length; i++) idx[i] = src[i] === 0xFFFF ? 255 : q.map[src[i]];
+      done[key] = idx;
+    }
+    out.u8(0x21); out.u8(0xF9); out.u8(4); out.u8(transparent ? 0x09 : 0x04); out.u16(delays[f]); out.u8(transparent ? 255 : 0); out.u8(0);
+    out.u8(0x2C); out.u16(0); out.u16(0); out.u16(w); out.u16(h); out.u8(0);
+    out.u8(8);
+    lzw(out, idx, 8);
+  }
+  out.u8(0x3B);
+  return { bytes: out.done(), width: w, height: h, frames: frames.length, colors: q.colors, delays: delays };
+}
+function makeRepack(opts) {
+  var n = total();
+  var from = clampInt(opts.from, 0, n - 1, S.first), to = clampInt(opts.to, from, n - 1, S.first + S.count - 1);
+  var count = to - from + 1, cols = clampInt(opts.cols, 1, 256, S.cols), scale = opts.scale || 1;
+  var cw = Math.max(1, Math.round(cellW() * scale)), ch = Math.max(1, Math.round(cellH() * scale));
+  var rows = Math.ceil(count / cols), c = document.createElement("canvas");
+  c.width = cw * cols; c.height = ch * rows;
+  var ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = S.smooth && scale !== 1; ctx.imageSmoothingQuality = "high";
+  for (var i = 0; i < count; i++) {
+    ctx.drawImage(S.sheet, cellX(from + i), cellY(from + i), cellW(), cellH(), (i % cols) * cw, Math.floor(i / cols) * ch, cw, ch);
+  }
+  return { canvas: c, cols: cols, rows: rows, frames: count, cellW: cw, cellH: ch };
+}
+/* ---------- pixel art ---------- */
+function perceptual(r, g, b) {   // a space where equal distances look about equal (Oklab)
+  function lin(c) { c /= 255; return c > 0.04045 ? Math.pow((c + 0.055) / 1.055, 2.4) : c / 12.92; }
+  r = lin(r); g = lin(g); b = lin(b);
+  var l = Math.cbrt(0.4122 * r + 0.5363 * g + 0.0514 * b), m = Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b), s = Math.cbrt(0.0883 * r + 0.2817 * g + 0.6300 * b);
+  return [0.2105 * l + 0.7936 * m - 0.0041 * s, 1.9780 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s];
+}
+function far2(a, b) { var x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2]; return x * x + y * y + z * z; }
+// the tones the sheet uses most, far enough from each other; a map gives the nearest one for any colour
+function pixelPalette(d, max) {
+  var N = 32768, hist = new Float64Array(N), sr = new Float64Array(N), sg = new Float64Array(N), sb = new Float64Array(N), i, b, solid = 0;
+  for (var pass = 0; pass < 2 && !solid; pass++) {   // a soft glow may hold no opaque pixel at all
+    var cut = pass ? 127 : 250;
+    for (i = 0; i < d.length; i += 4) {
+      if (d[i + 3] <= cut) continue;
+      b = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3);
+      hist[b]++; sr[b] += d[i]; sg[b] += d[i + 1]; sb[b] += d[i + 2]; solid++;
+    }
+  }
+  if (!solid) return null;
+  var used = [];
+  for (b = 0; b < N; b++) if (hist[b]) used.push(b);
+  used.sort(function (p, q) { return hist[q] - hist[p]; });
+  var tones = [], apart = 0.165 / Math.sqrt(max); apart *= apart;
+  for (i = 0; i < used.length && tones.length < max; i++) {
+    b = used[i];
+    if (hist[b] < hist[used[0]] * 0.004) break;
+    var c = [Math.round(sr[b] / hist[b]), Math.round(sg[b] / hist[b]), Math.round(sb[b] / hist[b])], q = perceptual(c[0], c[1], c[2]);
+    if (tones.every(function (t) { return far2(t.q, q) > apart; })) tones.push({ c: c, q: q });
+  }
+  var map = new Int16Array(N).fill(-1), dark = 0;
+  tones.forEach(function (t, k) { if (t.q[0] < tones[dark].q[0]) dark = k; });
+  return { tones: tones, dark: dark, nearest: function (r, g, b2) {
+    var bin = ((r >> 3) << 10) | ((g >> 3) << 5) | (b2 >> 3);
+    if (map[bin] < 0) {
+      var p = perceptual((r & 248) + 4, (g & 248) + 4, (b2 & 248) + 4), best = 0, bd = 1e9;
+      for (var k = 0; k < tones.length; k++) { var v = far2(tones[k].q, p); if (v < bd) { bd = v; best = k; } }
+      map[bin] = best;
+    }
+    return map[bin];
+  } };
+}
+// each small pixel takes the tone it covers most; thin dark outlines count for more, or they would lose every time
+function makePixel(opts) {
+  var cw = cellW(), ch = cellH(), h = opts.height, w = Math.max(1, Math.round(cw * h / ch));
+  if (h > ch || w > cw) return null;
+  var ctx = S.sheet.getContext("2d"), pal = pixelPalette(ctx.getImageData(0, 0, S.sheetW, S.sheetH).data, opts.colors);
+  if (!pal) return null;
+  var c = document.createElement("canvas"); c.width = w * S.cols; c.height = h * S.rows;
+  var o = c.getContext("2d"), T = pal.tones.length, x, y, i, k;
+  var mapX = new Int32Array(cw), mapY = new Int32Array(ch), room = new Float64Array(w * h);
+  for (x = 0; x < cw; x++) mapX[x] = Math.min(w - 1, Math.floor(x * w / cw));
+  for (y = 0; y < ch; y++) mapY[y] = Math.min(h - 1, Math.floor(y * h / ch));
+  for (y = 0; y < ch; y++) for (x = 0; x < cw; x++) room[mapY[y] * w + mapX[x]]++;
+  for (var f = 0; f < total(); f++) {
+    var d = ctx.getImageData(cellX(f), cellY(f), cw, ch).data, votes = new Float64Array(w * h * T), full = new Float64Array(w * h);
+    for (y = 0, i = 0; y < ch; y++) for (x = 0; x < cw; x++, i += 4) {
+      if (d[i + 3] <= 127) continue;
+      k = mapY[y] * w + mapX[x]; full[k]++; votes[k * T + pal.nearest(d[i], d[i + 1], d[i + 2])]++;
+    }
+    var im = o.createImageData(w, h), on = function (px, py) { return px >= 0 && py >= 0 && px < w && py < h && full[py * w + px] >= room[py * w + px] * 0.42; };
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      if (!on(x, y)) continue;
+      if (!(on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1) || on(x - 1, y - 1) || on(x + 1, y - 1) || on(x - 1, y + 1) || on(x + 1, y + 1))) continue;   // a lone pixel is rounding dust
+      k = y * w + x;
+      for (var best = 0, bv = -1, j = 0; j < T; j++) { var v = votes[k * T + j] * (j === pal.dark ? 1.5 : 1); if (v > bv) { bv = v; best = j; } }
+      i = k * 4; pal.tones[best].used = true; im.data[i] = pal.tones[best].c[0]; im.data[i + 1] = pal.tones[best].c[1]; im.data[i + 2] = pal.tones[best].c[2]; im.data[i + 3] = 255;
+    }
+    o.putImageData(im, f % S.cols * w, Math.floor(f / S.cols) * h);
+  }
+  return { canvas: c, cellW: w, cellH: h, colors: pal.tones.filter(function (t) { return t.used; }).length };
+}
+function syncPixel() {
+  $("btn-pixback").disabled = !S.orig;
+  if (!S.orig) $("pxstatus").textContent = "The result takes the place of the sheet: every export and snippet below then uses it.";
+}
+function gridNow() {
+  return { sheet: S.sheet, name: S.name, cols: S.cols, rows: S.rows, first: S.first, count: S.count, fps: S.fps, mode: S.mode, mx: S.mx, my: S.my, sx: S.sx, sy: S.sy,
+    smooth: S.smooth, guess: $("guess").textContent };
+}
+function putGrid(g, name, sheet, note, smooth, gaps) {
+  var pos = S.pos, playing = S.playing;
+  setSheet(sheet, name, { columns: g.cols, rows: g.rows, frames: g.count, fps: S.fps, loop: true, built: note });
+  S.first = g.first; S.count = g.count; S.mode = g.mode;
+  if (gaps) { S.mx = g.mx; S.my = g.my; S.sx = g.sx; S.sy = g.sy; }
+  S.smooth = smooth; $("scaling").value = smooth ? "smooth" : "pixel";
+  S.pos = Math.min(pos, S.count - 1); S.playing = playing;
+  syncInputs(true);
+}
+function toPixel() {
+  if (!S.sheet) { $("pxstatus").textContent = "Open a sheet first."; return; }
+  var now = gridNow(), orig = S.orig;
+  if (orig) {   // from the original again, never from the small version; the frame range set since is kept
+    if (now.cols === orig.cols && now.rows === orig.rows) { orig.first = now.first; orig.count = now.count; orig.mode = now.mode; }
+    putGrid(orig, orig.name, orig.sheet, orig.guess, orig.smooth, true);
+  } else orig = now;
+  try {
+    var h = parseInt($("pxsize").value, 10), was = cellW() + " x " + cellH(), high = cellH(), r = makePixel({ height: h, colors: parseInt($("pxcolors").value, 10) });
+    if (!r) { S.orig = null; syncPixel(); $("pxstatus").textContent = h > high ? "The frames are only " + high + " px high: pick a smaller height." : "Nothing to draw: the sheet is empty."; return; }
+    putGrid(orig, orig.name.replace(/\.[a-z0-9]+$/i, "") + " pixel", r.canvas, "Same grid as the original: " + orig.cols + " columns x " + orig.rows + " rows.", false, false);
+    S.orig = orig; syncPixel();
+    $("pxstatus").textContent = "Done: frames of " + r.cellW + " x " + r.cellH + " px (they were " + was + "), " + r.colors + " colours. Export GIF and Export sheet can enlarge it 2 or 4 times.";
+  } catch (e) {
+    S.orig = null; syncPixel();
+    $("pxstatus").textContent = e && e.name === "SecurityError" ? "The browser blocks this on the built-in examples when the page is opened from disk. Drop the PNG file on the preview instead." : "This sheet could not be converted: " + (e && e.message ? e.message : e);
+  }
+}
+function fromPixel() {
+  var o = S.orig;
+  if (o) { putGrid(o, o.name, o.sheet, o.guess, o.smooth, true); $("pxstatus").textContent = "Back to the original sheet."; }
+}
+function save(blob, name) {
+  var a = document.createElement("a"), url = URL.createObjectURL(blob);
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+function baseName() { return (S.name || "flipbook").replace(/\.[a-z0-9]+$/i, "").replace(/[^a-z0-9_-]+/gi, "_").toLowerCase() || "flipbook"; }
+/* a ZIP with no compression: PNG files are compressed already */
+var CRC = (function () {
+  var t = new Uint32Array(256);
+  for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {   // [{name, bytes}]
+  var parts = [], dir = new Bytes(), at = 0;
+  function u32(o, v) { o.u16(v & 65535); o.u16(v >>> 16); }
+  function common(o, f, crc) {   // the fields both headers share, from the version needed to the length of the name
+    o.u16(20); o.u16(0); o.u16(0); o.u16(0); o.u16(33);   // stored, 1 January 1980
+    u32(o, crc); u32(o, f.bytes.length); u32(o, f.bytes.length); o.u16(f.name.length); o.u16(0);
+  }
+  files.forEach(function (f) {
+    var crc = crc32(f.bytes), h = new Bytes();
+    u32(h, 0x04034b50); common(h, f, crc); h.str(f.name);
+    u32(dir, 0x02014b50); dir.u16(20); common(dir, f, crc); dir.u16(0); dir.u16(0); dir.u16(0); u32(dir, 0); u32(dir, at); dir.str(f.name);
+    var head = h.done(); parts.push(head, f.bytes); at += head.length + f.bytes.length;
+  });
+  var d = dir.done(), e = new Bytes();
+  u32(e, 0x06054b50); e.u16(0); e.u16(0); e.u16(files.length); e.u16(files.length); u32(e, d.length); u32(e, at); e.u16(0);
+  parts.push(d, e.done());
+  return new Blob(parts, { type: "application/zip" });
+}
+function framePng(index) {
+  return new Promise(function (ok, no) {
+    frameCanvas(index, 1, false).toBlob(function (b) { if (b) b.arrayBuffer().then(function (a) { ok(new Uint8Array(a)); }, no); else no(new Error("a frame could not be written")); }, "image/png");
+  });
+}
+function framesZip() {
+  var out = [], n = S.count, first = S.first, stem = baseName(), pad = Math.max(3, String(n - 1).length);
+  function next(i) {
+    if (i === n) return makeZip(out);
+    return framePng(first + i).then(function (bytes) {
+      out.push({ name: stem + "_" + String(i).padStart(pad, "0") + ".png", bytes: bytes });
+      return next(i + 1);
+    });
+  }
+  return next(0);
+}
+function exportZip() {
+  guarded(function () {
+    var n = S.count, name = baseName(), loads = S.loads;
+    status("Writing " + n + " frames"); $("btn-zip").disabled = true;
+    S.sheet.getContext("2d").getImageData(0, 0, 1, 1);   // throws here when the browser locks the picture
+    framesZip().then(function (z) {
+      if (loads !== S.loads) { status("Another sheet was opened: press the button again."); return; }
+      save(z, name + "_frames.zip"); status("ZIP saved: " + n + " PNG files, " + kb(z.size) + ".");
+    }, function (e) { status("Export failed: " + e.message); }).then(function () { $("btn-zip").disabled = false; });
+  });
+}
+function guarded(fn) {
+  if (!S.sheet) { status("Open a sheet first."); return; }
+  try { fn(); }
+  catch (e) {
+    if (e && e.name === "SecurityError") status("The browser blocks export of the built-in examples when this page is opened from disk. Drop the PNG file on the preview instead.");
+    else status("Export failed: " + (e && e.message ? e.message : e));
+  }
+}
+function kb(n) { return n < 1048576 ? Math.round(n / 1024) + " KB" : (n / 1048576).toFixed(1) + " MB"; }
+function gifOpts() {
+  return { scale: parseFloat($("gifscale").value), transparent: $("giftrans").checked, matte: $("gifmatte").value, loop: $("gifloop").checked,
+    threshold: clampInt($("gifalpha").value, 1, 99, 50) / 100 };
+}
+// the matte follows the background shown until the visitor picks one; a solid background gives an opaque GIF
+var matteUser = false;
+function followBackground() {
+  var solid = S.bg === "dark" || S.bg === "light" || S.bg === "color";
+  if (!matteUser) $("gifmatte").value = S.bg === "light" ? "#e6eaf1" : S.bg === "color" ? S.bgColor : "#0b0e15";
+  $("giftrans").checked = !solid;
+  syncGifAlpha();
+}
+function syncGifAlpha() {
+  $("gifalpha").disabled = !$("giftrans").checked;
+  $("gifalphav").textContent = clampInt($("gifalpha").value, 1, 99, 50) + " %";
+}
+function exportGif() {
+  status("Encoding the GIF");
+  setTimeout(function () {
+    guarded(function () {
+      var g = makeGif(gifOpts());
+      save(new Blob([g.bytes], { type: "image/gif" }), baseName() + ".gif");
+      var t = "GIF saved: " + g.frames + " frames, " + g.width + " x " + g.height + " px, " + g.colors + " colours, " + kb(g.bytes.length) + ".";
+      if (S.fps > 50) t += " GIF frames cannot be shorter than 0.02 s, so it plays at 50 fps.";
+      status(t);
+    });
+  }, 30);
+}
+function exportPng() {
+  guarded(function () {
+    var idx = S.first + S.pos, c = frameCanvas(idx, 1, false);
+    c.toBlob(function (b) { save(b, baseName() + "_frame" + idx + ".png"); status("Frame " + idx + " saved: " + c.width + " x " + c.height + " px."); }, "image/png");
+  });
+}
+function exportSheet() {
+  guarded(function () {
+    var r = makeRepack({ cols: $("rcols").value, scale: parseFloat($("rscale").value), from: $("rfrom").value, to: $("rto").value });
+    r.canvas.toBlob(function (b) {
+      save(b, baseName() + "_" + r.cols + "x" + r.rows + ".png");
+      status("Sheet saved: " + r.frames + " frames, " + r.cols + " columns x " + r.rows + " rows, " + r.canvas.width + " x " + r.canvas.height + " px.");
+    }, "image/png");
+  });
+}
+
+/* ---------- engine snippets ---------- */
+function snippets() {
+  var C = S.cols, R = S.rows, F = S.first, N = S.count, FPS = S.fps, mode = S.mode, T = "\t";
+  var cw = cellW(), ch = cellH(), W = S.sheetW || cw * C, H = S.sheetH || ch * R, gap = gapped();
+  var MX = S.mx, MY = S.my, SX = S.sx, SY = S.sy;
+  var px = function (j) { return gap ? MX + (j % C) * (cw + SX) : (j % C) * cw; };
+  var py = function (j) { return gap ? MY + Math.floor(j / C) * (ch + SY) : Math.floor(j / C) * ch; };
+  var out = {}, L;
+
+  if (gap) {
+    L = [
+      "extends Sprite2D",
+      "# Flipbook on a Sprite2D, for a sheet with a margin and spacing between cells.",
+      "# Put the sheet in Texture, attach this script.",
+      "",
+      "const COLUMNS := " + C,
+      "const ROWS := " + R,
+      "const FIRST_FRAME := " + F,
+      "const FRAME_COUNT := " + N,
+      "const FPS := " + FPS.toFixed(1),
+      "const MARGIN := Vector2(" + MX + ", " + MY + ")",
+      "const SPACING := Vector2(" + SX + ", " + SY + ")",
+      "",
+      "var _time := 0.0",
+      "var _cell := Vector2.ONE",
+      "",
+      "",
+      "func _ready() -> void:",
+      T + "var grid := Vector2(COLUMNS, ROWS)",
+      T + "_cell = ((texture.get_size() - MARGIN * 2.0 - SPACING * (grid - Vector2.ONE)) / grid).floor()",
+      T + "region_enabled = true",
+      T + "_show(FIRST_FRAME)",
+      "",
+      "",
+      "func _show(index: int) -> void:",
+      T + "var cell_pos := Vector2(index % COLUMNS, int(float(index) / COLUMNS))",
+      T + "region_rect = Rect2(MARGIN + cell_pos * (_cell + SPACING), _cell)",
+      "",
+      "",
+      "func _process(delta: float) -> void:",
+      T + "_time += delta",
+      T + "var i: int = int(_time * FPS)"
+    ];
+    if (mode === "loop") L.push(T + "i = i % FRAME_COUNT");
+    else if (mode === "once") L.push(T + "i = mini(i, FRAME_COUNT - 1)");
+    else L.push(T + "var span: int = maxi(FRAME_COUNT * 2 - 2, 1)", T + "i = i % span", T + "if i >= FRAME_COUNT:", T + T + "i = span - i");
+    L.push(T + "_show(FIRST_FRAME + i)");
+    out.godot_sprite2d = L.join("\n") + "\n";
+  } else {
+  L = [
+    "extends Sprite2D",
+    "# Flipbook on a Sprite2D. Put the sheet in Texture, attach this script.",
+    "",
+    "const COLUMNS := " + C,
+    "const ROWS := " + R,
+    "const FIRST_FRAME := " + F,
+    "const FRAME_COUNT := " + N,
+    "const FPS := " + FPS.toFixed(1),
+    "",
+    "var _time := 0.0",
+    "",
+    "",
+    "func _ready() -> void:",
+    T + "hframes = COLUMNS",
+    T + "vframes = ROWS",
+    T + "frame = FIRST_FRAME",
+    "",
+    "",
+    "func _process(delta: float) -> void:",
+    T + "_time += delta",
+    T + "var i: int = int(_time * FPS)"
+  ];
+  if (mode === "loop") L.push(T + "i = i % FRAME_COUNT");
+  else if (mode === "once") L.push(T + "i = mini(i, FRAME_COUNT - 1)");
+  else L.push(T + "var span: int = maxi(FRAME_COUNT * 2 - 2, 1)", T + "i = i % span", T + "if i >= FRAME_COUNT:", T + T + "i = span - i");
+  L.push(T + "frame = FIRST_FRAME + i");
+  out.godot_sprite2d = L.join("\n") + "\n";
+  }
+
+  L = [
+    "extends AnimatedSprite2D",
+    "# Builds a SpriteFrames resource from the sheet in code, then plays it.",
+    "# Attach to an AnimatedSprite2D and set Sheet in the inspector.",
+    "",
+    "@export var sheet: Texture2D",
+    "",
+    "const COLUMNS := " + C,
+    "const ROWS := " + R,
+    "const FIRST_FRAME := " + F,
+    "const FRAME_COUNT := " + N,
+    "const FPS := " + FPS.toFixed(1),
+    "const LOOP := " + (mode === "once" ? "false" : "true"),
+    "const MARGIN := Vector2(" + MX + ", " + MY + ")",
+    "const SPACING := Vector2(" + SX + ", " + SY + ")",
+    "",
+    "",
+    "func _ready() -> void:",
+    T + "if sheet == null:",
+    T + T + "push_error(\"Flipbook: set Sheet in the inspector\")",
+    T + T + "return",
+    T + "var grid := Vector2(COLUMNS, ROWS)",
+    T + "var cell := (sheet.get_size() - MARGIN * 2.0 - SPACING * (grid - Vector2.ONE)) / grid",
+    T + "if MARGIN != Vector2.ZERO or SPACING != Vector2.ZERO:",
+    T + T + "cell = cell.floor()",
+    T + "var order: Array[int] = []",
+    T + "for i in FRAME_COUNT:",
+    T + T + "order.append(FIRST_FRAME + i)"
+  ];
+  if (mode === "pingpong") L.push(T + "for i in range(FRAME_COUNT - 2, 0, -1):", T + T + "order.append(FIRST_FRAME + i)");
+  L.push(
+    T + "var built := SpriteFrames.new()",
+    T + "built.add_animation(&\"flipbook\")",
+    T + "built.set_animation_speed(&\"flipbook\", FPS)",
+    T + "built.set_animation_loop(&\"flipbook\", LOOP)",
+    T + "for index in order:",
+    T + T + "var column: int = index % COLUMNS",
+    T + T + "var row: int = int(float(index) / COLUMNS)",
+    T + T + "var atlas := AtlasTexture.new()",
+    T + T + "atlas.atlas = sheet",
+    T + T + "atlas.region = Rect2(MARGIN + Vector2(column, row) * (cell + SPACING), cell)",
+    T + T + "built.add_frame(&\"flipbook\", atlas)",
+    T + "sprite_frames = built",
+    T + "play(&\"flipbook\")"
+  );
+  out.godot_animated = L.join("\n") + "\n";
+
+  // the whole snippet is one shader file: the script that drives it is in its last comment
+  out.godot_motion = MOTION_SHADER.replace("grid = ivec2(6, 4)", "grid = ivec2(" + C + ", " + R + ")").replace("bool loop = false", "bool loop = " + (mode === "loop")) + "\n\n" + [
+    "// Put it on a Sprite2D: Hframes " + C + ", Vframes " + R + ", Frame 0, and set `motion` to the motion sheet",
+    "// (Slow motion, Make motion sheet, Save it as PNG). Then this script on the same node:",
+    "//",
+    "// extends Sprite2D",
+    "// var speed := 0.25    # a quarter of the speed",
+    "// var time := 0.0",
+    "//",
+    "// func _process(delta: float) -> void:",
+    "// \ttime += delta * speed * " + FPS.toFixed(1),
+    "// \tvar frame_now := " + (mode === "loop" ? "fmod(time, " + N.toFixed(1) + ")" : (mode === "once" ? "minf(time, " : "pingpong(time, ") + (N - 1).toFixed(1) + ")") + (F ? " + " + F.toFixed(1) : ""),
+    "// \tmaterial.set_shader_parameter(\"frame\", frame_now)"
+  ].concat(gap ? ["//", "// This sheet has a margin or spacing between its cells: use Export sheet as PNG first, and open that one here."] : [],
+    mode === "loop" && N < C * R ? ["//", "// This loop does not use every cell of the sheet: use Export sheet as PNG first, and open that one here."] : []).join("\n") + "\n";
+
+  out.motion_any = [
+    "Unity, Visual Effect Graph (a package of Unity, for URP and HDRP)",
+    "",
+    "1. In Slow motion, set \"Green in the PNG\" to \"A move up\", then Save it as PNG.",
+    "2. Import both sheets with Max Size at least their own size. Motion sheet: sRGB off, Compression None.",
+    "3. Output context, Inspector: UV Mode = Flipbook Motion Blend. Flip Book Size = " + C + " x " + R + ".",
+    "4. Main Texture = your sheet. Motion Vector Map = the motion sheet. Motion Vector Scale = 0.125.",
+    "5. Move the particle's tex index from " + F + " to " + (F + N - 1) + ": " + FPS + " a second at normal speed, " + (FPS / 4) + " at a quarter.",
+    "",
+    "Read in Unity's documentation and in the public source of the VFX Graph; not tried by us in Unity itself.",
+    "",
+    "",
+    "Any other shader, for a moment t (0 to 1) between frame k and frame k + 1",
+    "",
+    "m      = motion sheet, cell k, at uv         // read as plain data, not as a colour",
+    "move   = (m.rg * 255 - 128) / 127 * 0.125    // in frames: 1 is a whole frame, not the whole sheet",
+    "a      = your sheet, cell k,     at uv - move * t",
+    "b      = your sheet, cell k + 1, at uv + move * (1 - t)",
+    "colour = mix(a, b, t)                        // on colours multiplied by their alpha",
+    "",
+    "Green goes down, with uv from the top left. If v goes up in your engine, save the sheet with \"A move up\".",
+    "Grid: " + C + " columns, " + R + " rows, read row by row from the top left."
+  ].join("\n") + "\n";
+
+  var pick = mode === "loop" ? "        i = i % frameCount;" :
+    mode === "once" ? "        i = Mathf.Min(i, frameCount - 1);" :
+    "        int span = Mathf.Max(frameCount * 2 - 2, 1);\n        i = i % span;\n        if (i >= frameCount) i = span - i;";
+  out.unity = [
+    "using UnityEngine;",
+    "",
+    "// Flipbook on a Quad (or any mesh with 0 to 1 UVs).",
+    "// Put the sheet on the material, add this script to the object.",
+    "[RequireComponent(typeof(Renderer))]",
+    "public class FlipbookPlayer : MonoBehaviour",
+    "{",
+    "    public int columns = " + C + ";",
+    "    public int rows = " + R + ";",
+    "    public int firstFrame = " + F + ";",
+    "    public int frameCount = " + N + ";",
+    "    public float fps = " + FPS + "f;",
+    "    // in pixels: sheet size, cell size, margin (left, top) and spacing between cells",
+    "    public int sheetWidth = " + W + ", sheetHeight = " + H + ";",
+    "    public int cellWidth = " + cw + ", cellHeight = " + ch + ";",
+    "    public int marginX = " + MX + ", marginY = " + MY + ";",
+    "    public int spacingX = " + SX + ", spacingY = " + SY + ";",
+    "",
+    "    Material mat;",
+    "    float time;",
+    "",
+    "    void Awake()",
+    "    {",
+    "        mat = GetComponent<Renderer>().material;",
+    "        mat.mainTextureScale = new Vector2((float)cellWidth / sheetWidth, (float)cellHeight / sheetHeight);",
+    "    }",
+    "",
+    "    void Update()",
+    "    {",
+    "        time += Time.deltaTime;",
+    "        int i = (int)(time * fps);",
+    pick,
+    "        int frame = firstFrame + i;",
+    "        int column = frame % columns;",
+    "        int row = frame / columns;",
+    "        // UV origin is bottom left, the sheet starts top left",
+    "        float x = marginX + column * (cellWidth + spacingX);",
+    "        float y = marginY + row * (cellHeight + spacingY) + cellHeight;",
+    "        mat.mainTextureOffset = new Vector2(x / sheetWidth, 1f - y / sheetHeight);",
+    "    }",
+    "}"
+  ].join("\n") + "\n";
+
+  var order = orderList(), dur = order.length / FPS;
+  var num = function (v) { return String(Math.round(v * 10000) / 10000); };
+  var head = [
+    "/* <div class=\"flipbook\"></div> */",
+    ".flipbook {",
+    "  width: " + cw + "px;",
+    "  height: " + ch + "px;",
+    "  background: url(\"sheet.png\") 0 0 / " + W + "px " + H + "px no-repeat;"
+  ];
+  if (!gap && mode === "loop" && F === 0 && N === C * R && R > 1) {
+    L = head.concat([
+      "  animation: flipbook-x " + num(C / FPS) + "s steps(" + C + ") infinite, flipbook-y " + num(dur) + "s steps(" + R + ") infinite;",
+      "}",
+      "@keyframes flipbook-x { from { background-position-x: 0; } to { background-position-x: -" + W + "px; } }",
+      "@keyframes flipbook-y { from { background-position-y: 0; } to { background-position-y: -" + H + "px; } }"
+    ]);
+  } else if (!gap && mode === "loop" && Math.floor(F / C) === Math.floor((F + N - 1) / C)) {
+    var x0 = (F % C) * cw, y0 = Math.floor(F / C) * ch;
+    L = head.concat([
+      "  animation: flipbook " + num(dur) + "s steps(" + N + ") infinite;",
+      "}",
+      "@keyframes flipbook {",
+      "  from { background-position: -" + x0 + "px -" + y0 + "px; }",
+      "  to { background-position: -" + (x0 + N * cw) + "px -" + y0 + "px; }",
+      "}"
+    ]);
+  } else {
+    L = head.concat([
+      "  animation: flipbook " + num(dur) + "s steps(1, end) " + (mode === "once" ? "1 forwards" : "infinite") + ";",
+      "}",
+      "@keyframes flipbook {"
+    ]);
+    for (var j = 0; j < order.length; j++) {
+      L.push("  " + num(j * 100 / order.length) + "% { background-position: -" + px(order[j]) + "px -" + py(order[j]) + "px; }");
+    }
+    var last = order[mode === "once" ? order.length - 1 : 0];
+    L.push("  100% { background-position: -" + px(last) + "px -" + py(last) + "px; }", "}");
+  }
+  out.css = L.join("\n") + "\n";
+
+  var pickJs = mode === "loop" ? "    i = i % FRAME_COUNT;" :
+    mode === "once" ? "    i = Math.min(i, FRAME_COUNT - 1);" :
+    "    const span = Math.max(FRAME_COUNT * 2 - 2, 1);\n    i = i % span;\n    if (i >= FRAME_COUNT) i = span - i;";
+  out.js = [
+    "// Needs <canvas id=\"flipbook\" width=\"" + cw + "\" height=\"" + ch + "\"></canvas> in the page.",
+    "const COLUMNS = " + C + ";",
+    "const ROWS = " + R + ";",
+    "const FIRST_FRAME = " + F + ";",
+    "const FRAME_COUNT = " + N + ";",
+    "const FPS = " + FPS + ";",
+    "const MARGIN_X = " + MX + ", MARGIN_Y = " + MY + ";   // empty pixels left and top of the sheet",
+    "const SPACING_X = " + SX + ", SPACING_Y = " + SY + ";   // empty pixels between cells",
+    "",
+    "const canvas = document.getElementById(\"flipbook\");",
+    "const ctx = canvas.getContext(\"2d\");",
+    "const sheet = new Image();",
+    "sheet.onload = function () {",
+    "  const cellW = Math.floor((sheet.width - 2 * MARGIN_X - (COLUMNS - 1) * SPACING_X) / COLUMNS);",
+    "  const cellH = Math.floor((sheet.height - 2 * MARGIN_Y - (ROWS - 1) * SPACING_Y) / ROWS);",
+    "  const start = performance.now();",
+    "  function draw(now) {",
+    "    let i = Math.floor(Math.max(0, now - start) / 1000 * FPS);",
+    pickJs,
+    "    const frame = FIRST_FRAME + i;",
+    "    const sx = MARGIN_X + (frame % COLUMNS) * (cellW + SPACING_X);",
+    "    const sy = MARGIN_Y + Math.floor(frame / COLUMNS) * (cellH + SPACING_Y);",
+    "    ctx.clearRect(0, 0, canvas.width, canvas.height);",
+    "    ctx.drawImage(sheet, sx, sy, cellW, cellH, 0, 0, canvas.width, canvas.height);",
+    "    requestAnimationFrame(draw);",
+    "  }",
+    "  requestAnimationFrame(draw);",
+    "};",
+    "sheet.src = \"sheet.png\";"
+  ].join("\n") + "\n";
+  return out;
+}
+function updateCode() { $("code").textContent = snippets()[$("snip").value]; $("copied").textContent = ""; }
+function copyCode() {
+  var text = $("code").textContent;
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("aria-hidden", "true"); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove();
+    $("copied").textContent = ok ? "Copied." : "Copy is blocked here: select the text and press Ctrl+C.";
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { $("copied").textContent = "Copied."; }, fallback);
+  } else fallback();
+}
+
+/* BEGIN slow motion (build_motion.py) */
+// Dense motion between the frames of a sprite sheet, in plain JavaScript (for the Flipbook Player).
+// Pyramid, warp, Lucas-Kanade on a soft window, smoothing between the steps. Sizes in pixels of the working frame.
+var Motion = (function () {
+  "use strict";
+  var REACH = 0.125;      // the largest move the sheet can say, as a part of a frame
+  function blur(src, w, h, r, out, tmp) {   // box blur, both ways, edges repeated
+    var x, y, s, k = 1 / (2 * r + 1), i;
+    for (y = 0; y < h; y++) {
+      i = y * w; s = src[i] * (r + 1);
+      for (x = 1; x <= r; x++) s += src[i + Math.min(x, w - 1)];
+      for (x = 0; x < w; x++) { tmp[i + x] = s * k; s += src[i + Math.min(x + r + 1, w - 1)] - src[i + Math.max(x - r, 0)]; }
+    }
+    for (x = 0; x < w; x++) {
+      s = tmp[x] * (r + 1);
+      for (y = 1; y <= r; y++) s += tmp[x + Math.min(y, h - 1) * w];
+      for (y = 0; y < h; y++) { out[x + y * w] = s * k; s += tmp[x + Math.min(y + r + 1, h - 1) * w] - tmp[x + Math.max(y - r, 0) * w]; }
+    }
+    return out;
+  }
+  function half(a, w, h) {
+    var W = Math.ceil(w / 2), H = Math.ceil(h / 2), o = new Float32Array(W * H);
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      var x1 = Math.min(2 * x + 1, w - 1), y1 = Math.min(2 * y + 1, h - 1);
+      o[y * W + x] = (a[2 * y * w + 2 * x] + a[2 * y * w + x1] + a[y1 * w + 2 * x] + a[y1 * w + x1]) / 4;
+    }
+    return { a: o, w: W, h: H };
+  }
+  function pyramid(a, w, h) { var p = [{ a: a, w: w, h: h }]; while (Math.min(p[p.length - 1].w, p[p.length - 1].h) > 12) { var l = p[p.length - 1]; p.push(half(l.a, l.w, l.h)); } return p; }
+  function sample(a, w, h, x, y) {
+    x = x < 0 ? 0 : x > w - 1 ? w - 1 : x; y = y < 0 ? 0 : y > h - 1 ? h - 1 : y;
+    var i = x | 0, j = y | 0, fx = x - i, fy = y - j, i1 = i < w - 1 ? 1 : 0, j1 = j < h - 1 ? w : 0, k = j * w + i;
+    return (a[k] * (1 - fx) + a[k + i1] * fx) * (1 - fy) + (a[k + j1] * (1 - fx) + a[k + j1 + i1] * fx) * fy;
+  }
+  function up(f, w, h, W, H) {
+    var o = new Float32Array(W * H), kx = w / W, ky = h / H;
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) o[y * W + x] = sample(f, w, h, (x + 0.5) * kx - 0.5, (y + 0.5) * ky - 0.5) / kx;
+    return o;
+  }
+  // The move at half time from a to b: a is read at p - d / 2, b at p + d / 2, both are brought together.
+  function pair(A, B, o) {
+    var pa = pyramid(A.a, A.w, A.h), pb = pyramid(B.a, B.w, B.h), u, v, L = pa.length - 1;
+    for (var l = L; l >= 0; l--) {
+      var a = pa[l].a, b = pb[l].a, w = pa[l].w, h = pa[l].h, n = w * h, x, y, i;
+      if (l === L) { u = new Float32Array(n); v = new Float32Array(n); }
+      else { u = up(u, pa[l + 1].w, pa[l + 1].h, w, h); v = up(v, pa[l + 1].w, pa[l + 1].h, w, h); }
+      var m = new Float32Array(n), dt = new Float32Array(n), xx = new Float32Array(n), xy = new Float32Array(n), yy = new Float32Array(n), xt = new Float32Array(n), yt = new Float32Array(n), t = new Float32Array(n);
+      for (var it = 0; it < o.steps; it++) {
+        for (y = 0, i = 0; y < h; y++) for (x = 0; x < w; x++, i++) {
+          var p = sample(a, w, h, x - u[i] / 2, y - v[i] / 2), q = sample(b, w, h, x + u[i] / 2, y + v[i] / 2);
+          m[i] = (p + q) / 2; dt[i] = q - p;
+        }
+        for (y = 0, i = 0; y < h; y++) for (x = 0; x < w; x++, i++) {
+          var gx = (m[y * w + Math.min(x + 1, w - 1)] - m[y * w + Math.max(x - 1, 0)]) / 2, gy = (m[Math.min(y + 1, h - 1) * w + x] - m[Math.max(y - 1, 0) * w + x]) / 2;
+          var g = 1 / Math.sqrt(dt[i] * dt[i] + o.robust * o.robust);     // what does not match counts less
+          xx[i] = gx * gx * g; xy[i] = gx * gy * g; yy[i] = gy * gy * g; xt[i] = gx * dt[i] * g; yt[i] = gy * dt[i] * g;
+        }
+        var r = o.window; [xx, xy, yy, xt, yt].forEach(function (c) { blur(c, w, h, r, c, t); blur(c, w, h, r, c, t); });
+        for (i = 0; i < n; i++) {
+          var e = o.hold, A1 = xx[i] + e, B1 = yy[i] + e, C1 = xy[i], D = A1 * B1 - C1 * C1;
+          var du = -(B1 * xt[i] - C1 * yt[i]) / D, dv = -(A1 * yt[i] - C1 * xt[i]) / D;
+          u[i] += du > 2 ? 2 : du < -2 ? -2 : du; v[i] += dv > 2 ? 2 : dv < -2 ? -2 : dv;
+        }
+        blur(u, w, h, 1, u, t); blur(v, w, h, 1, v, t);
+        var mu = REACH * w, mv = REACH * h;       // never more than the sheet can say
+        for (i = 0; i < n; i++) { u[i] = u[i] > mu ? mu : u[i] < -mu ? -mu : u[i]; v[i] = v[i] > mv ? mv : v[i] < -mv ? -mv : v[i]; }
+      }
+      if (o.trust) {     // keep the move only where it brings the two frames closer than standing still does
+        for (y = 0, i = 0; y < h; y++) for (x = 0; x < w; x++, i++) {
+          xx[i] = Math.abs(a[i] - b[i]); yy[i] = Math.abs(sample(a, w, h, x - u[i] / 2, y - v[i] / 2) - sample(b, w, h, x + u[i] / 2, y + v[i] / 2));
+        }
+        blur(xx, w, h, o.trust, xx, t); blur(yy, w, h, o.trust, yy, t);
+        for (i = 0; i < n; i++) { var k = xx[i] < 0.002 ? 1 : (xx[i] - yy[i]) / xx[i] * o.gate; k = k < 0 ? 0 : k > 1 ? 1 : k; u[i] *= k; v[i] *= k; }
+        blur(u, w, h, 1, u, t); blur(v, w, h, 1, v, t);
+      }
+    }
+    for (i = 0; i < o.soft; i++) { blur(u, w, h, 1, u, t); blur(v, w, h, 1, v, t); }
+    return { u: u, v: v, w: A.w, h: A.h };
+  }
+  // a frame as the motion reads it: its tones on a mid grey, so that the outline counts too, 160 px at most
+  function guide(d, cw, ch) {    // d: RGBA bytes of one frame
+    var k = Math.max(1, Math.ceil(Math.max(cw, ch) / 160)), w = Math.max(1, Math.round(cw / k)), h = Math.max(1, Math.round(ch / k)), o = new Float32Array(w * h);
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var x0 = Math.floor(x * cw / w), x1 = Math.max(x0 + 1, Math.floor((x + 1) * cw / w)), y0 = Math.floor(y * ch / h), y1 = Math.max(y0 + 1, Math.floor((y + 1) * ch / h)), s = 0;
+      for (var j = y0; j < y1; j++) for (var i = x0; i < x1; i++) { var p = (j * cw + i) * 4, a = d[p + 3] / 255; s += Math.min(1, (d[p] + d[p + 1] + d[p + 2]) / 765 * a + (1 - a) * 0.55); }
+      o[y * w + x] = s / ((x1 - x0) * (y1 - y0));
+    }
+    return { a: o, w: w, h: h };
+  }
+  function empty(d) { for (var i = 3; i < d.length; i += 4) if (d[i]) return false; return true; }
+  // writes the move of one pair in the motion sheet: out is RGBA, sw its width, at x0, y0
+  function put(m, out, sw, x0, y0) {
+    for (var y = 0, i = 0; y < m.h; y++) for (var x = 0; x < m.w; x++, i++) {
+      var p = ((y0 + y) * sw + x0 + x) * 4;
+      out[p] = code(m.u[i] / m.w); out[p + 1] = code(m.v[i] / m.h); out[p + 2] = 0; out[p + 3] = 255;
+    }
+  }
+  function code(v) { v = Math.round(v / REACH * 127 + 128); return v < 1 ? 1 : v > 255 ? 255 : v; }
+  function decode(b) { return (b - 128) / 127 * REACH; }
+  return { pair: pair, sample: sample, guide: guide, empty: empty, put: put, code: code, decode: decode, REACH: REACH, options: { steps: 7, window: 2, robust: 0.05, hold: 0.005, trust: 3, gate: 1.5, soft: 0 } };
+})();
+var MOTION_SHADER = "shader_type canvas_item;\n// Plays a sprite sheet at any speed without jumps. Between two frames, the pixels of both move along the motion\n// sheet (red: to the right, green: down, 0.5: still) and meet half way: far fewer ghosts than a fade in place.\n// A part that changes without moving, fire that turns into smoke, still fades.\n// On a Sprite2D: Hframes and Vframes set to the grid, Frame left at 0, and this shader's `frame` animated.\n\nuniform sampler2D motion : filter_linear, repeat_disable, hint_default_transparent;   // none: a plain fade\nuniform ivec2 grid = ivec2(6, 4);\nuniform float frame : hint_range(0.0, 63.0, 0.01) = 0.0;    // 3.5: half way between frames 3 and 4\nuniform float reach = 0.125;     // the largest move the motion sheet can say, as a part of a frame\nuniform bool loop = false;       // on: the last frame moves on to the first\n\nvarying vec4 tint;\n\nvoid vertex() {\n\ttint = COLOR;\n}\n\n// the place `at` (0 to 1) of frame k in the sheet, half a texel away from its neighbours\nvec2 spot(vec2 at, float k, vec2 texel) {\n\tvec2 g = vec2(grid);\n\tvec2 cell = vec2(mod(k, g.x), floor(k / g.x));\n\tvec2 edge = texel * g * 0.5;\n\treturn (cell + clamp(at, edge, 1.0 - edge)) / g;\n}\n\nvoid fragment() {\n\tfloat count = float(grid.x * grid.y);\n\tfloat f = loop ? mod(frame, count) : clamp(frame, 0.0, count - 1.0);\n\tfloat k = min(floor(f), count - 1.0);\n\tfloat next = loop ? mod(k + 1.0, count) : min(k + 1.0, count - 1.0);\n\tfloat t = f - k;\n\tvec2 at = UV * vec2(grid);\n\tvec4 m = texture(motion, spot(at, k, 1.0 / vec2(textureSize(motion, 0))));\n\tvec2 move = (m.rg * 255.0 - 128.0) / 127.0 * reach * m.a;\n\tvec4 a = texture(TEXTURE, spot(at - move * t, k, TEXTURE_PIXEL_SIZE));\n\tvec4 b = texture(TEXTURE, spot(at + move * (1.0 - t), next, TEXTURE_PIXEL_SIZE));\n\tfloat alpha = mix(a.a, b.a, t);\n\tCOLOR = vec4(mix(a.rgb * a.a, b.rgb * b.a, t) / max(alpha, 0.0001), alpha) * tint;\n}";
+/* ---------- slow motion: motion sheet and frames in between ---------- */
+var MO = null, moBusy = false, moBack = null;   // MO: the motion of the sheet on screen, for the grid it was made with
+function moKey() { return [S.loads, S.cols, S.rows, S.first, S.count, S.mode === "loop", S.mx, S.my, S.sx, S.sy].join(); }
+function moOk() { return !!MO && MO.key === moKey(); }
+function cellPixels(index, w, h) {
+  var c = document.createElement("canvas"); c.width = w; c.height = h;
+  var x = c.getContext("2d", { willReadFrequently: true });
+  x.imageSmoothingQuality = "high";
+  x.drawImage(S.sheet, cellX(index), cellY(index), cellW(), cellH(), 0, 0, w, h);
+  return x.getImageData(0, 0, w, h).data;
+}
+// the picture at t (0 to 1) between two frames: both move along the motion, then blend, on colours times alpha
+function between(a, b, m, w, h, t, out) {
+  var U = m.u, V = m.v, mw = m.w, mh = m.h, i = 0, s = 1 - t, c;
+  var A = [0, 0, 0, 0], B = [0, 0, 0, 0];
+  function read(d, x, y, o) {
+    x = x < 0 ? 0 : x > w - 1 ? w - 1 : x; y = y < 0 ? 0 : y > h - 1 ? h - 1 : y;
+    var X = x | 0, Y = y | 0, fx = x - X, fy = y - Y, p = (Y * w + X) * 4, r = X < w - 1 ? 4 : 0, q = Y < h - 1 ? w * 4 : 0;
+    var k0 = (1 - fx) * (1 - fy) * d[p + 3], k1 = fx * (1 - fy) * d[p + r + 3], k2 = (1 - fx) * fy * d[p + q + 3], k3 = fx * fy * d[p + q + r + 3];
+    o[3] = k0 + k1 + k2 + k3;
+    for (var j = 0; j < 3; j++) o[j] = d[p + j] * k0 + d[p + r + j] * k1 + d[p + q + j] * k2 + d[p + q + r + j] * k3;
+  }
+  for (var y = 0; y < h; y++) for (var x = 0; x < w; x++, i += 4) {
+    var mx = (x + 0.5) * mw / w - 0.5, my = (y + 0.5) * mh / h - 0.5;
+    var dx = Motion.sample(U, mw, mh, mx, my) * w, dy = Motion.sample(V, mw, mh, mx, my) * h;
+    read(a, x - dx * t, y - dy * t, A); read(b, x + dx * s, y + dy * s, B);
+    var al = A[3] * s + B[3] * t;
+    out[i + 3] = al;
+    for (c = 0; c < 3; c++) out[i + c] = al > 0 ? (A[c] * s + B[c] * t) / al : 0;
+  }
+  return out;
+}
+// the motion from frame k (0 is the first that plays) to the next one, as parts of a frame; null at the end of a one shot
+function moOf(k) { return MO.frames[k]; }
+function makeMotion(done) {
+  var n = S.count, cw = cellW(), ch = cellH(), loop = S.mode === "loop", key = moKey(), said = $("mostatus");
+  if (n < 2) { said.textContent = "Two frames at least."; return; }
+  if (Math.min(cw, ch) < 24) { said.textContent = "Frames of " + cw + " x " + ch + " px are too small to follow: 24 px at least."; return; }
+  var px = [], G = [], i, sw, out, k = 0, last = loop ? n : n - 1, frames = [];
+  for (i = 0; i < n; i++) { px.push(cellPixels(S.first + i, cw, ch)); G.push(Motion.guide(px[i], cw, ch)); }
+  var mw = G[0].w, mh = G[0].h;
+  sw = mw * S.cols; out = new Uint8ClampedArray(sw * mh * S.rows * 4);
+  for (i = 0; i < out.length; i += 4) { out[i] = out[i + 1] = 128; out[i + 3] = 255; }
+  var fade = 0, moved = 0;
+  function pairOf(a, b) { return Motion.empty(px[a]) || Motion.empty(px[b]) ? null : Motion.pair(G[a], G[b], Motion.options); }
+  function parts(m) {      // what the PNG holds, read back
+    var u = new Float32Array(mw * mh), v = new Float32Array(mw * mh);
+    if (m) for (var j = 0; j < u.length; j++) { u[j] = Motion.decode(Motion.code(m.u[j] / mw)); v[j] = Motion.decode(Motion.code(m.v[j] / mh)); }
+    return { u: u, v: v, w: mw, h: mh };
+  }
+  function some() {
+    if (moKey() !== key) { moBusy = false; said.textContent = "Stopped: the sheet or its grid changed."; moSync(); return; }
+    var until = performance.now() + 30;
+    try {
+      while (k < last && performance.now() < until) {
+        var m = pairOf(k, (k + 1) % n), at = S.first + k;
+        if (m) Motion.put(m, out, sw, at % S.cols * mw, Math.floor(at / S.cols) * mh);
+        frames.push(parts(m));
+        if (k > 0 && k < n - 1) {      // is it worth it? this frame made from its two neighbours, against the real one
+          var w = Math.min(cw, 128), h = Math.max(1, Math.round(ch * w / cw)), a = cellPixels(S.first + k - 1, w, h), b = cellPixels(S.first + k + 1, w, h), r = cellPixels(S.first + k, w, h);
+          var mm = parts(pairOf(k - 1, k + 1)), none = { u: new Float32Array(mm.u.length), v: new Float32Array(mm.u.length), w: mw, h: mh };
+          fade += far(between(a, b, none, w, h, 0.5, new Float32Array(a.length)), r); moved += far(between(a, b, mm, w, h, 0.5, new Float32Array(a.length)), r);
+        }
+        k++;
+      }
+    } catch (e) { moBusy = false; moFail(e); moSync(); return; }
+    if (k < last) { said.textContent = "Following the pixels: frame " + k + " of " + last; setTimeout(some, 0); return; }
+    var c = document.createElement("canvas"); c.width = sw; c.height = mh * S.rows;
+    c.getContext("2d").putImageData(new ImageData(out, sw, c.height), 0, 0);
+    MO = { key: key, frames: frames, canvas: c, w: mw, h: mh, gain: fade > 0 ? Math.round(100 * (1 - moved / fade)) : 0, cache: {} };
+    moBusy = false; moSync(); dirty = true;
+    done();
+  }
+  moBusy = true; moSync(); setTimeout(some, 0);
+}
+function far(x, r) {       // mean difference on colours times alpha
+  var s = 0;
+  for (var i = 0; i < r.length; i += 4) { s += Math.abs(x[i + 3] - r[i + 3]); for (var c = 0; c < 3; c++) s += Math.abs(x[i + c] * x[i + 3] - r[i + c] * r[i + 3]) / 255; }
+  return s / r.length;
+}
+function moFail(e) {
+  $("mostatus").textContent = e && e.name === "SecurityError" ? "The browser blocks this on the built-in examples when the page is opened from disk. Drop the PNG file on the preview instead." : "This sheet could not be read: " + (e && e.message ? e.message : e);
+}
+function moSay() {
+  var g = MO.gain;
+  return "Motion sheet made: " + MO.canvas.width + " x " + MO.canvas.height + " px, same grid. " + (g >= 10 ? "It rebuilds a missing frame " + g + " % closer to the real one than a plain fade." : "It gains little over a plain fade here (" + g + " %): the frames change too much to follow.");
+}
+function moSync() {
+  var ok = moOk();
+  $("btn-motion").disabled = moBusy; $("btn-tween").disabled = moBusy;
+  $("btn-mosave").disabled = !ok; $("moshow").disabled = !ok;
+  $("btn-moback").disabled = !(moBack && moBack.loads === S.loads);
+  if (!ok && !moBusy && MO) { MO = null; $("mostatus").textContent = "The sheet or its grid changed: make the motion sheet again."; }
+}
+function startMotion() {
+  if (!S.sheet) { $("mostatus").textContent = "Open a sheet first."; return; }
+  makeMotionSafe(function () {
+    $("moshow").checked = true;
+    if (S.speed === 1) { S.speed = 0.25; $("speed").value = "0.25"; }
+    if (!S.playing) togglePlay();
+    $("mostatus").textContent = moSay() + " The preview now plays it at " + S.speed + "x: untick the box to compare.";
+  });
+}
+function makeMotionSafe(done) {
+  $("mostatus").textContent = "Reading the frames";
+  try { makeMotion(done); } catch (e) { moBusy = false; moFail(e); moSync(); }
+}
+// draws the moment between two frames in the preview; false when there is nothing in between
+function drawBetween(ctx, dx, dy, dw, dh) {
+  if (!moOk() || !$("moshow").checked || !S.playing || S.acc <= 0.001) return false;
+  var n = S.count, k = S.pos, next, t = Math.min(1, S.acc);
+  if (S.mode === "loop") next = (k + 1) % n;
+  else if (S.mode === "once") { if (k >= n - 1) return false; next = k + 1; }
+  else { next = k + S.dir; if (next < 0 || next > n - 1) next = k - S.dir; }
+  if (next < k && S.mode === "pingpong") { var z = k; k = next; next = z; t = 1 - t; }
+  var m = moOf(k); if (!m) return false;
+  var cw = cellW(), ch = cellH(), q = Math.min(1, Math.sqrt(300000 / (cw * ch))), w = Math.max(1, Math.round(cw * q)), h = Math.max(1, Math.round(ch * q)), C = MO.cache;
+  function get(i) { return C[i] || (C[i] = cellPixels(S.first + i, w, h)); }
+  if (!C.canvas) { C.canvas = document.createElement("canvas"); C.canvas.width = w; C.canvas.height = h; C.ctx = C.canvas.getContext("2d"); C.image = C.ctx.createImageData(w, h); }
+  between(get(k), get(next), m, w, h, t, C.image.data); C.ctx.putImageData(C.image, 0, 0);
+  ctx.drawImage(C.canvas, dx, dy, dw, dh);
+  return true;
+}
+function saveMotion() {
+  if (!moOk()) return;
+  var up = $("mogreen").value === "up", c = MO.canvas;
+  if (up) {
+    c = document.createElement("canvas"); c.width = MO.canvas.width; c.height = MO.canvas.height;
+    var x = c.getContext("2d"), im = MO.canvas.getContext("2d").getImageData(0, 0, c.width, c.height);
+    for (var i = 1; i < im.data.length; i += 4) im.data[i] = 256 - im.data[i];     // 128 stays still, 1 to 255 both ways
+    x.putImageData(im, 0, 0);
+  }
+  c.toBlob(function (b) {
+    save(b, baseName() + "_motion.png");
+    $("mostatus").textContent = "Saved: red to the right, green " + (up ? "up" : "down") + ", 128 still, 1 / 8 of a frame at both ends. Import it as plain data: in Unity, untick sRGB; in Godot, keep Lossless." + " How to read it: \"Use it in your engine\", " + (up ? "Unity VFX Graph." : "Godot 4 slow motion, or any shader.");
+  }, "image/png");
+}
+// a sheet with more frames, for engines and players without a shader
+function tween() {
+  if (!S.sheet) { $("mostatus").textContent = "Open a sheet first."; return; }
+  var go = function () {
+    var f = parseInt($("motimes").value, 10), n = S.count, loop = S.mode === "loop", cw = cellW(), ch = cellH(), N = loop ? n * f : (n - 1) * f + 1, cols = Math.ceil(Math.sqrt(N * ch / cw)), rows, best = null, i;
+    for (i = Math.max(1, cols - 3); i <= Math.min(N, cols + 6); i++) if (N % i === 0 && (best === null || Math.abs(i - cols) < Math.abs(best - cols))) best = i;     // a full last row when there is one near
+    cols = best || Math.min(N, cols); rows = Math.ceil(N / cols);
+    if (cols * cw > 16384 || rows * ch > 16384 || cols * cw * rows * ch > 120e6) { $("mostatus").textContent = N + " frames of " + cw + " x " + ch + " px do not fit in one sheet: export a smaller copy first (Repacked sheet, Scale)."; return; }
+    var c = document.createElement("canvas"), k = 0, x, im, before = gridNow(), px = {}, key = moKey();
+    c.width = cols * cw; c.height = rows * ch; x = c.getContext("2d"); im = x.createImageData(cw, ch);
+    function get(j) { return px[j] || (px[j] = cellPixels(S.first + j, cw, ch)); }
+    moBusy = true; moSync();
+    (function some() {
+      if (moKey() !== key) { moBusy = false; $("mostatus").textContent = "Stopped: the sheet or its grid changed."; moSync(); return; }
+      var until = performance.now() + 40;
+      try {
+        while (k < N && performance.now() < until) {
+          var a = Math.floor(k / f), t = (k % f) / f, ox = k % cols * cw, oy = Math.floor(k / cols) * ch;
+          if (t === 0) x.drawImage(S.sheet, cellX(S.first + a), cellY(S.first + a), cw, ch, ox, oy, cw, ch);
+          else { between(get(a), get((a + 1) % n), moOf(a), cw, ch, t, im.data); x.putImageData(im, ox, oy); delete px[a - 1]; }
+          k++;
+        }
+      } catch (e) { moBusy = false; moFail(e); moSync(); return; }
+      if (k < N) { $("mostatus").textContent = "Drawing frame " + k + " of " + N; setTimeout(some, 0); return; }
+      var fps = Math.min(120, S.fps * f), smooth = S.smooth;
+      moBusy = false;
+      setSheet(c, before.name.replace(/\.[a-z0-9]+$/i, "") + " x" + f, { columns: cols, rows: rows, frames: N, fps: fps, loop: true, built: N + " frames made from " + n + ": " + cols + " columns x " + rows + " rows." });
+      S.mode = before.mode; S.smooth = smooth; syncInputs(true);
+      moBack = { grid: before, loads: S.loads }; MO = null; moSync();
+      $("mostatus").textContent = "Done: " + N + " frames at " + fps + " fps, the same length as before. For slow motion, lower the FPS. Export sheet and Export GIF now use it.";
+    })();
+  };
+  if (moOk()) go(); else makeMotionSafe(go);
+}
+function moReturn() {
+  if (!moBack || moBack.loads !== S.loads) return;
+  var g = moBack.grid; S.fps = g.fps; moBack = null;
+  putGrid(g, g.name, g.sheet, g.guess, g.smooth, true); moSync();
+  $("mostatus").textContent = "Back to the original sheet.";
+}
+/* END slow motion */
+
+/* ---------- events ---------- */
+["cols", "rows", "first", "count", "fps", "mode", "mx", "my", "sx", "sy"].forEach(function (id) {
+  $(id).addEventListener("input", readGrid);
+  $(id).addEventListener("change", function () { syncInputs(false); });
+});
+$("overlay").addEventListener("change", function () { S.overlay = this.checked; dirty = true; });
+$("btn-detect").addEventListener("click", function () {
+  if (!S.sheet) return;
+  S.cols = S.guess.cols; S.rows = S.guess.rows; S.first = 0; S.count = S.guess.frames; S.pos = 0;
+  S.mx = S.guess.mx; S.my = S.guess.my; S.sx = S.guess.sx; S.sy = S.guess.sy;
+  showGuess(false); syncInputs(true);
+});
+$("speed").addEventListener("change", function () { S.speed = parseFloat(this.value); });
+$("zoom").addEventListener("change", function () { if (this.value === "custom") return; S.zoom = this.value; S.panX = S.panY = 0; dirty = true; });
+/* wheel zoom around the pointer, drag to pan, double click back to Fit */
+function setZoomK(k) {
+  S.zk = Math.max(0.05, Math.min(64, k)); S.zoom = "custom";
+  var o = $("zoom").querySelector("option[value=custom]");
+  o.textContent = Math.round(S.zk * 100) + " %"; $("zoom").value = "custom"; dirty = true;
+}
+$("viewport").addEventListener("wheel", function (e) {
+  if (!S.sheet || S.overlay || !S.drawn) return;
+  e.preventDefault();
+  var r = this.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, v = S.drawn;
+  var dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+  var mx = e.clientX - r.left, my = e.clientY - r.top;
+  var u = (mx - v.x) / v.s, w = (my - v.y) / v.s;   // sheet pixel under the pointer
+  setZoomK(v.s * Math.exp(-dy * 0.0015));
+  var cw = cellW(), ch = cellH();
+  // keep that pixel under the pointer: solve dx = (W - cw * k) / 2 + pan for the new k
+  S.panX = (mx - u * S.zk - (r.width - cw * S.zk) / 2) * dpr;
+  S.panY = (my - w * S.zk - (r.height - ch * S.zk) / 2) * dpr;
+}, { passive: false });
+var drag = null;
+$("viewport").addEventListener("pointerdown", function (e) {
+  if (!S.sheet || S.overlay || e.button !== 0) return;
+  drag = { x: e.clientX, y: e.clientY, px: S.panX, py: S.panY, id: e.pointerId };
+  try { this.setPointerCapture(e.pointerId); } catch (err) { /* no capture: the drag still works inside the preview */ }
+});
+$("viewport").addEventListener("pointermove", function (e) {
+  if (!drag || drag.id !== e.pointerId) return;
+  var dpr = window.devicePixelRatio || 1, ddx = e.clientX - drag.x, ddy = e.clientY - drag.y;
+  if (S.zoom === "fit" && Math.abs(ddx) + Math.abs(ddy) > 2) setZoomK(S.drawn ? S.drawn.s : 1);
+  S.panX = drag.px + ddx * dpr; S.panY = drag.py + ddy * dpr; dirty = true;
+  this.classList.add("panning");
+});
+function endDrag() { drag = null; $("viewport").classList.remove("panning"); }
+$("viewport").addEventListener("pointerup", endDrag);
+$("viewport").addEventListener("pointercancel", endDrag);
+$("viewport").addEventListener("dblclick", function () {
+  if (!S.sheet || S.overlay) return;
+  S.zoom = "fit"; S.panX = S.panY = 0; $("zoom").value = "fit"; dirty = true;
+});
+$("scaling").addEventListener("change", function () { S.smooth = this.value === "smooth"; dirty = true; });
+$("blend").addEventListener("change", function () { S.blend = this.value; dirty = true; });
+$("bg").addEventListener("change", function () {
+  S.bg = this.value; dirty = true; followBackground();
+  if (S.bg === "image" && !S.bgImage) $("bginfo").textContent = "no image yet: choose or drop one";
+});
+$("bgcolor").addEventListener("input", function () { S.bgColor = this.value; S.bg = "color"; $("bg").value = "color"; dirty = true; followBackground(); });
+$("gifmatte").addEventListener("input", function () { matteUser = true; });
+$("giftrans").addEventListener("change", syncGifAlpha);
+$("gifalpha").addEventListener("input", syncGifAlpha);
+$("btn-bg").addEventListener("click", function () { $("bgfile").click(); });
+$("bgfile").addEventListener("change", function () { var f = firstImage(this.files); if (f) loadBackground(f); this.value = ""; });
+$("onion").addEventListener("change", function () { S.onion = this.checked; dirty = true; });
+$("btn-open").addEventListener("click", function () { $("file").click(); });
+$("file").addEventListener("change", function () { openFiles(Array.prototype.slice.call(this.files)); this.value = ""; });
+$("btn-play").addEventListener("click", togglePlay);
+$("btn-prev").addEventListener("click", function () { step(-1); });
+$("btn-next").addEventListener("click", function () { step(1); });
+$("scrub").addEventListener("input", function () { if (!S.sheet) return; S.playing = false; S.pos = clampInt(this.value, 0, S.count - 1, 0); dirty = true; });
+$("btn-pixel").addEventListener("click", function () { $("pxstatus").textContent = "Drawing the frames"; setTimeout(toPixel, 30); });
+$("btn-pixback").addEventListener("click", fromPixel);
+$("btn-motion").addEventListener("click", startMotion);
+$("btn-mosave").addEventListener("click", saveMotion);
+$("moshow").addEventListener("change", function () { dirty = true; });
+$("btn-tween").addEventListener("click", tween);
+$("btn-moback").addEventListener("click", moReturn);
+$("btn-gif").addEventListener("click", exportGif);
+$("btn-png").addEventListener("click", exportPng);
+$("btn-sheet").addEventListener("click", exportSheet);
+$("btn-zip").addEventListener("click", exportZip);
+$("snip").addEventListener("change", updateCode);
+["d-pixel", "d-motion", "d-export", "d-code"].forEach(function (id) {
+  // a group opened low in the panel comes into view, so its controls are not left under the fold
+  $(id).addEventListener("toggle", function () { if (this.open && this.contains(document.activeElement)) this.scrollIntoView({ block: "start" }); });
+});
+$("btn-copy").addEventListener("click", copyCode);
+$("viewport").addEventListener("click", function (e) {
+  if (!S.overlay || !S.overlayRect || !S.sheet) return;
+  var r = this.getBoundingClientRect(), o = S.overlayRect;
+  var x = e.clientX - r.left - o.x, y = e.clientY - r.top - o.y;
+  if (x < 0 || y < 0 || x >= o.w || y >= o.h) return;
+  var idx;
+  if (gapped()) {
+    var px = x / o.w * S.sheetW - S.mx, py = y / o.h * S.sheetH - S.my, col = Math.floor(px / (cellW() + S.sx)), row = Math.floor(py / (cellH() + S.sy));
+    if (px < 0 || py < 0 || col >= S.cols || row >= S.rows) return;
+    idx = row * S.cols + col;
+  } else idx = Math.floor(y / o.h * S.rows) * S.cols + Math.floor(x / o.w * S.cols);
+  if (idx < S.first || idx >= S.first + S.count) return;
+  S.playing = false; S.pos = idx - S.first; dirty = true;
+});
+document.addEventListener("keydown", function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var t = e.target, tag = t.tagName, type = (t.type || "").toLowerCase();
+  if (e.key === " " || e.code === "Space") {
+    if (tag === "BUTTON" || tag === "A" || tag === "SELECT" || tag === "SUMMARY" || tag === "TEXTAREA" || (tag === "INPUT" && type !== "range")) return;
+    e.preventDefault(); togglePlay();
+  } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    if (tag === "SELECT" || tag === "TEXTAREA" || tag === "PRE" || (tag === "INPUT" && t.id !== "scrub")) return;
+    e.preventDefault(); step(e.key === "ArrowLeft" ? -1 : 1);
+  }
+});
+document.addEventListener("paste", function (e) {
+  var f = e.clipboardData ? firstImage(e.clipboardData.files) : null;
+  if (!f && e.clipboardData && e.clipboardData.items) {
+    for (var i = 0; i < e.clipboardData.items.length; i++) {
+      var it = e.clipboardData.items[i];
+      if (it.kind === "file" && /^image\//.test(it.type)) { f = it.getAsFile(); break; }
+    }
+  }
+  if (!f) return;
+  e.preventDefault();
+  if (imagesOf(e.clipboardData.files).length > 1 || f.type === "image/gif") openFiles(e.clipboardData.files);
+  else loadBlob(f, f.name && f.name !== "image.png" ? f.name : "pasted image");
+});
+function inBgDrop(e) { return !!(e.target && e.target.closest && e.target.closest("#bgdrop")); }
+window.addEventListener("dragover", function (e) {
+  e.preventDefault();
+  var bg = inBgDrop(e);
+  $("bgdrop").classList.toggle("drop", bg); $("viewport").classList.toggle("drop", !bg);
+});
+window.addEventListener("dragleave", function (e) { if (!e.relatedTarget) { $("bgdrop").classList.remove("drop"); $("viewport").classList.remove("drop"); } });
+window.addEventListener("drop", function (e) {
+  e.preventDefault();
+  $("bgdrop").classList.remove("drop"); $("viewport").classList.remove("drop");
+  var f = e.dataTransfer ? firstImage(e.dataTransfer.files) : null;
+  if (!f) { if (S.sheet) status("Drop an image file (PNG, WebP, JPEG, GIF)."); else $("sheetinfo").textContent = "Drop an image file (PNG, WebP, JPEG, GIF)."; return; }
+  if (inBgDrop(e)) loadBackground(f); else openFiles(e.dataTransfer.files);
+});
+if (window.ResizeObserver) new ResizeObserver(resize).observe($("viewport"));
+window.addEventListener("resize", resize);
+
+/* ---------- start ---------- */
+buildExamples(FALLBACK_EXAMPLES);
+// the page opens on something that moves: the Fire loop plays until the visitor opens a sheet
+loadExample(FALLBACK_EXAMPLES.filter(function (e) { return e.file === "fire_loop_fire.png"; })[0] || FALLBACK_EXAMPLES[0], true);
+if (location.protocol !== "file:" && window.fetch) {
+  fetch("examples/examples.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (j && j.examples && j.examples.length) buildExamples(j.examples);
+  }).catch(function () {});
+}
+if (window.innerHeight >= 1000 && window.innerWidth > 900) $("d-export").open = true;
+resize(); updateCode();
+requestAnimationFrame(tick);
+
+window.FlipbookPlayer = { state: S, detectGrid: detectGrid, makeGif: makeGif, makeRepack: makeRepack, snippets: snippets, loadBlob: loadBlob, openFiles: openFiles, framesZip: framesZip, redraw: function () { draw(); updateTransport(); }, gifOpts: gifOpts, motion: function () { return moOk() ? MO : null; } };
+})();
+</script>
+</body>
+</html>

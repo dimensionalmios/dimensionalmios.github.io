@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GIF to sprite sheet, sprite sheet viewer and frame packer: Flipbook Player, free online</title>
-<meta name="description" content="Turn a GIF or loose frames into a sprite sheet, play any sheet, export GIF, PNG or ZIP, and copy the code that plays it in Godot 4, Unity, CSS or JavaScript. Free, nothing to install, and your files stay on your device.">
+<meta name="description" content="Turn a GIF or loose frames into a sprite sheet, play any sheet, make its motion vectors for smooth slow motion, add frames in between, export GIF, PNG or ZIP, and copy the code that plays it in Godot 4, Unity, CSS or JavaScript. Free, nothing to install, and your files stay on your device.">
 <link rel="canonical" href="https://dimensionalmios.github.io/flipbook-player/">
 <link rel="icon" href="data:,">
 <style>
@@ -37,10 +37,10 @@ main { flex: 1; min-height: 0; display: flex; gap: 10px; padding: 0 10px; }
 .thumb img { width: 100%; height: 100%; display: block; }
 .thumb[aria-pressed="true"] { border-color: var(--accent); }
 .spacer { flex: 1; }
-aside { width: clamp(372px, 26vw, 520px); flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding: 0 4px 2px 0; }
+aside { width: clamp(372px, 26vw, 520px); flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 0 4px 0 0; }
 details { background: var(--panel); border-radius: 6px; }
-summary { cursor: pointer; padding: 6px 10px; font-weight: 600; color: #fff; border-radius: 6px; }
-.group { padding: 1px 10px 8px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px 8px; }
+summary { cursor: pointer; padding: 5px 10px; font-weight: 600; color: #fff; border-radius: 6px; }
+.group { padding: 1px 10px 6px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px 8px; }
 .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; grid-column: span 2; }
 .two .field { grid-column: span 3; }
 .group .wide { grid-column: 1 / -1; }
@@ -155,6 +155,19 @@ footer a { color: var(--accent); }
         <div class="note wide" id="pxstatus" role="status" aria-live="polite">The result takes the place of the sheet: every export and snippet below then uses it.</div>
       </div>
     </details>
+    <details id="d-motion">
+      <summary>Slow motion (motion vectors)</summary>
+      <div class="group two">
+        <div class="note wide">Slowed down, a sheet jumps from frame to frame. A motion sheet says where each pixel goes, so a shader can draw the moments in between.</div>
+        <div class="wide row"><button id="btn-motion" type="button">Make motion sheet</button><button id="btn-mosave" type="button" class="ghost" disabled>Save it as PNG</button></div>
+        <div class="field check wide"><input id="moshow" type="checkbox" disabled><label for="moshow">Smooth preview with the motion sheet</label></div>
+        <div class="field wide"><label for="mogreen">Green in the PNG</label><select id="mogreen"><option value="down" selected>A move down (Godot, Unreal, web)</option><option value="up">A move up (Unity, where v goes up)</option></select></div>
+        <div class="sub wide">No shader? Add frames</div>
+        <div class="field"><label for="motimes">Frames</label><select id="motimes"><option value="2" selected>Twice as many</option><option value="3">3 times as many</option><option value="4">4 times as many</option></select></div>
+        <div class="wide row"><button id="btn-tween" type="button">Make a longer sheet</button><button id="btn-moback" type="button" class="ghost" disabled>Back to the original</button></div>
+        <div class="note wide" id="mostatus" role="status" aria-live="polite">Made in this page: your sheet is not sent anywhere.</div>
+      </div>
+    </details>
     <details id="d-export">
       <summary>Export</summary>
       <div class="group two">
@@ -182,6 +195,8 @@ footer a { color: var(--accent); }
         <div class="field wide"><label for="snip">Snippet, filled with the numbers above</label><select id="snip">
           <option value="godot_sprite2d">Godot 4: Sprite2D with hframes and vframes</option>
           <option value="godot_animated">Godot 4: AnimatedSprite2D built by code</option>
+          <option value="godot_motion">Godot 4: slow motion with a motion sheet (shader)</option>
+          <option value="motion_any">Unity VFX Graph, or any shader: slow motion with a motion sheet</option>
           <option value="unity">Unity: C# script, UV offset on a quad</option>
           <option value="css">CSS: steps() keyframes</option>
           <option value="js">JavaScript: canvas</option>
@@ -612,7 +627,7 @@ function syncInputs(resetRepack) {
   $("gifloop").checked = S.mode !== "once";
   if (S.pos > S.count - 1) S.pos = S.count - 1;
   $("scrub").max = Math.max(0, S.count - 1);
-  updateCode(); dirty = true;
+  updateCode(); moSync(); dirty = true;
 }
 function readGrid(ev) {
   var id = ev.target.id;
@@ -633,7 +648,7 @@ function readGrid(ev) {
   $("scrub").max = Math.max(0, S.count - 1);
   $("rcols").value = S.cols; $("rfrom").value = S.first; $("rto").value = S.first + S.count - 1;
   $("gifloop").checked = S.mode !== "once";
-  updateCode(); dirty = true;
+  updateCode(); moSync(); dirty = true;
 }
 
 /* ---------- drawing ---------- */
@@ -716,7 +731,7 @@ function draw() {
     }
   }
   if (S.blend === "add") ctx.globalCompositeOperation = "lighter";
-  ctx.drawImage(S.sheet, cellX(cur), cellY(cur), cw, ch, dx, dy, dw, dh);
+  if (!drawBetween(ctx, dx, dy, dw, dh)) ctx.drawImage(S.sheet, cellX(cur), cellY(cur), cw, ch, dx, dy, dw, dh);
   ctx.globalCompositeOperation = "source-over";
 }
 function updateTransport() {
@@ -747,6 +762,7 @@ function tick(now) {
     S.acc += dt * S.fps * S.speed;
     var steps = Math.floor(S.acc);
     if (steps > 0) { S.acc -= steps; advance(steps); dirty = true; }
+    if (MO) dirty = true;      // the smooth preview changes between two frames
   }
   if (dirty) { dirty = false; draw(); updateTransport(); }
 }
@@ -1263,6 +1279,46 @@ function snippets() {
   );
   out.godot_animated = L.join("\n") + "\n";
 
+  // the whole snippet is one shader file: the script that drives it is in its last comment
+  out.godot_motion = MOTION_SHADER.replace("grid = ivec2(6, 4)", "grid = ivec2(" + C + ", " + R + ")").replace("bool loop = false", "bool loop = " + (mode === "loop")) + "\n\n" + [
+    "// Put it on a Sprite2D: Hframes " + C + ", Vframes " + R + ", Frame 0, and set `motion` to the motion sheet",
+    "// (Slow motion, Make motion sheet, Save it as PNG). Then this script on the same node:",
+    "//",
+    "// extends Sprite2D",
+    "// var speed := 0.25    # a quarter of the speed",
+    "// var time := 0.0",
+    "//",
+    "// func _process(delta: float) -> void:",
+    "// \ttime += delta * speed * " + FPS.toFixed(1),
+    "// \tvar frame_now := " + (mode === "loop" ? "fmod(time, " + N.toFixed(1) + ")" : (mode === "once" ? "minf(time, " : "pingpong(time, ") + (N - 1).toFixed(1) + ")") + (F ? " + " + F.toFixed(1) : ""),
+    "// \tmaterial.set_shader_parameter(\"frame\", frame_now)"
+  ].concat(gap ? ["//", "// This sheet has a margin or spacing between its cells: use Export sheet as PNG first, and open that one here."] : [],
+    mode === "loop" && N < C * R ? ["//", "// This loop does not use every cell of the sheet: use Export sheet as PNG first, and open that one here."] : []).join("\n") + "\n";
+
+  out.motion_any = [
+    "Unity, Visual Effect Graph (a package of Unity, for URP and HDRP)",
+    "",
+    "1. In Slow motion, set \"Green in the PNG\" to \"A move up\", then Save it as PNG.",
+    "2. Import both sheets with Max Size at least their own size. Motion sheet: sRGB off, Compression None.",
+    "3. Output context, Inspector: UV Mode = Flipbook Motion Blend. Flip Book Size = " + C + " x " + R + ".",
+    "4. Main Texture = your sheet. Motion Vector Map = the motion sheet. Motion Vector Scale = 0.125.",
+    "5. Move the particle's tex index from " + F + " to " + (F + N - 1) + ": " + FPS + " a second at normal speed, " + (FPS / 4) + " at a quarter.",
+    "",
+    "Read in Unity's documentation and in the public source of the VFX Graph; not tried by us in Unity itself.",
+    "",
+    "",
+    "Any other shader, for a moment t (0 to 1) between frame k and frame k + 1",
+    "",
+    "m      = motion sheet, cell k, at uv         // read as plain data, not as a colour",
+    "move   = (m.rg * 255 - 128) / 127 * 0.125    // in frames: 1 is a whole frame, not the whole sheet",
+    "a      = your sheet, cell k,     at uv - move * t",
+    "b      = your sheet, cell k + 1, at uv + move * (1 - t)",
+    "colour = mix(a, b, t)                        // on colours multiplied by their alpha",
+    "",
+    "Green goes down, with uv from the top left. If v goes up in your engine, save the sheet with \"A move up\".",
+    "Grid: " + C + " columns, " + R + " rows, read row by row from the top left."
+  ].join("\n") + "\n";
+
   var pick = mode === "loop" ? "        i = i % frameCount;" :
     mode === "once" ? "        i = Mathf.Min(i, frameCount - 1);" :
     "        int span = Mathf.Max(frameCount * 2 - 2, 1);\n        i = i % span;\n        if (i >= frameCount) i = span - i;";
@@ -1403,6 +1459,287 @@ function copyCode() {
   } else fallback();
 }
 
+/* BEGIN slow motion (build_motion.py) */
+// Dense motion between the frames of a sprite sheet, in plain JavaScript (for the Flipbook Player).
+// Pyramid, warp, Lucas-Kanade on a soft window, smoothing between the steps. Sizes in pixels of the working frame.
+var Motion = (function () {
+  "use strict";
+  var REACH = 0.125;      // the largest move the sheet can say, as a part of a frame
+  function blur(src, w, h, r, out, tmp) {   // box blur, both ways, edges repeated
+    var x, y, s, k = 1 / (2 * r + 1), i;
+    for (y = 0; y < h; y++) {
+      i = y * w; s = src[i] * (r + 1);
+      for (x = 1; x <= r; x++) s += src[i + Math.min(x, w - 1)];
+      for (x = 0; x < w; x++) { tmp[i + x] = s * k; s += src[i + Math.min(x + r + 1, w - 1)] - src[i + Math.max(x - r, 0)]; }
+    }
+    for (x = 0; x < w; x++) {
+      s = tmp[x] * (r + 1);
+      for (y = 1; y <= r; y++) s += tmp[x + Math.min(y, h - 1) * w];
+      for (y = 0; y < h; y++) { out[x + y * w] = s * k; s += tmp[x + Math.min(y + r + 1, h - 1) * w] - tmp[x + Math.max(y - r, 0) * w]; }
+    }
+    return out;
+  }
+  function half(a, w, h) {
+    var W = Math.ceil(w / 2), H = Math.ceil(h / 2), o = new Float32Array(W * H);
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      var x1 = Math.min(2 * x + 1, w - 1), y1 = Math.min(2 * y + 1, h - 1);
+      o[y * W + x] = (a[2 * y * w + 2 * x] + a[2 * y * w + x1] + a[y1 * w + 2 * x] + a[y1 * w + x1]) / 4;
+    }
+    return { a: o, w: W, h: H };
+  }
+  function pyramid(a, w, h) { var p = [{ a: a, w: w, h: h }]; while (Math.min(p[p.length - 1].w, p[p.length - 1].h) > 12) { var l = p[p.length - 1]; p.push(half(l.a, l.w, l.h)); } return p; }
+  function sample(a, w, h, x, y) {
+    x = x < 0 ? 0 : x > w - 1 ? w - 1 : x; y = y < 0 ? 0 : y > h - 1 ? h - 1 : y;
+    var i = x | 0, j = y | 0, fx = x - i, fy = y - j, i1 = i < w - 1 ? 1 : 0, j1 = j < h - 1 ? w : 0, k = j * w + i;
+    return (a[k] * (1 - fx) + a[k + i1] * fx) * (1 - fy) + (a[k + j1] * (1 - fx) + a[k + j1 + i1] * fx) * fy;
+  }
+  function up(f, w, h, W, H) {
+    var o = new Float32Array(W * H), kx = w / W, ky = h / H;
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) o[y * W + x] = sample(f, w, h, (x + 0.5) * kx - 0.5, (y + 0.5) * ky - 0.5) / kx;
+    return o;
+  }
+  // The move at half time from a to b: a is read at p - d / 2, b at p + d / 2, both are brought together.
+  function pair(A, B, o) {
+    var pa = pyramid(A.a, A.w, A.h), pb = pyramid(B.a, B.w, B.h), u, v, L = pa.length - 1;
+    for (var l = L; l >= 0; l--) {
+      var a = pa[l].a, b = pb[l].a, w = pa[l].w, h = pa[l].h, n = w * h, x, y, i;
+      if (l === L) { u = new Float32Array(n); v = new Float32Array(n); }
+      else { u = up(u, pa[l + 1].w, pa[l + 1].h, w, h); v = up(v, pa[l + 1].w, pa[l + 1].h, w, h); }
+      var m = new Float32Array(n), dt = new Float32Array(n), xx = new Float32Array(n), xy = new Float32Array(n), yy = new Float32Array(n), xt = new Float32Array(n), yt = new Float32Array(n), t = new Float32Array(n);
+      for (var it = 0; it < o.steps; it++) {
+        for (y = 0, i = 0; y < h; y++) for (x = 0; x < w; x++, i++) {
+          var p = sample(a, w, h, x - u[i] / 2, y - v[i] / 2), q = sample(b, w, h, x + u[i] / 2, y + v[i] / 2);
+          m[i] = (p + q) / 2; dt[i] = q - p;
+        }
+        for (y = 0, i = 0; y < h; y++) for (x = 0; x < w; x++, i++) {
+          var gx = (m[y * w + Math.min(x + 1, w - 1)] - m[y * w + Math.max(x - 1, 0)]) / 2, gy = (m[Math.min(y + 1, h - 1) * w + x] - m[Math.max(y - 1, 0) * w + x]) / 2;
+          var g = 1 / Math.sqrt(dt[i] * dt[i] + o.robust * o.robust);     // what does not match counts less
+          xx[i] = gx * gx * g; xy[i] = gx * gy * g; yy[i] = gy * gy * g; xt[i] = gx * dt[i] * g; yt[i] = gy * dt[i] * g;
+        }
+        var r = o.window; [xx, xy, yy, xt, yt].forEach(function (c) { blur(c, w, h, r, c, t); blur(c, w, h, r, c, t); });
+        for (i = 0; i < n; i++) {
+          var e = o.hold, A1 = xx[i] + e, B1 = yy[i] + e, C1 = xy[i], D = A1 * B1 - C1 * C1;
+          var du = -(B1 * xt[i] - C1 * yt[i]) / D, dv = -(A1 * yt[i] - C1 * xt[i]) / D;
+          u[i] += du > 2 ? 2 : du < -2 ? -2 : du; v[i] += dv > 2 ? 2 : dv < -2 ? -2 : dv;
+        }
+        blur(u, w, h, 1, u, t); blur(v, w, h, 1, v, t);
+        var mu = REACH * w, mv = REACH * h;       // never more than the sheet can say
+        for (i = 0; i < n; i++) { u[i] = u[i] > mu ? mu : u[i] < -mu ? -mu : u[i]; v[i] = v[i] > mv ? mv : v[i] < -mv ? -mv : v[i]; }
+      }
+      if (o.trust) {     // keep the move only where it brings the two frames closer than standing still does
+        for (y = 0, i = 0; y < h; y++) for (x = 0; x < w; x++, i++) {
+          xx[i] = Math.abs(a[i] - b[i]); yy[i] = Math.abs(sample(a, w, h, x - u[i] / 2, y - v[i] / 2) - sample(b, w, h, x + u[i] / 2, y + v[i] / 2));
+        }
+        blur(xx, w, h, o.trust, xx, t); blur(yy, w, h, o.trust, yy, t);
+        for (i = 0; i < n; i++) { var k = xx[i] < 0.002 ? 1 : (xx[i] - yy[i]) / xx[i] * o.gate; k = k < 0 ? 0 : k > 1 ? 1 : k; u[i] *= k; v[i] *= k; }
+        blur(u, w, h, 1, u, t); blur(v, w, h, 1, v, t);
+      }
+    }
+    for (i = 0; i < o.soft; i++) { blur(u, w, h, 1, u, t); blur(v, w, h, 1, v, t); }
+    return { u: u, v: v, w: A.w, h: A.h };
+  }
+  // a frame as the motion reads it: its tones on a mid grey, so that the outline counts too, 160 px at most
+  function guide(d, cw, ch) {    // d: RGBA bytes of one frame
+    var k = Math.max(1, Math.ceil(Math.max(cw, ch) / 160)), w = Math.max(1, Math.round(cw / k)), h = Math.max(1, Math.round(ch / k)), o = new Float32Array(w * h);
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var x0 = Math.floor(x * cw / w), x1 = Math.max(x0 + 1, Math.floor((x + 1) * cw / w)), y0 = Math.floor(y * ch / h), y1 = Math.max(y0 + 1, Math.floor((y + 1) * ch / h)), s = 0;
+      for (var j = y0; j < y1; j++) for (var i = x0; i < x1; i++) { var p = (j * cw + i) * 4, a = d[p + 3] / 255; s += Math.min(1, (d[p] + d[p + 1] + d[p + 2]) / 765 * a + (1 - a) * 0.55); }
+      o[y * w + x] = s / ((x1 - x0) * (y1 - y0));
+    }
+    return { a: o, w: w, h: h };
+  }
+  function empty(d) { for (var i = 3; i < d.length; i += 4) if (d[i]) return false; return true; }
+  // writes the move of one pair in the motion sheet: out is RGBA, sw its width, at x0, y0
+  function put(m, out, sw, x0, y0) {
+    for (var y = 0, i = 0; y < m.h; y++) for (var x = 0; x < m.w; x++, i++) {
+      var p = ((y0 + y) * sw + x0 + x) * 4;
+      out[p] = code(m.u[i] / m.w); out[p + 1] = code(m.v[i] / m.h); out[p + 2] = 0; out[p + 3] = 255;
+    }
+  }
+  function code(v) { v = Math.round(v / REACH * 127 + 128); return v < 1 ? 1 : v > 255 ? 255 : v; }
+  function decode(b) { return (b - 128) / 127 * REACH; }
+  return { pair: pair, sample: sample, guide: guide, empty: empty, put: put, code: code, decode: decode, REACH: REACH, options: { steps: 7, window: 2, robust: 0.05, hold: 0.005, trust: 3, gate: 1.5, soft: 0 } };
+})();
+var MOTION_SHADER = "shader_type canvas_item;\n// Plays a sprite sheet at any speed without jumps. Between two frames, the pixels of both move along the motion\n// sheet (red: to the right, green: down, 0.5: still) and meet half way: far fewer ghosts than a fade in place.\n// A part that changes without moving, fire that turns into smoke, still fades.\n// On a Sprite2D: Hframes and Vframes set to the grid, Frame left at 0, and this shader's `frame` animated.\n\nuniform sampler2D motion : filter_linear, repeat_disable, hint_default_transparent;   // none: a plain fade\nuniform ivec2 grid = ivec2(6, 4);\nuniform float frame : hint_range(0.0, 63.0, 0.01) = 0.0;    // 3.5: half way between frames 3 and 4\nuniform float reach = 0.125;     // the largest move the motion sheet can say, as a part of a frame\nuniform bool loop = false;       // on: the last frame moves on to the first\n\nvarying vec4 tint;\n\nvoid vertex() {\n\ttint = COLOR;\n}\n\n// the place `at` (0 to 1) of frame k in the sheet, half a texel away from its neighbours\nvec2 spot(vec2 at, float k, vec2 texel) {\n\tvec2 g = vec2(grid);\n\tvec2 cell = vec2(mod(k, g.x), floor(k / g.x));\n\tvec2 edge = texel * g * 0.5;\n\treturn (cell + clamp(at, edge, 1.0 - edge)) / g;\n}\n\nvoid fragment() {\n\tfloat count = float(grid.x * grid.y);\n\tfloat f = loop ? mod(frame, count) : clamp(frame, 0.0, count - 1.0);\n\tfloat k = min(floor(f), count - 1.0);\n\tfloat next = loop ? mod(k + 1.0, count) : min(k + 1.0, count - 1.0);\n\tfloat t = f - k;\n\tvec2 at = UV * vec2(grid);\n\tvec4 m = texture(motion, spot(at, k, 1.0 / vec2(textureSize(motion, 0))));\n\tvec2 move = (m.rg * 255.0 - 128.0) / 127.0 * reach * m.a;\n\tvec4 a = texture(TEXTURE, spot(at - move * t, k, TEXTURE_PIXEL_SIZE));\n\tvec4 b = texture(TEXTURE, spot(at + move * (1.0 - t), next, TEXTURE_PIXEL_SIZE));\n\tfloat alpha = mix(a.a, b.a, t);\n\tCOLOR = vec4(mix(a.rgb * a.a, b.rgb * b.a, t) / max(alpha, 0.0001), alpha) * tint;\n}";
+/* ---------- slow motion: motion sheet and frames in between ---------- */
+var MO = null, moBusy = false, moBack = null;   // MO: the motion of the sheet on screen, for the grid it was made with
+function moKey() { return [S.loads, S.cols, S.rows, S.first, S.count, S.mode === "loop", S.mx, S.my, S.sx, S.sy].join(); }
+function moOk() { return !!MO && MO.key === moKey(); }
+function cellPixels(index, w, h) {
+  var c = document.createElement("canvas"); c.width = w; c.height = h;
+  var x = c.getContext("2d", { willReadFrequently: true });
+  x.imageSmoothingQuality = "high";
+  x.drawImage(S.sheet, cellX(index), cellY(index), cellW(), cellH(), 0, 0, w, h);
+  return x.getImageData(0, 0, w, h).data;
+}
+// the picture at t (0 to 1) between two frames: both move along the motion, then blend, on colours times alpha
+function between(a, b, m, w, h, t, out) {
+  var U = m.u, V = m.v, mw = m.w, mh = m.h, i = 0, s = 1 - t, c;
+  var A = [0, 0, 0, 0], B = [0, 0, 0, 0];
+  function read(d, x, y, o) {
+    x = x < 0 ? 0 : x > w - 1 ? w - 1 : x; y = y < 0 ? 0 : y > h - 1 ? h - 1 : y;
+    var X = x | 0, Y = y | 0, fx = x - X, fy = y - Y, p = (Y * w + X) * 4, r = X < w - 1 ? 4 : 0, q = Y < h - 1 ? w * 4 : 0;
+    var k0 = (1 - fx) * (1 - fy) * d[p + 3], k1 = fx * (1 - fy) * d[p + r + 3], k2 = (1 - fx) * fy * d[p + q + 3], k3 = fx * fy * d[p + q + r + 3];
+    o[3] = k0 + k1 + k2 + k3;
+    for (var j = 0; j < 3; j++) o[j] = d[p + j] * k0 + d[p + r + j] * k1 + d[p + q + j] * k2 + d[p + q + r + j] * k3;
+  }
+  for (var y = 0; y < h; y++) for (var x = 0; x < w; x++, i += 4) {
+    var mx = (x + 0.5) * mw / w - 0.5, my = (y + 0.5) * mh / h - 0.5;
+    var dx = Motion.sample(U, mw, mh, mx, my) * w, dy = Motion.sample(V, mw, mh, mx, my) * h;
+    read(a, x - dx * t, y - dy * t, A); read(b, x + dx * s, y + dy * s, B);
+    var al = A[3] * s + B[3] * t;
+    out[i + 3] = al;
+    for (c = 0; c < 3; c++) out[i + c] = al > 0 ? (A[c] * s + B[c] * t) / al : 0;
+  }
+  return out;
+}
+// the motion from frame k (0 is the first that plays) to the next one, as parts of a frame; null at the end of a one shot
+function moOf(k) { return MO.frames[k]; }
+function makeMotion(done) {
+  var n = S.count, cw = cellW(), ch = cellH(), loop = S.mode === "loop", key = moKey(), said = $("mostatus");
+  if (n < 2) { said.textContent = "Two frames at least."; return; }
+  if (Math.min(cw, ch) < 24) { said.textContent = "Frames of " + cw + " x " + ch + " px are too small to follow: 24 px at least."; return; }
+  var px = [], G = [], i, sw, out, k = 0, last = loop ? n : n - 1, frames = [];
+  for (i = 0; i < n; i++) { px.push(cellPixels(S.first + i, cw, ch)); G.push(Motion.guide(px[i], cw, ch)); }
+  var mw = G[0].w, mh = G[0].h;
+  sw = mw * S.cols; out = new Uint8ClampedArray(sw * mh * S.rows * 4);
+  for (i = 0; i < out.length; i += 4) { out[i] = out[i + 1] = 128; out[i + 3] = 255; }
+  var fade = 0, moved = 0;
+  function pairOf(a, b) { return Motion.empty(px[a]) || Motion.empty(px[b]) ? null : Motion.pair(G[a], G[b], Motion.options); }
+  function parts(m) {      // what the PNG holds, read back
+    var u = new Float32Array(mw * mh), v = new Float32Array(mw * mh);
+    if (m) for (var j = 0; j < u.length; j++) { u[j] = Motion.decode(Motion.code(m.u[j] / mw)); v[j] = Motion.decode(Motion.code(m.v[j] / mh)); }
+    return { u: u, v: v, w: mw, h: mh };
+  }
+  function some() {
+    if (moKey() !== key) { moBusy = false; said.textContent = "Stopped: the sheet or its grid changed."; moSync(); return; }
+    var until = performance.now() + 30;
+    try {
+      while (k < last && performance.now() < until) {
+        var m = pairOf(k, (k + 1) % n), at = S.first + k;
+        if (m) Motion.put(m, out, sw, at % S.cols * mw, Math.floor(at / S.cols) * mh);
+        frames.push(parts(m));
+        if (k > 0 && k < n - 1) {      // is it worth it? this frame made from its two neighbours, against the real one
+          var w = Math.min(cw, 128), h = Math.max(1, Math.round(ch * w / cw)), a = cellPixels(S.first + k - 1, w, h), b = cellPixels(S.first + k + 1, w, h), r = cellPixels(S.first + k, w, h);
+          var mm = parts(pairOf(k - 1, k + 1)), none = { u: new Float32Array(mm.u.length), v: new Float32Array(mm.u.length), w: mw, h: mh };
+          fade += far(between(a, b, none, w, h, 0.5, new Float32Array(a.length)), r); moved += far(between(a, b, mm, w, h, 0.5, new Float32Array(a.length)), r);
+        }
+        k++;
+      }
+    } catch (e) { moBusy = false; moFail(e); moSync(); return; }
+    if (k < last) { said.textContent = "Following the pixels: frame " + k + " of " + last; setTimeout(some, 0); return; }
+    var c = document.createElement("canvas"); c.width = sw; c.height = mh * S.rows;
+    c.getContext("2d").putImageData(new ImageData(out, sw, c.height), 0, 0);
+    MO = { key: key, frames: frames, canvas: c, w: mw, h: mh, gain: fade > 0 ? Math.round(100 * (1 - moved / fade)) : 0, cache: {} };
+    moBusy = false; moSync(); dirty = true;
+    done();
+  }
+  moBusy = true; moSync(); setTimeout(some, 0);
+}
+function far(x, r) {       // mean difference on colours times alpha
+  var s = 0;
+  for (var i = 0; i < r.length; i += 4) { s += Math.abs(x[i + 3] - r[i + 3]); for (var c = 0; c < 3; c++) s += Math.abs(x[i + c] * x[i + 3] - r[i + c] * r[i + 3]) / 255; }
+  return s / r.length;
+}
+function moFail(e) {
+  $("mostatus").textContent = e && e.name === "SecurityError" ? "The browser blocks this on the built-in examples when the page is opened from disk. Drop the PNG file on the preview instead." : "This sheet could not be read: " + (e && e.message ? e.message : e);
+}
+function moSay() {
+  var g = MO.gain;
+  return "Motion sheet made: " + MO.canvas.width + " x " + MO.canvas.height + " px, same grid. " + (g >= 10 ? "It rebuilds a missing frame " + g + " % closer to the real one than a plain fade." : "It gains little over a plain fade here (" + g + " %): the frames change too much to follow.");
+}
+function moSync() {
+  var ok = moOk();
+  $("btn-motion").disabled = moBusy; $("btn-tween").disabled = moBusy;
+  $("btn-mosave").disabled = !ok; $("moshow").disabled = !ok;
+  $("btn-moback").disabled = !(moBack && moBack.loads === S.loads);
+  if (!ok && !moBusy && MO) { MO = null; $("mostatus").textContent = "The sheet or its grid changed: make the motion sheet again."; }
+}
+function startMotion() {
+  if (!S.sheet) { $("mostatus").textContent = "Open a sheet first."; return; }
+  makeMotionSafe(function () {
+    $("moshow").checked = true;
+    if (S.speed === 1) { S.speed = 0.25; $("speed").value = "0.25"; }
+    if (!S.playing) togglePlay();
+    $("mostatus").textContent = moSay() + " The preview now plays it at " + S.speed + "x: untick the box to compare.";
+  });
+}
+function makeMotionSafe(done) {
+  $("mostatus").textContent = "Reading the frames";
+  try { makeMotion(done); } catch (e) { moBusy = false; moFail(e); moSync(); }
+}
+// draws the moment between two frames in the preview; false when there is nothing in between
+function drawBetween(ctx, dx, dy, dw, dh) {
+  if (!moOk() || !$("moshow").checked || !S.playing || S.acc <= 0.001) return false;
+  var n = S.count, k = S.pos, next, t = Math.min(1, S.acc);
+  if (S.mode === "loop") next = (k + 1) % n;
+  else if (S.mode === "once") { if (k >= n - 1) return false; next = k + 1; }
+  else { next = k + S.dir; if (next < 0 || next > n - 1) next = k - S.dir; }
+  if (next < k && S.mode === "pingpong") { var z = k; k = next; next = z; t = 1 - t; }
+  var m = moOf(k); if (!m) return false;
+  var cw = cellW(), ch = cellH(), q = Math.min(1, Math.sqrt(300000 / (cw * ch))), w = Math.max(1, Math.round(cw * q)), h = Math.max(1, Math.round(ch * q)), C = MO.cache;
+  function get(i) { return C[i] || (C[i] = cellPixels(S.first + i, w, h)); }
+  if (!C.canvas) { C.canvas = document.createElement("canvas"); C.canvas.width = w; C.canvas.height = h; C.ctx = C.canvas.getContext("2d"); C.image = C.ctx.createImageData(w, h); }
+  between(get(k), get(next), m, w, h, t, C.image.data); C.ctx.putImageData(C.image, 0, 0);
+  ctx.drawImage(C.canvas, dx, dy, dw, dh);
+  return true;
+}
+function saveMotion() {
+  if (!moOk()) return;
+  var up = $("mogreen").value === "up", c = MO.canvas;
+  if (up) {
+    c = document.createElement("canvas"); c.width = MO.canvas.width; c.height = MO.canvas.height;
+    var x = c.getContext("2d"), im = MO.canvas.getContext("2d").getImageData(0, 0, c.width, c.height);
+    for (var i = 1; i < im.data.length; i += 4) im.data[i] = 256 - im.data[i];     // 128 stays still, 1 to 255 both ways
+    x.putImageData(im, 0, 0);
+  }
+  c.toBlob(function (b) {
+    save(b, baseName() + "_motion.png");
+    $("mostatus").textContent = "Saved: red to the right, green " + (up ? "up" : "down") + ", 128 still, 1 / 8 of a frame at both ends. Import it as plain data: in Unity, untick sRGB; in Godot, keep Lossless." + " How to read it: \"Use it in your engine\", " + (up ? "Unity VFX Graph." : "Godot 4 slow motion, or any shader.");
+  }, "image/png");
+}
+// a sheet with more frames, for engines and players without a shader
+function tween() {
+  if (!S.sheet) { $("mostatus").textContent = "Open a sheet first."; return; }
+  var go = function () {
+    var f = parseInt($("motimes").value, 10), n = S.count, loop = S.mode === "loop", cw = cellW(), ch = cellH(), N = loop ? n * f : (n - 1) * f + 1, cols = Math.ceil(Math.sqrt(N * ch / cw)), rows, best = null, i;
+    for (i = Math.max(1, cols - 3); i <= Math.min(N, cols + 6); i++) if (N % i === 0 && (best === null || Math.abs(i - cols) < Math.abs(best - cols))) best = i;     // a full last row when there is one near
+    cols = best || Math.min(N, cols); rows = Math.ceil(N / cols);
+    if (cols * cw > 16384 || rows * ch > 16384 || cols * cw * rows * ch > 120e6) { $("mostatus").textContent = N + " frames of " + cw + " x " + ch + " px do not fit in one sheet: export a smaller copy first (Repacked sheet, Scale)."; return; }
+    var c = document.createElement("canvas"), k = 0, x, im, before = gridNow(), px = {}, key = moKey();
+    c.width = cols * cw; c.height = rows * ch; x = c.getContext("2d"); im = x.createImageData(cw, ch);
+    function get(j) { return px[j] || (px[j] = cellPixels(S.first + j, cw, ch)); }
+    moBusy = true; moSync();
+    (function some() {
+      if (moKey() !== key) { moBusy = false; $("mostatus").textContent = "Stopped: the sheet or its grid changed."; moSync(); return; }
+      var until = performance.now() + 40;
+      try {
+        while (k < N && performance.now() < until) {
+          var a = Math.floor(k / f), t = (k % f) / f, ox = k % cols * cw, oy = Math.floor(k / cols) * ch;
+          if (t === 0) x.drawImage(S.sheet, cellX(S.first + a), cellY(S.first + a), cw, ch, ox, oy, cw, ch);
+          else { between(get(a), get((a + 1) % n), moOf(a), cw, ch, t, im.data); x.putImageData(im, ox, oy); delete px[a - 1]; }
+          k++;
+        }
+      } catch (e) { moBusy = false; moFail(e); moSync(); return; }
+      if (k < N) { $("mostatus").textContent = "Drawing frame " + k + " of " + N; setTimeout(some, 0); return; }
+      var fps = Math.min(120, S.fps * f), smooth = S.smooth;
+      moBusy = false;
+      setSheet(c, before.name.replace(/\.[a-z0-9]+$/i, "") + " x" + f, { columns: cols, rows: rows, frames: N, fps: fps, loop: true, built: N + " frames made from " + n + ": " + cols + " columns x " + rows + " rows." });
+      S.mode = before.mode; S.smooth = smooth; syncInputs(true);
+      moBack = { grid: before, loads: S.loads }; MO = null; moSync();
+      $("mostatus").textContent = "Done: " + N + " frames at " + fps + " fps, the same length as before. For slow motion, lower the FPS. Export sheet and Export GIF now use it.";
+    })();
+  };
+  if (moOk()) go(); else makeMotionSafe(go);
+}
+function moReturn() {
+  if (!moBack || moBack.loads !== S.loads) return;
+  var g = moBack.grid; S.fps = g.fps; moBack = null;
+  putGrid(g, g.name, g.sheet, g.guess, g.smooth, true); moSync();
+  $("mostatus").textContent = "Back to the original sheet.";
+}
+/* END slow motion */
+
 /* ---------- events ---------- */
 ["cols", "rows", "first", "count", "fps", "mode", "mx", "my", "sx", "sy"].forEach(function (id) {
   $(id).addEventListener("input", readGrid);
@@ -1477,12 +1814,17 @@ $("btn-next").addEventListener("click", function () { step(1); });
 $("scrub").addEventListener("input", function () { if (!S.sheet) return; S.playing = false; S.pos = clampInt(this.value, 0, S.count - 1, 0); dirty = true; });
 $("btn-pixel").addEventListener("click", function () { $("pxstatus").textContent = "Drawing the frames"; setTimeout(toPixel, 30); });
 $("btn-pixback").addEventListener("click", fromPixel);
+$("btn-motion").addEventListener("click", startMotion);
+$("btn-mosave").addEventListener("click", saveMotion);
+$("moshow").addEventListener("change", function () { dirty = true; });
+$("btn-tween").addEventListener("click", tween);
+$("btn-moback").addEventListener("click", moReturn);
 $("btn-gif").addEventListener("click", exportGif);
 $("btn-png").addEventListener("click", exportPng);
 $("btn-sheet").addEventListener("click", exportSheet);
 $("btn-zip").addEventListener("click", exportZip);
 $("snip").addEventListener("change", updateCode);
-["d-pixel", "d-export", "d-code"].forEach(function (id) {
+["d-pixel", "d-motion", "d-export", "d-code"].forEach(function (id) {
   // a group opened low in the panel comes into view, so its controls are not left under the fold
   $(id).addEventListener("toggle", function () { if (this.open && this.contains(document.activeElement)) this.scrollIntoView({ block: "start" }); });
 });
@@ -1555,7 +1897,7 @@ if (window.innerHeight >= 1000 && window.innerWidth > 900) $("d-export").open = 
 resize(); updateCode();
 requestAnimationFrame(tick);
 
-window.FlipbookPlayer = { state: S, detectGrid: detectGrid, makeGif: makeGif, makeRepack: makeRepack, snippets: snippets, loadBlob: loadBlob, openFiles: openFiles, framesZip: framesZip, redraw: function () { draw(); updateTransport(); }, gifOpts: gifOpts };
+window.FlipbookPlayer = { state: S, detectGrid: detectGrid, makeGif: makeGif, makeRepack: makeRepack, snippets: snippets, loadBlob: loadBlob, openFiles: openFiles, framesZip: framesZip, redraw: function () { draw(); updateTransport(); }, gifOpts: gifOpts, motion: function () { return moOk() ? MO : null; } };
 })();
 </script>
 </body>
