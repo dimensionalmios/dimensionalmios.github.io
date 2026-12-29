@@ -78,7 +78,7 @@ footer a { color: var(--accent); }
 }
 </style>
 </head>
-<body>
+<body data-start="motion">
 <header>
   <h1>Motion vector <span>generator</span></h1>
   <div class="tag">Makes the motion vectors of any sprite sheet, for smooth slow motion. Drop a sheet, then Make motion sheet. Nothing is uploaded.</div>
@@ -160,7 +160,8 @@ footer a { color: var(--accent); }
       <div class="group two">
         <div class="note wide">Slowed down, a sheet jumps from frame to frame. A motion sheet says where each pixel goes, so a shader can draw the moments in between.</div>
         <div class="wide row"><button id="btn-motion" type="button">Make motion sheet</button><button id="btn-mosave" type="button" class="ghost" disabled>Save it as PNG</button></div>
-        <div class="field check wide"><input id="moshow" type="checkbox" disabled><label for="moshow">Smooth preview with the motion sheet</label></div>
+        <div class="field check"><input id="moshow" type="checkbox" disabled><label for="moshow">Smooth preview</label></div>
+        <div class="field check"><input id="mocompare" type="checkbox" disabled><label for="mocompare">Side by side</label></div>
         <div class="field wide"><label for="mogreen">Green in the PNG</label><select id="mogreen"><option value="down" selected>A move down (Godot, Unreal, web)</option><option value="up">A move up (Unity, where v goes up)</option></select></div>
         <div class="sub wide">No shader? Add frames</div>
         <div class="field"><label for="motimes">Frames</label><select id="motimes"><option value="2" selected>Twice as many</option><option value="3">3 times as many</option><option value="4">4 times as many</option></select></div>
@@ -465,6 +466,7 @@ function loadExample(ex, auto) {
     if (auto && (S.sheet || opening)) return;   // the visitor opened a file before the start example arrived
     markExample(ex); setSheet(img, ex.name, ex);
     if (!auto) $("viewport").focus({ preventScroll: true });
+    if (startOnMotion()) { if (auto) { $("d-motion").open = true; $("mocompare").checked = true; } startMotion(); }
   };
   img.onerror = function () {
     if (!S.sheet) $("empty").hidden = false;
@@ -473,6 +475,8 @@ function loadExample(ex, auto) {
   };
   img.src = "examples/" + ex.file;
 }
+// #motion at the end of the address, or data-start on the page: the examples show their slow motion at once
+function startOnMotion() { return location.hash === "#motion" || document.body.getAttribute("data-start") === "motion"; }
 function markExample(ex) {
   S.exampleFile = ex ? ex.file : null;
   var bs = $("thumbs").children;
@@ -718,9 +722,23 @@ function draw() {
     S.overlayRect = { x: ox / dpr, y: oy / dpr, w: S.sheetW * k / dpr, h: S.sheetH * k / dpr };
     return;
   }
-  var scale = S.zoom === "fit" ? Math.min(W / cw, H / ch) * 0.94 : (S.zoom === "custom" ? S.zk : parseFloat(S.zoom)) * dpr;
-  var dw = cw * scale, dh = ch * scale, dx = Math.round((W - dw) / 2 + S.panX), dy = Math.round((H - dh) / 2 + S.panY);
-  S.drawn = { x: dx / dpr, y: dy / dpr, s: scale / dpr };
+  // side by side: the sheet as it is on the left, the smooth one on the right
+  var two = moOk() && $("moshow").checked && $("mocompare").checked, HW = two ? W / 2 : W;
+  var scale = S.zoom === "fit" ? Math.min(HW / cw, H / ch) * 0.94 : (S.zoom === "custom" ? S.zk : parseFloat(S.zoom)) * dpr;
+  var dw = cw * scale, dh = ch * scale, dx = Math.round((HW - dw) / 2 + S.panX), dy = Math.round((H - dh) / 2 + S.panY);
+  S.drawn = { x: dx / dpr, y: dy / dpr, s: scale / dpr, half: two ? HW / dpr : 0 };
+  if (two) {
+    for (var side = 0; side < 2; side++) {
+      var at = Math.round(side * HW);
+      ctx.save(); ctx.beginPath(); ctx.rect(at, 0, Math.ceil(HW), H); ctx.clip();
+      if (S.blend === "add") ctx.globalCompositeOperation = "lighter";
+      if (!side || !drawBetween(ctx, at + dx, dy, dw, dh)) ctx.drawImage(S.sheet, cellX(cur), cellY(cur), cw, ch, at + dx, dy, dw, dh);
+      ctx.restore();
+      label(ctx, side ? "With its motion sheet" : "The sheet as it is", at + HW / 2, H - 58 * dpr, dpr);
+    }
+    ctx.fillStyle = "rgba(242, 178, 51, 0.8)"; ctx.fillRect(Math.round(HW) - Math.round(dpr), 0, Math.max(2, Math.round(2 * dpr)), H);
+    return;
+  }
   if (S.onion && S.count > 1) {
     var pp = S.pos - 1;
     if (pp < 0) pp = S.mode === "loop" ? S.count - 1 : -1;
@@ -733,6 +751,12 @@ function draw() {
   if (S.blend === "add") ctx.globalCompositeOperation = "lighter";
   if (!drawBetween(ctx, dx, dy, dw, dh)) ctx.drawImage(S.sheet, cellX(cur), cellY(cur), cw, ch, dx, dy, dw, dh);
   ctx.globalCompositeOperation = "source-over";
+}
+function label(ctx, text, x, y, dpr) {
+  ctx.font = "600 " + Math.round(14 * dpr) + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  var w = ctx.measureText(text).width + 20 * dpr, h = 26 * dpr;
+  ctx.fillStyle = "rgba(11, 14, 21, 0.78)"; ctx.fillRect(Math.round(x - w / 2), Math.round(y - h / 2), Math.round(w), Math.round(h));
+  ctx.fillStyle = "#fff"; ctx.fillText(text, x, y);
 }
 function updateTransport() {
   $("btn-play").textContent = S.playing ? "Pause" : "Play";
@@ -1562,7 +1586,7 @@ var Motion = (function () {
 })();
 var MOTION_SHADER = "shader_type canvas_item;\n// Plays a sprite sheet at any speed without jumps. Between two frames, the pixels of both move along the motion\n// sheet (red: to the right, green: down, 0.5: still) and meet half way: far fewer ghosts than a fade in place.\n// A part that changes without moving, fire that turns into smoke, still fades.\n// On a Sprite2D: Hframes and Vframes set to the grid, Frame left at 0, and this shader's `frame` animated.\n\nuniform sampler2D motion : filter_linear, repeat_disable, hint_default_transparent;   // none: a plain fade\nuniform ivec2 grid = ivec2(6, 4);\nuniform float frame : hint_range(0.0, 63.0, 0.01) = 0.0;    // 3.5: half way between frames 3 and 4\nuniform float reach = 0.125;     // the largest move the motion sheet can say, as a part of a frame\nuniform bool loop = false;       // on: the last frame moves on to the first\n\nvarying vec4 tint;\n\nvoid vertex() {\n\ttint = COLOR;\n}\n\n// the place `at` (0 to 1) of frame k in the sheet, half a texel away from its neighbours\nvec2 spot(vec2 at, float k, vec2 texel) {\n\tvec2 g = vec2(grid);\n\tvec2 cell = vec2(mod(k, g.x), floor(k / g.x));\n\tvec2 edge = texel * g * 0.5;\n\treturn (cell + clamp(at, edge, 1.0 - edge)) / g;\n}\n\nvoid fragment() {\n\tfloat count = float(grid.x * grid.y);\n\tfloat f = loop ? mod(frame, count) : clamp(frame, 0.0, count - 1.0);\n\tfloat k = min(floor(f), count - 1.0);\n\tfloat next = loop ? mod(k + 1.0, count) : min(k + 1.0, count - 1.0);\n\tfloat t = f - k;\n\tvec2 at = UV * vec2(grid);\n\tvec4 m = texture(motion, spot(at, k, 1.0 / vec2(textureSize(motion, 0))));\n\tvec2 move = (m.rg * 255.0 - 128.0) / 127.0 * reach * m.a;\n\tvec4 a = texture(TEXTURE, spot(at - move * t, k, TEXTURE_PIXEL_SIZE));\n\tvec4 b = texture(TEXTURE, spot(at + move * (1.0 - t), next, TEXTURE_PIXEL_SIZE));\n\tfloat alpha = mix(a.a, b.a, t);\n\tCOLOR = vec4(mix(a.rgb * a.a, b.rgb * b.a, t) / max(alpha, 0.0001), alpha) * tint;\n}";
 /* ---------- slow motion: motion sheet and frames in between ---------- */
-var MO = null, moBusy = false, moBack = null;   // MO: the motion of the sheet on screen, for the grid it was made with
+var MO = null, moBusy = false, moRun = 0, moBack = null;   // MO: the motion of the sheet on screen, for the grid it was made with
 function moKey() { return [S.loads, S.cols, S.rows, S.first, S.count, S.mode === "loop", S.mx, S.my, S.sx, S.sy].join(); }
 function moOk() { return !!MO && MO.key === moKey(); }
 function cellPixels(index, w, h) {
@@ -1612,6 +1636,7 @@ function makeMotion(done) {
     return { u: u, v: v, w: mw, h: mh };
   }
   function some() {
+    if (run !== moRun) return;      // another one started since
     if (moKey() !== key) { moBusy = false; said.textContent = "Stopped: the sheet or its grid changed."; moSync(); return; }
     var until = performance.now() + 30;
     try {
@@ -1634,6 +1659,7 @@ function makeMotion(done) {
     moBusy = false; moSync(); dirty = true;
     done();
   }
+  var run = ++moRun;
   moBusy = true; moSync(); setTimeout(some, 0);
 }
 function far(x, r) {       // mean difference on colours times alpha
@@ -1651,9 +1677,9 @@ function moSay() {
 function moSync() {
   var ok = moOk();
   $("btn-motion").disabled = moBusy; $("btn-tween").disabled = moBusy;
-  $("btn-mosave").disabled = !ok; $("moshow").disabled = !ok;
+  $("btn-mosave").disabled = !ok; $("moshow").disabled = $("mocompare").disabled = !ok;
   $("btn-moback").disabled = !(moBack && moBack.loads === S.loads);
-  if (!ok && !moBusy && MO) { MO = null; $("mostatus").textContent = "The sheet or its grid changed: make the motion sheet again."; }
+  if (!ok && !moBusy && MO) { $("mostatus").textContent = MO.key.split(",")[0] === String(S.loads) ? "The grid changed: make the motion sheet again." : "Another sheet: check its grid, then Make motion sheet."; MO = null; }
 }
 function startMotion() {
   if (!S.sheet) { $("mostatus").textContent = "Open a sheet first."; return; }
@@ -1661,7 +1687,7 @@ function startMotion() {
     $("moshow").checked = true;
     if (S.speed === 1) { S.speed = 0.25; $("speed").value = "0.25"; }
     if (!S.playing) togglePlay();
-    $("mostatus").textContent = moSay() + " The preview now plays it at " + S.speed + "x: untick the box to compare.";
+    $("mostatus").textContent = moSay() + " The preview now plays at " + S.speed + "x. " + ($("mocompare").checked ? "Left: the sheet as it is. Right: with its motion sheet." : "Tick Side by side to compare.");
   });
 }
 function makeMotionSafe(done) {
@@ -1709,8 +1735,10 @@ function tween() {
     var c = document.createElement("canvas"), k = 0, x, im, before = gridNow(), px = {}, key = moKey();
     c.width = cols * cw; c.height = rows * ch; x = c.getContext("2d"); im = x.createImageData(cw, ch);
     function get(j) { return px[j] || (px[j] = cellPixels(S.first + j, cw, ch)); }
+    var run = ++moRun;
     moBusy = true; moSync();
     (function some() {
+      if (run !== moRun) return;
       if (moKey() !== key) { moBusy = false; $("mostatus").textContent = "Stopped: the sheet or its grid changed."; moSync(); return; }
       var until = performance.now() + 40;
       try {
@@ -1765,12 +1793,13 @@ $("viewport").addEventListener("wheel", function (e) {
   e.preventDefault();
   var r = this.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, v = S.drawn;
   var dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
-  var mx = e.clientX - r.left, my = e.clientY - r.top;
+  var mx = e.clientX - r.left, my = e.clientY - r.top, wide = v.half || r.width;
+  if (v.half && mx > v.half) mx -= v.half;
   var u = (mx - v.x) / v.s, w = (my - v.y) / v.s;   // sheet pixel under the pointer
   setZoomK(v.s * Math.exp(-dy * 0.0015));
   var cw = cellW(), ch = cellH();
   // keep that pixel under the pointer: solve dx = (W - cw * k) / 2 + pan for the new k
-  S.panX = (mx - u * S.zk - (r.width - cw * S.zk) / 2) * dpr;
+  S.panX = (mx - u * S.zk - (wide - cw * S.zk) / 2) * dpr;
   S.panY = (my - w * S.zk - (r.height - ch * S.zk) / 2) * dpr;
 }, { passive: false });
 var drag = null;
@@ -1817,6 +1846,7 @@ $("btn-pixback").addEventListener("click", fromPixel);
 $("btn-motion").addEventListener("click", startMotion);
 $("btn-mosave").addEventListener("click", saveMotion);
 $("moshow").addEventListener("change", function () { dirty = true; });
+$("mocompare").addEventListener("change", function () { if (this.checked) $("moshow").checked = true; S.panX = S.panY = 0; dirty = true; });
 $("btn-tween").addEventListener("click", tween);
 $("btn-moback").addEventListener("click", moReturn);
 $("btn-gif").addEventListener("click", exportGif);
