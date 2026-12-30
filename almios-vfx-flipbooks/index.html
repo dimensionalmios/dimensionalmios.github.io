@@ -5,6 +5,33 @@ sheets/        one PNG per effect and colour: 36 frames in a 6 x 6 grid, 256 px 
                (a 1536 x 1536 image), RGBA with straight alpha. The greyscale sheets
                (*_greyscale.png) sit next to the colour ones.
 sheets_512/    the same sheets at 512 px a frame (a 3072 x 3072 image), for close-ups.
+slashes/       6 sword slashes in their own grid (16 frames, 4 x 4): slash_wide, slash_up,
+               slash_spin, slash_cross, slash_thrust, slash_claws, each in steel, fire, ice,
+               magic, toxic and greyscale, at 256 px (sheets_256/) and 512 px a frame
+               (sheets_512/). 72 sheets, one shots at 24 fps, frame 15 is empty. In Godot set
+               Hframes and Vframes to 4 on the FlipbookSprite, Loop off.
+               slashes/slow/ has them at 96 frames a second for slow motion: 64 frames, 8 x 8,
+               256 px a frame, in the 5 colours and greyscale, 36 sheets (see Slow motion).
+               slashes/rpgmaker/ has the 30 colour sheets for RPG Maker MV and MZ, with 30 ready
+               animations and a merge page of its own (see RPG Maker below).
+circles/       6 magic circles: arcane, summon, holy, infernal, clockwork, frost, at 512 px a
+               frame, each in its own colour and in greyscale. Three sheets each: start (16
+               frames, 4 x 4), loop (48 frames, 8 x 6, closes on itself) and end (16 frames,
+               4 x 4). 36 sheets. Play start once, loop as long as the circle stays, end once.
+               circles/motion/ has their 18 motion sheets (see Slow motion below).
+               circles/rpgmaker/ has them for RPG Maker MV and MZ (see RPG Maker below).
+               On the ground, squash the sprite to about 40 % of its height.
+pixel/         the colour sheets again in pixel art: the 30 effects and the 6 slashes, 64 px
+               a frame, 9 colours at most per sheet, hard edges, no half transparent pixel.
+               129 sheets, same names, grids and speed. Show them at a whole scale (2, 3, 4)
+               with nearest filtering: in Godot, Texture Filter Nearest on the node; in Unity,
+               Filter Mode Point and Compression None. For a choppier pixel art look, play
+               one frame out of two at 12 frames a second.
+motion/        for slow motion: one motion sheet for 28 of the 30 effects, which serves all its
+               colours and both sizes. Same 6 x 6 grid, 128 px a frame. It says where each pixel
+               goes between a frame and the next one (see Slow motion below).
+               slashes/, circles/, pixel/ and motion/ are not in the gallery, webm, rpgmaker, blender
+               and frames folders; the first three have their own flipbooks.json.
 frames         a separate download of the page, named &quot;frames&quot;: every 256 px sheet again as
                separate PNG files (one folder per effect and colour, 00.png to 35.png,
                4644 images), for engines that take a list of images: GDevelop, Construct,
@@ -13,9 +40,12 @@ godot/         flipbook_sprite.gd (plays a sheet), flipbook_gradient.gdshader (c
                greyscale sheet with a gradient), gradients/ (one ready gradient per colour
                of the pack) and gallery/ (gallery.tscn plays every effect: 1 to 4 colour,
                G greyscale with its gradient, B background). Godot 4.3 and newer.
+               smooth_flipbook_sprite.gd plays a sheet with its motion sheet, at any speed;
+               slow_motion/slow_motion.tscn shows both ways side by side.
                With two of our flipbook packs in one Godot project, keep the godot/ folder of
                one of them only: flipbook_sprite.gd is the same file in all of them, and two
-               copies stop Godot with a class_name error.
+               copies stop Godot with a class_name error. The same goes for
+               smooth_flipbook_sprite.gd: keep a godot/ folder that has it.
 previews/      one GIF per effect, to look at it without an engine.
 webm/          every colour sheet as a transparent video (WebM, VP9 with alpha, 512 px,
                24 fps), for OBS, Foundry VTT and other virtual tables, and video editors.
@@ -64,6 +94,47 @@ Any other engine: a 6 x 6 grid, read row by row from the top left.
 
 Blend with normal alpha.
 
+Slow motion
+-----------
+24 frames a second look right at full speed. In a hit stop, a replay or a slow boss death, each
+frame stays on screen for a long time and the effect jumps from one to the next. The motion
+sheets fill the gaps: the pixels of both frames move towards each other, then blend. A frame
+rebuilt this way is 13 to 80 % closer to the real one than with a plain fade, most of all for
+smoke_loop, smoke_puff, heal_rings_loop and bubbles_loop. What changes without moving, like a
+flash, still shows a soft fade. arc_loop, beam_loop and the 6 slashes change too fast to follow
+and have none; the slashes have real frames in between instead (slashes/slow/, below). The magic
+circles have theirs in circles/motion/, on the grid of each sheet (loop: 8 x 6, start and end:
+4 x 4). Their loops gain 69 to 82 %: a circle can turn slowly without a jerk.
+
+Godot 4: a Sprite2D with godot/smooth_flipbook_sprite.gd on it. Texture: a sheet of sheets/ or
+         sheets_512/, Motion: the sheet of the same effect in motion/, Hframes 6, Vframes 6, Loop
+         on for the *_loop sheets. Then set `speed`: 1 is full speed, 0.1 ten times slower. It
+         can change while the sheet plays. A sprite has one material: use the colour sheets here,
+         not a greyscale one with its gradient. With godot/smooth_flipbook.gdshader alone: set its
+         `grid` to 6 x 6, `motion`, and `loop` for a loop, then animate its `frame` parameter.
+Any other engine, in a shader: read the motion sheet as plain data (in Unity, sRGB off). For a
+         moment t (0 to 1) between frames k and k + 1, with m the colour of motion frame k:
+             move = (m.rg * 255 - 128) / 127 * 0.125        (in frames: 1 is a whole frame)
+             a = frame k read at (uv - move * t),  b = frame k + 1 read at (uv + move * (1 - t))
+             colour = mix(a, b, t), on colours multiplied by their alpha; then divide the result
+             by its alpha, or blend it as premultiplied
+         Red is a move to the right, green a move down, with uv from the top left of the frame.
+         In Unity uv starts at the bottom left: use -move.y there.
+Unity VFX Graph has this blend ready: UV Mode Flipbook Motion Blend, Motion Vector Map = the motion
+         sheet with its green inverted (import settings, Swizzle), Motion Vector Scale 0.125. Read in
+         Unity&#x27;s documentation and source; not tried by us in Unity itself.
+Your own sheets: the free Flipbook Player makes the motion sheet of any sprite sheet in your
+         browser: https://dimensionalmios.github.io/flipbook-player/
+
+The 6 slashes: slashes/slow/ has the frames in between, really drawn, for any engine and without
+a shader. Play them at 96 frames a second: same cut, same 0.67 s, and four times slower they
+still show 24 new frames a second.
+Godot 4: godot/flipbook_sprite.gd with Hframes 8, Vframes 8, Fps 96, Loop off. It follows
+         Engine.time_scale, so the slash slows down with the game.
+Unity:   slice 8 x 8, or tiles 8 x 8 in Texture Sheet Animation with the same lifetime.
+Frame 4 of a slow sheet is frame 1 of the 16 frame sheet, 8 is 2, and so on. The last 4 frames
+are empty.
+
 Blender (blender/)
 ------------------
 Open blender/Cartoon VFX Flipbooks.blend, or add the blender/ folder as an asset library
@@ -102,6 +173,15 @@ Good to know:
 - Keep the sheets at 192 px a cell (an enlarged sheet turns blurry); use the scale of the
   cell in the database for a bigger effect.
 - There is no Effekseer file and no sound.
+- The 6 slashes are in slashes/rpgmaker/, the same way: open its own merge_animations.html,
+  give it its own Animations_almios.json, and copy its sheets into img/animations. That adds 30
+  animations of 10 cells and an empty one (0.7 s); the cut is at its fullest between the 2nd
+  cell and the 4th.
+- The 6 magic circles are in circles/rpgmaker/, the same way too: 12 sheets, each circle upright
+  and flat on the ground (&quot;ground&quot; in the name, drawn at the feet of the target), and 24
+  animations, each sheet short (it draws itself and undoes itself, 1.1 s) and long (with its loop
+  in between, 2.7 s). For a longer spell, repeat cells 9 to 32. The engine draws an animation
+  over the characters, a circle on the ground too.
 
 How this was checked: the sheets and the ready animations were played by the official
 RPG Maker MV core scripts (version 1.6.1, the open MIT release) in a browser, with both
