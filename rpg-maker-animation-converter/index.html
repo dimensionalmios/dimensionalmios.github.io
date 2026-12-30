@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite sheet to RPG Maker MV and MZ animation converter, free online</title>
+<meta name="description" content="Turn any sprite sheet, GIF or set of frames into a battle animation for RPG Maker MV and MZ: the sheet in cells of 192 px, 5 per row, at the right speed, and the entry added to your own Animations.json. Free, nothing to install, your files stay on your device.">
+<link rel="canonical" href="https://dimensionalmios.github.io/rpg-maker-animation-converter/">
+<style>
+:root{--bg:#0b0e15;--panel:#151a24;--line:#263042;--text:#cfd6e4;--dim:#93a0b8;--accent:#f2b233;--btn:#d9862b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 20px}
+header div{max-width:1120px;margin:0 auto}
+h1{color:#fff;font-size:24px;margin:0 0 2px;line-height:1.25}h1 span{color:var(--accent)}
+header p{margin:0;color:var(--dim)}
+#app{max-width:1120px;margin:0 auto;padding:18px 20px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;align-items:start}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.step h2{color:#fff;font-size:17px;margin:0 0 8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--dim);flex:1 1 90px;min-width:0}
+label.check{flex-direction:row;gap:8px;align-items:center;flex:1 1 100%;color:var(--text)}
+input,select{font:inherit;color:#fff;background:#0f131c;border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--btn)}
+input[type=file]{padding:6px;font-size:14px}
+button{font:inherit;font-weight:700;color:#fff;background:var(--btn);border:0;border-radius:6px;padding:9px 14px;cursor:pointer}
+button:hover:not(:disabled){filter:brightness(1.12)}button:disabled{background:#3a4356;color:#a5afc2;cursor:default}
+button.quiet{background:#2a3447;font-weight:500}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+canvas{display:block;max-width:100%;border:1px solid var(--line);border-radius:8px}
+#play{width:100%;background:#1c2331}#out{background:#1c2331;margin-top:10px;width:100%}
+.note{font-size:14px;color:var(--dim);margin:6px 0 0}
+#msg{min-height:24px;margin:8px 0 0;font-size:15px}#msg.err{color:#ff9c8a}#msg.ok{color:#8fdc9a}
+body.over #drop{border-color:var(--accent)}
+#drop{border:2px dashed #45526b;border-radius:8px;padding:12px}
+#about{border-top:1px solid var(--line)}#about div{max-width:820px;margin:0 auto;padding:10px 20px 60px;line-height:1.6}
+#about h2{color:#fff;font-size:21px;margin:28px 0 8px}
+code{background:#1b2230;border-radius:4px;padding:1px 5px;font-size:14px}
+@media(max-width:820px){#app{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div><h1>Sprite sheet to <span>RPG Maker</span> animation</h1>
+<p>For MV and MZ. Drop an effect, get its animation sheet and a ready entry in your Animations.json. Nothing is uploaded. <a href="#about">How it works</a></p></div></header>
+<div id="app">
+<div>
+	<section class="step"><h2>1. Your effect</h2>
+		<div id="drop"><input type="file" id="file" accept="image/png,image/webp,image/gif" multiple aria-label="Sprite sheet, separate frames or GIF">
+		<p class="note">A sprite sheet, separate frames (pick them all) or a GIF. You can also drop them here.</p></div>
+		<div class="row"><button class="quiet" id="example">Try with an example</button></div>
+		<div class="row">
+			<label>Columns<input type="number" id="cols" min="1" max="64" value="4"></label>
+			<label>Rows<input type="number" id="rows" min="1" max="64" value="4"></label>
+			<label>Frames<input type="number" id="count" min="1" value="16"></label>
+			<label>Frames a second<input type="number" id="fps" min="1" max="120" value="24"></label>
+		</div>
+	</section>
+	<section class="step"><h2>2. In the game</h2>
+		<div class="row">
+			<label>Position<select id="pos"><option value="1">Centre of the target</option><option value="2">Feet of the target</option><option value="0">Head of the target</option><option value="3">Whole screen</option></select></label>
+			<label>Size, %<input type="number" id="size" min="10" max="800" value="100"></label>
+		</div>
+		<div class="row">
+			<label>Blend<select id="blend"><option value="0">Normal</option><option value="1">Additive</option><option value="3">Screen</option></select></label>
+			<label>Move up, px<input type="number" id="up" min="-600" max="600" value="0"></label>
+			<label>Times played<input type="number" id="turns" min="1" max="20" value="1"></label>
+		</div>
+		<label class="check"><input type="checkbox" id="pixel"> Pixel art: keep the pixels sharp</label>
+	</section>
+	<section class="step"><h2>3. Save</h2>
+		<div class="row"><label>Name<input type="text" id="name" value="my_effect" maxlength="60" spellcheck="false"></label></div>
+		<div class="row"><button id="png" disabled>Save the sheet (PNG)</button></div>
+		<p class="note">Put it in <code>img/animations</code> of your project.</p>
+		<div class="row"><label>Your project's data/Animations.json<input type="file" id="mine" accept=".json,application/json"></label></div>
+		<div class="row"><button id="json" disabled>Add it to Animations.json</button></div>
+		<p class="note">You get a new file: close RPG Maker, keep a copy of the old one, then save it in <code>data</code>. For several effects, convert them one after the other and use the last file.</p>
+		<p id="msg" role="status"></p>
+	</section>
+</div>
+<div>
+	<canvas id="play" width="640" height="420" aria-label="The effect as the game plays it"></canvas>
+	<p class="note" id="info">Drop an effect to see it here, at the 15 cells a second of the engine.</p>
+	<div class="row"><button class="quiet" id="bg">Change the background</button></div>
+	<canvas id="out" width="960" height="192" aria-label="The RPG Maker sheet"></canvas>
+</div>
+</div>
+<section id="about"><div>
+<h2>Why a sprite sheet does not work as it is</h2>
+<p>RPG Maker MV reads battle animations from sheets of its own: cells of 192 x 192 px, 5 per row, 100 cells at most. A list in <code>data/Animations.json</code> says which cell to show, where, and at what size. A sprite sheet from another engine has other frames, another grid and often another speed.</p>
+<p>This page cuts your sheet, brings each frame to 192 px, lays them out 5 per row and writes the entry.</p>
+<h2>The speed</h2>
+<p>The engine changes cell every 4 frames of the game, so 15 times a second. An effect drawn at 24 frames a second would play too slowly if every frame became a cell. The page picks the frames that fall on those 15 moments, so the effect lasts as long as it did.</p>
+<h2>RPG Maker MZ</h2>
+<p>MZ made Effekseer its main format, but its scripts still hold a player for the MV animations, and it uses that one for entries like these. No plugin is needed.</p>
+<h2>What we tested</h2>
+<p>Animations made by this page were played in the official MV core scripts, version 1.6.1. For MZ we read its scripts; we have not opened the files in the RPG Maker editors. Keep a copy of your Animations.json.</p>
+<h2>Your files</h2>
+<p>Everything runs in this page and nothing is uploaded. The result comes from your own image: use it in any project your image allows, commercial games included.</p>
+<h2>Effects that are ready for RPG Maker</h2>
+<p><a href="https://dimensionalmios.itch.io/almios-free-vfx-flipbooks-lite">Cartoon VFX Flipbooks Lite</a> is free and has fire, smoke, hits and more with their RPG Maker sheets. To make a sheet from loose frames, or to play one, there is also our <a href="https://dimensionalmios.itch.io/almios-free-flipbook-player">Flipbook Player</a>.</p>
+</div></section>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), CELL = 192, COLS = 5, RATE = 15, MAX_CELLS = 100, MAX_FRAMES = 200;
+let src = null, made = null, list = null, mineCount = 0, bg = 0, ownFps = null;
+const here = {};                                     // the entries this page added to the list, by name
+const num = (id, lo, hi) => { const v = Math.round(Number($(id).value)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo; };
+function say(t, kind) { $("msg").textContent = t; $("msg").className = kind || ""; }
+function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+function alphaOf(c) { return c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data; }
+
+// the grid: "6x4" in the name, else the most square cells whose inner borders are empty
+function guess(name, c) {
+	const m = name.match(/(\d{1,2})\s*x\s*(\d{1,2})(?!\d)/i), W = c.width, H = c.height;
+	if (m && W % +m[1] === 0 && H % +m[2] === 0 && +m[1] * +m[2] > 1) return [+m[1], +m[2]];
+	const a = alphaOf(c); let best = null;
+	const line = (x0, y0, dx, dy, n) => { let s = 0; for (let i = 0; i < n; i++) s += a[((y0 + dy * i) * W + x0 + dx * i) * 4 + 3] > 12 ? 1 : 0; return s / n; };
+	for (let k = 1; k <= 32; k++) {
+		if (W % k) continue;
+		const f = W / k, r = H / f;
+		if (f < 16 || r !== Math.round(r) || r < 1 || k * r < 2) continue;
+		let worst = 0;
+		for (let i = 1; i < k; i++) worst = Math.max(worst, line(i * f, 0, 0, 1, H), line(i * f - 1, 0, 0, 1, H));
+		for (let j = 1; j < r; j++) worst = Math.max(worst, line(0, j * f, 1, 0, W), line(0, j * f - 1, 1, 0, W));
+		if (worst < 0.004) best = [k, r];
+	}
+	return best;
+}
+function pack(frames) {                               // loose frames or a GIF: one sheet, the same cell for all
+	const w = Math.max(...frames.map(f => f.width)), h = Math.max(...frames.map(f => f.height));
+	const k = Math.ceil(Math.sqrt(frames.length)), r = Math.ceil(frames.length / k), c = canvas(k * w, r * h), g = c.getContext("2d");
+	frames.forEach((f, i) => g.drawImage(f, i % k * w + (w - f.width >> 1), Math.floor(i / k) * h + (h - f.height >> 1)));
+	return [c, k, r];
+}
+async function gifFrames(file) {
+	if (typeof ImageDecoder === "undefined") throw new Error("This browser cannot open a GIF here. Make a sheet of it with our Flipbook Player first.");
+	const d = new ImageDecoder({ data: await file.arrayBuffer(), type: "image/gif" });
+	await d.tracks.ready; const n = d.tracks.selectedTrack.frameCount, out = []; let us = 0;
+	for (let i = 0; i < n; i++) { const { image } = await d.decode({ frameIndex: i }); const c = canvas(image.displayWidth, image.displayHeight); c.getContext("2d").drawImage(image, 0, 0); us += image.duration || 100000; image.close(); out.push(c); }
+	return [out, Math.max(1, Math.round(n / (us / 1e6)))];
+}
+async function open(files) {
+	files = [...files];
+	const json = files.find(f => /\.json$/i.test(f.name)); if (json) return openList(json);
+	const pics = files.filter(f => /^image\//.test(f.type) || /\.(png|webp|gif)$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+	if (!pics.length) return say("That is not an image. Pick a PNG, a WebP or a GIF.", "err");
+	try {
+		let c, k, r, n, fps = null, note = "";
+		if (pics.length === 1 && /\.gif$/i.test(pics[0].name)) { const [f, s] = await gifFrames(pics[0]); [c, k, r] = pack(f); n = f.length; fps = s; }
+		else {
+			const b = []; for (const p of pics) b.push(await createImageBitmap(p));
+			if (b.length > 1) { [c, k, r] = pack(b); n = b.length; }
+			else {
+				c = canvas(b[0].width, b[0].height); c.getContext("2d").drawImage(b[0], 0, 0);
+				const q = guess(pics[0].name, c); [k, r] = q || [1, 1]; n = k * r;
+				if (!q) note = "Grid not found: type its columns and rows.";
+			}
+		}
+		if (c.width > 16384 || c.height > 16384) throw new Error("This image is too large for the browser.");
+		src = c; $("cols").value = k; $("rows").value = r; $("count").value = n; if (fps) { if (ownFps === null) ownFps = $("fps").value; $("fps").value = fps; } else if (ownFps !== null) { $("fps").value = ownFps; ownFps = null; }      // the speed of a GIF does not stay for the next sheet
+		$("name").value = pics[0].name.replace(/\.\w+$/, "").replace(/[^A-Za-z0-9_-]+/g, "_").slice(0, 60) || "my_effect";
+		$("pixel").checked = Math.max(c.width / k, c.height / r) <= 96;
+		say(note, note ? "err" : ""); make();
+	} catch (e) { say(e.message || "This image could not be read.", "err"); }
+}
+async function openList(file) {
+	try {
+		const v = JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
+		if (!Array.isArray(v) || v.some(a => a !== null && (typeof a !== "object" || !("name" in a)))) throw new Error("not a list");
+		if (v.length && v.some(a => a) && !v.some(a => a && ("frames" in a || "effectName" in a))) throw new Error("not animations");
+		list = v.length ? v : [null]; mineCount = list.filter(a => a).length; for (const k in here) delete here[k];
+		say("Your list has " + mineCount + " animations.", "ok");
+	} catch (e) { list = null; say(file.name + " is not an animation list. Pick Animations.json in the data folder of your project.", "err"); }
+	buttons();
+}
+function buttons() { $("png").disabled = !made; $("json").disabled = !made || !list; }
+
+// one source frame, brought to a cell; halved step by step so a 512 px frame stays clean
+function cell(g, i, fw, fh, k, x, y, sharp) {
+	const m = Math.max(fw, fh); let s = CELL / m; if (sharp && s >= 1) s = Math.floor(s);
+	let c = canvas(fw, fh); c.getContext("2d").drawImage(src, i % k * fw, Math.floor(i / k) * fh, fw, fh, 0, 0, fw, fh);
+	const w = Math.max(1, Math.round(fw * s)), h = Math.max(1, Math.round(fh * s));
+	while (!sharp && c.width >= 2 * w && c.height >= 2 * h) { const d = canvas(Math.ceil(c.width / 2), Math.ceil(c.height / 2)), q = d.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(c, 0, 0, d.width, d.height); c = d; }
+	g.imageSmoothingEnabled = !sharp; g.imageSmoothingQuality = "high";
+	g.drawImage(c, x + (CELL - w >> 1), y + (CELL - h >> 1), w, h);
+}
+function make() {
+	made = null;
+	if (!src) return buttons();
+	const k = num("cols", 1, 64), r = num("rows", 1, 64), fps = num("fps", 1, 120), n = Math.min(num("count", 1, 4096), k * r);
+	const fw = Math.floor(src.width / k), fh = Math.floor(src.height / r), sharp = $("pixel").checked;
+	const turns = num("turns", 1, 20), len = Math.max(1, Math.round(n * turns / fps * RATE)), order = [];
+	for (let t = 0; t < len; t++) order.push(Math.min(n * turns - 1, Math.floor(t * fps / RATE + 1e-6)) % n);      // over all the turns, so a loop keeps its speed
+	const a = alphaOf(src), full = {}, at = new Map();
+	for (const i of new Set(order)) {
+		const x0 = i % k * fw, y0 = Math.floor(i / k) * fh; full[i] = false;
+		seek: for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) if (a[((y0 + y) * src.width + x0 + x) * 4 + 3] > 8) { full[i] = true; break seek; }
+		if (full[i]) at.set(i, at.size);
+	}
+	const total = len + 1;
+	if (!at.size) { say("Every frame of this image is empty.", "err"); return buttons(); }
+	if (at.size > MAX_CELLS) { say(at.size + " cells: an RPG Maker sheet holds " + MAX_CELLS + ". Take fewer frames, or a higher speed.", "err"); return buttons(); }
+	if (total > MAX_FRAMES) { say(total + " steps: an RPG Maker animation holds " + MAX_FRAMES + ". Play it fewer times.", "err"); return buttons(); }
+	if (/ (cells|steps): an RPG/.test($("msg").textContent) || /^Every frame/.test($("msg").textContent)) say("");
+	const out = $("out"); out.width = CELL * COLS; out.height = CELL * Math.ceil(at.size / COLS);
+	const g = out.getContext("2d");
+	for (const [i, p] of at) cell(g, i, fw, fh, k, p % COLS * CELL, Math.floor(p / COLS) * CELL, sharp);
+	const steps = order.map(i => full[i] ? at.get(i) : -1);
+	steps.push(-1);                                      // one empty step, so the effect is gone at the end
+	made = { steps, cells: at.size, size: num("size", 10, 800), up: num("up", -600, 600), blend: +$("blend").value, pos: +$("pos").value, t0: performance.now() };
+	$("info").textContent = n + " frames of " + fw + " x " + fh + " px, " + (n / fps).toFixed(2) + " s. In RPG Maker: " + at.size + " cells, " + ((steps.length - 1) / RATE).toFixed(2) + " s" + (turns > 1 ? " for " + turns + " turns" : "") + ".";
+	buttons();
+}
+function cleanName() { const s = $("name").value.trim().replace(/[^A-Za-z0-9_-]+/g, "_"); return s || "my_effect"; }
+function entry(id) {
+	const n = cleanName();                                // a cell: pattern, x, y, size %, rotation, mirror, opacity, blend
+	return { id, animation1Hue: 0, animation1Name: n, animation2Hue: 0, animation2Name: "",
+		frames: made.steps.map(p => p < 0 ? [] : [[p, 0, -made.up || 0, made.size, 0, 0, 255, made.blend]]),
+		name: n, position: made.pos, timings: [], flashTimings: [], soundTimings: [] };
+}
+function addToList() {
+	const n = cleanName(), old = list.findIndex(a => a && a.name === n);
+	if (old >= 0 && !here[n]) throw new Error("Your list already has an animation named " + n + ". Change the name above.");
+	if (old >= 0) list[old] = entry(old); else { list.push(entry(list.length)); here[n] = true; }
+	return old >= 0 ? old : list.length - 1;
+}
+function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+$("png").onclick = () => $("out").toBlob(b => { save(b, cleanName() + ".png"); say("Sheet saved as " + cleanName() + ".png. Keep this name: the entry looks for it.", "ok"); }, "image/png");
+$("json").onclick = () => { try { const id = addToList(); save(new Blob([JSON.stringify(list)], { type: "application/json" }), "Animations.json"); say("Animation number " + id + " is in the new Animations.json, with your " + mineCount + " others.", "ok"); } catch (e) { say(e.message, "err"); } };
+$("file").onchange = e => open(e.target.files);
+$("mine").onchange = e => e.target.files[0] && openList(e.target.files[0]);
+$("example").onclick = async () => { const b = await (await fetch("example.png")).blob(); $("fps").value = 24; open([new File([b], "slash_wide_fire.png", { type: "image/png" })]); };
+$("bg").onclick = () => bg = (bg + 1) % 3;
+for (const id of ["cols", "rows"]) $(id).oninput = () => { $("count").value = num("cols", 1, 64) * num("rows", 1, 64); make(); };
+for (const id of ["count", "fps", "size", "up", "turns", "pos", "blend", "pixel"]) $(id).addEventListener("input", make);
+addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("over"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("over"); });
+addEventListener("drop", e => { e.preventDefault(); document.body.classList.remove("over"); if (e.dataTransfer.files.length) open(e.dataTransfer.files); });
+
+function tick(now) {
+	requestAnimationFrame(tick);
+	const c = $("play"), g = c.getContext("2d"), W = c.width, H = c.height;
+	g.globalCompositeOperation = "source-over"; g.fillStyle = ["#2b3446", "#5d8a4e", "#d8dce4"][bg]; g.fillRect(0, 0, W, H);
+	g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.ellipse(W / 2, 300, 62, 13, 0, 0, 7); g.fill();
+	g.fillStyle = bg === 2 ? "#8b95a8" : "#76829a"; g.beginPath(); g.roundRect(W / 2 - 40, 190, 80, 110, 14); g.fill();
+	g.fillStyle = "#fff"; g.font = "600 14px system-ui, sans-serif"; g.textAlign = "center"; g.fillText("target", W / 2, 250);
+	if (!made) return;
+	const t = Math.floor((now - made.t0) / 1000 * RATE), p = made.steps[t % (made.steps.length + 6)];
+	if (p === undefined || p < 0) return;
+	const y = [190, 245, 300, H / 2][made.pos] - made.up, s = CELL * made.size / 100;
+	g.globalCompositeOperation = ["source-over", "lighter", "", "screen"][made.blend]; g.imageSmoothingEnabled = !$("pixel").checked;
+	g.drawImage($("out"), p % COLS * CELL, Math.floor(p / COLS) * CELL, CELL, CELL, W / 2 - s / 2, y - s / 2, s, s);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

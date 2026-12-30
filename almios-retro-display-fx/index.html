@@ -92,8 +92,8 @@ a float division, on the size really drawn, not the window with its black bars).
 resolution look. Under the <code>viewport</code> stretch mode the game is already drawn at its base
 size: settings in pixels then count game pixels (a Game Boy cell of 4 covers 4x4 of
 them), and the CRT's lines cannot go finer than 3 of them.</p>
-<p>Cost: about 0.04 ms per frame for CRT over a 1280x720 screen, 0.06 ms with
-<code>virtual_height</code> (RTX 4070 Ti).</p>
+<p>Cost: <code>virtual_height</code> adds one light pass (about 0.02 ms on an RTX 4070 Ti). The table
+in "Performance" gives the cost of each effect.</p>
 <h3 id="the-other-way-a-subviewport">The other way: a SubViewport</h3>
 <p>The shaders also work on the node that shows your game, for a real low-resolution
 game (sprites moving by whole pixels) or an effect on one part of the screen:</p>
@@ -177,15 +177,23 @@ in <code>terminal</code> and <code>mask_size</code> in <code>arcade</code>, it c
 sharp but gets smaller on a bigger window.</p>
 <p><strong>Glitch:</strong> keep <code>intensity</code> at 0 and spike it from code on damage or a hack. With
 RetroScreen, the glitch is a second node on a higher layer, above your CRT or other look:</p>
-<pre><code class="language-gdscript">var glitch := RetroScreen.new()
-glitch.effect = RetroScreen.Effect.GLITCH
-glitch.layer = 101                       # above a first RetroScreen on 100
-add_child(glitch)
-glitch.set_param(&quot;intensity&quot;, 0.0)       # (or set it in the Inspector)
-var mat := glitch.get_material()         # on a SubViewport: $SubViewportContainer.material
-var tw := create_tween()
-tw.tween_property(mat, &quot;shader_parameter/intensity&quot;, 1.0, 0.05)
-tw.tween_property(mat, &quot;shader_parameter/intensity&quot;, 0.0, 0.4)
+<pre><code class="language-gdscript">var glitch: RetroScreen
+var spike: Tween
+
+func _ready() -&gt; void:                       # made once, not on each hit
+    glitch = RetroScreen.new()
+    glitch.effect = RetroScreen.Effect.GLITCH
+    glitch.layer = 101                       # above a first RetroScreen on 100
+    add_child(glitch)
+    glitch.set_param(&quot;intensity&quot;, 0.0)       # (or set it in the Inspector)
+
+func hurt() -&gt; void:
+    var mat := glitch.get_material()         # on a SubViewport: $SubViewportContainer.material
+    if spike:
+        spike.kill()
+    spike = create_tween()
+    spike.tween_property(mat, &quot;shader_parameter/intensity&quot;, 1.0, 0.05)
+    spike.tween_property(mat, &quot;shader_parameter/intensity&quot;, 0.0, 0.4)
 </code></pre>
 <p>The Game Boy palette and the dither colours are yours to change: amber CRT, DMG
 green, black and white, any retro system.</p>
@@ -221,47 +229,49 @@ second. Keep strong glitches short, and consider a setting to turn screen effect
 players sensitive to flashing.</p>
 <hr />
 <h2 id="performance">Performance</h2>
-<p>GPU time of each effect over a full 1920x1080 screen, default settings, measured in
-Godot 4.7 on an RTX 4070 Ti that stayed at its lowest clock (210 MHz, the card does not
-speed up for so little work), so these are high figures (Forward+ / Compatibility):</p>
+<p>GPU time of each effect over a full 1920x1080 screen, default settings, Godot 4.7, on an
+RTX 4070 Ti at its full clock:</p>
 <table>
 <thead>
 <tr>
 <th>Effect</th>
-<th>ms per frame</th>
+<th>Forward+</th>
+<th>Compatibility</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>crt</code>, <code>gameboy</code>, <code>vhs</code>, <code>dither</code>, <code>glitch</code>, <code>lcd</code></td>
-<td>0.1 to 0.3 / 0.2 to 0.4</td>
+<td>0.03 ms or less</td>
+<td>0.02 ms</td>
 </tr>
 <tr>
 <td><code>composite</code></td>
-<td>0.6 / 0.7</td>
+<td>0.04</td>
+<td>0.03</td>
 </tr>
 <tr>
 <td><code>terminal</code></td>
-<td>0.6 / 2.0</td>
+<td>0.05</td>
+<td>0.12</td>
 </tr>
 <tr>
 <td><code>arcade</code></td>
-<td>1.2 / 1.3</td>
+<td>0.08</td>
+<td>0.07</td>
 </tr>
 <tr>
 <td><code>palette</code> (16 colours)</td>
-<td>3.8 / 4.8</td>
-</tr>
-<tr>
-<td><code>palette</code> (1-bit, CGA, Game Boy Pocket)</td>
-<td>1.5</td>
+<td>0.19</td>
+<td>0.24</td>
 </tr>
 </tbody>
 </table>
-<p>The cost grows with the number of screen pixels covered, not with your scene.
-<code>palette</code> is the heavy one: it searches the palette 8 times per pixel to build its
-dither pattern. On integrated graphics, try it at your target resolution first, or pick
-a 4-colour palette.</p>
+<p>A light scene leaves such a card at its lowest clock, and a frame profiler then shows several
+times these numbers: the card has time to spare. The cost grows with the number of screen
+pixels covered, not with your scene. <code>palette</code> is the dearest: it searches the palette for
+every pixel to build its dither pattern. On integrated graphics, try it at your target
+resolution first.</p>
 <h2 id="license">License</h2>
 <p>See <code>LICENSE.txt</code>. Unlimited use in your own personal and commercial games, modify
 freely. Do not resell or redistribute the pack itself. Origin of the content:
@@ -271,6 +281,8 @@ freely. Do not resell or redistribute the pack itself. Origin of the content:
 FX, Aura &amp; Ambient FX, Water &amp; Liquids FX, Magic Circle FX, Scene Transition FX, the
 Game Feel Kit and Nature 2D. Try the shaders live in the browser player on the free
 2D FX Essentials page.</p>
+<p>15 Dimension Almios packs for Godot 4 in one purchase, the Complete Collection:
+https://dimensionalmios.itch.io/almios-complete-collection</p>
 <h2 id="a-rating-helps">A rating helps</h2>
 <p>If this pack helped your game, a rating on its itch.io page helps other developers find it:
 https://dimensionalmios.itch.io/almios-retro-display-fx</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
