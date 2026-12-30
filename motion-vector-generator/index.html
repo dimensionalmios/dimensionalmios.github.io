@@ -302,6 +302,11 @@ function nearestDivisor(n, target) {
   }
   return best;
 }
+// how many cells of about `target` px in n px: an exact part of n when there is one near, else the nearest count (1279 px for 5 cells of 256)
+function nearCells(n, target) {
+  var c = nearestDivisor(n, target), k = Math.round(n / target);
+  return Math.abs(n / c - target) > 0.1 * target && Math.abs(n / k - target) < 0.02 * target ? k : c;
+}
 function sizeGuess(w, h) {
   if (w >= 2 * h && w % h === 0) return [w / h, 1];
   if (h >= 2 * w && h % w === 0) return [1, h / w];
@@ -336,6 +341,46 @@ function gapRuns(n, occ) {
   if (Math.abs(2 * lead - sp) <= 2) return null;
   return { m: lead, s: sp, n: (runs.length + 1) / 2 };
 }
+// Cells that do not fill the sheet: 10 of 100 px in 1024 px, the rest empty at the end. Gives the size and the number of cells,
+// or null; `want` is the size found on the other side, kept when it also fits here.
+function restGrid(n, weight, trailingOk, want) {
+  var total = 0, end = 0, i;
+  for (i = 0; i < n; i++) { total += weight[i]; if (weight[i]) end = i + 1; }
+  if (!total) return null;
+  function edge(c) {      // the most that crosses an edge of cells of c px, as a part of the mean line; 9 when a cell is empty
+    var N = Math.floor(n / c), k, x, most = 0, before = true;
+    if (N < 3 || n % c === 0 || end > N * c) return 9;
+    for (k = 1; k < N; k++) most = Math.max(most, Math.min(weight[k * c - 1], weight[k * c]) * n / total);
+    if (most > 0.1) return 9;
+    for (k = 0; k < N; k++) {
+      var full = false;
+      for (x = k * c; x < (k + 1) * c; x++) if (weight[x]) { full = true; break; }
+      if (full && !before || !full && (!trailingOk || k < 3)) return 9;
+      before = full;
+    }
+    return most;
+  }
+  if (want && edge(want) < 9) return { size: want, n: Math.floor(n / want) };
+  for (var c = 16; c <= n / 3; c++) {
+    if (edge(c) === 9) continue;
+    var sizes = [c], j, k;      // the cleanest edges near the first that fits; several are as clean: a round number, or the middle one
+    for (j = c + 1; j <= c * 1.12 + 1; j++) { k = edge(j) - edge(sizes[0]); if (k < 0) sizes = [j]; else if (!k) sizes.push(j); }
+    var mid = sizes[sizes.length >> 1], round = sizes.filter(function (z) { return (z % 10 === 0 || z % 16 === 0) && Math.abs(z - mid) <= 0.02 * mid + 1; });
+    round.sort(function (a, b) { return Math.abs(a - mid) - Math.abs(b - mid); });
+    return { size: round[0] || mid, n: Math.floor(n / (round[0] || mid)) };
+  }
+  return null;
+}
+// the grid of a sheet whose cells are known: only the empty ones at the end are looked for
+function plainGrid(d, w, h, cols, rows) {
+  var cw = w / cols, ch = h / rows, frames = cols * rows;
+  for (; frames > 1; frames--) {
+    var x0 = Math.round(((frames - 1) % cols) * cw), y0 = Math.round(Math.floor((frames - 1) / cols) * ch), empty = true;
+    for (var y = y0; y < y0 + Math.floor(ch) && empty; y++) for (var x = x0; x < x0 + Math.floor(cw); x++) if (d[(y * w + x) * 4 + 3]) { empty = false; break; }
+    if (!empty) break;
+  }
+  return { cols: cols, rows: rows, frames: frames, mx: 0, my: 0, sx: 0, sy: 0, how: "cells of " + Math.round(cw) + " x " + Math.round(ch) + " px that do not fill the sheet" };
+}
 function detectGrid(im) {
   var w = im.width, h = im.height, d = im.data, x, y, p;
   var colN = new Float64Array(w), rowN = new Float64Array(h), colA = new Float64Array(w), rowA = new Float64Array(h);
@@ -365,6 +410,20 @@ function detectGrid(im) {
     rows = hardGutters(h, rowN, true); if (rows > 1) howY = "hard";
     if (cols === 1) { cols = softValleys(w, colA, false); if (cols > 1) howX = "soft"; }
     if (rows === 1) { rows = softValleys(h, rowA, true); if (rows > 1) howY = "soft"; }
+    var fits = function (n, c) { return Math.abs(n / Math.round(n / c) - c) < 0.02 * c; };      // n px hold cells of c px, give or take a pixel
+    var rx = restGrid(w, colA, false), ry; if (rx && rx.n <= cols) rx = null;
+    if (!rx && cols > 1 && fits(h, w / cols)) ry = null; else ry = restGrid(h, rowA, true, rx ? rx.size : cols > 1 && w / cols);
+    if (ry && ry.n <= rows) ry = null;
+    if (rx && !ry && rows > 1 && fits(w, h / rows)) rx = null;      // the rows are right and w is a pixel off, no end is left over
+    if ((rx && rx.n > cols) || (ry && ry.n > rows)) {      // finer than the grid that fills the sheet: the end of the sheet is left over
+      var cx = rx && rx.n > cols ? rx.size : w / cols, cy = ry && ry.n > rows ? ry.size : h / rows;
+      if (Math.max(cx, cy) <= 1.5 * Math.min(cx, cy)) {
+        var cutW = Math.round(cx * Math.floor(w / cx + 1e-6)), cutH = Math.round(cy * Math.floor(h / cy + 1e-6)), o = new Uint8ClampedArray(cutW * cutH * 4);
+        for (y = 0; y < cutH; y++) o.set(d.subarray(y * w * 4, (y * w + cutW) * 4), y * cutW * 4);
+        var G = plainGrid(o, cutW, cutH, Math.round(cutW / cx), Math.round(cutH / cy));
+        G.cut = [cutW, cutH, w, h]; return G;
+      }
+    }
   } else {
     isEmpty = function (q) { return Math.abs(d[q] - br) <= 6 && Math.abs(d[q + 1] - bg_) <= 6 && Math.abs(d[q + 2] - bb) <= 6; };
     var r0 = d[0], g0 = d[1], b0 = d[2];
@@ -385,9 +444,9 @@ function detectGrid(im) {
   if (howX === "gap") {
     // nothing to guess
   } else if (cols > 1 && rows === 1) {
-    if (h / (w / cols) >= 1.8) { rows = nearestDivisor(h, w / cols); if (rows > 1) howY = "square"; }
+    if (h / (w / cols) >= 1.8) { rows = nearCells(h, w / cols); if (rows > 1) howY = "square"; }
   } else if (rows > 1 && cols === 1) {
-    if (w / (h / rows) >= 1.8) { cols = nearestDivisor(w, h / rows); if (cols > 1) howX = "square"; }
+    if (w / (h / rows) >= 1.8) { cols = nearCells(w, h / rows); if (cols > 1) howX = "square"; }
   } else if (cols === 1 && rows === 1) {
     var g = sizeGuess(w, h); cols = g[0]; rows = g[1]; howX = howY = "size";
   }
@@ -422,6 +481,10 @@ function setSheet(img, name, preset) {
     try { S.guess = detectGrid(ctx.getImageData(0, 0, c.width, c.height)); }
     catch (e) { S.locked = true; }
   }
+  if (S.guess && S.guess.cut && !preset) {      // only the part the cells cover is kept
+    var k = document.createElement("canvas"); k.width = S.guess.cut[0]; k.height = S.guess.cut[1];
+    k.getContext("2d").drawImage(c, 0, 0); c = S.sheet = k; S.sheetW = k.width; S.sheetH = k.height;
+  }
   if (!S.guess) { var g = sizeGuess(c.width, c.height); S.guess = { cols: g[0], rows: g[1], frames: g[0] * g[1], mx: 0, my: 0, sx: 0, sy: 0, how: HOW.size }; }
   S.orig = null;
   S.mx = S.my = S.sx = S.sy = 0;
@@ -448,6 +511,7 @@ function showGuess(isExample) {
   var g = S.guess;
   var t = "Guess: " + g.cols + " columns x " + g.rows + " rows, " + g.frames + " frames (" + g.how + ").";
   if (g.mx || g.my || g.sx || g.sy) t += " Margin " + g.mx + ", " + g.my + " px, spacing " + g.sx + ", " + g.sy + " px.";
+  if (g.cut && !isExample) t += " The empty end was cut: " + g.cut[2] + " x " + g.cut[3] + " px became " + g.cut[0] + " x " + g.cut[1] + ". Save it with Export sheet and use that one in your engine.";
   if (isExample) t += " This example ships with its own numbers.";
   else t += " Change any number below if it is wrong.";
   $("guess").textContent = t;
@@ -1563,15 +1627,29 @@ var Motion = (function () {
     return { u: u, v: v, w: A.w, h: A.h };
   }
   // a frame as the motion reads it: its tones on a mid grey, so that the outline counts too, 160 px at most
-  function guide(d, cw, ch) {    // d: RGBA bytes of one frame
+  // read: one of READS, how the frame is looked at (nothing: the first one, that of the packs' sheets)
+  function guide(d, cw, ch, read) {    // d: RGBA bytes of one frame
+    var bg = read ? read.back : 0.55;
     var k = Math.max(1, Math.ceil(Math.max(cw, ch) / 160)), w = Math.max(1, Math.round(cw / k)), h = Math.max(1, Math.round(ch / k)), o = new Float32Array(w * h);
     for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
       var x0 = Math.floor(x * cw / w), x1 = Math.max(x0 + 1, Math.floor((x + 1) * cw / w)), y0 = Math.floor(y * ch / h), y1 = Math.max(y0 + 1, Math.floor((y + 1) * ch / h)), s = 0;
-      for (var j = y0; j < y1; j++) for (var i = x0; i < x1; i++) { var p = (j * cw + i) * 4, a = d[p + 3] / 255; s += Math.min(1, (d[p] + d[p + 1] + d[p + 2]) / 765 * a + (1 - a) * 0.55); }
+      for (var j = y0; j < y1; j++) for (var i = x0; i < x1; i++) { var p = (j * cw + i) * 4, a = d[p + 3] / 255; s += Math.min(1, (d[p] + d[p + 1] + d[p + 2]) / 765 * a + (1 - a) * bg); }
       o[y * w + x] = s / ((x1 - x0) * (y1 - y0));
     }
+    if (read && read.local) o = evened(o, w, h, read.local);
     return { a: o, w: w, h: h };
   }
+  // the same contrast everywhere: each point against the ones around it. Pale smoke is seen as well as fire, and a
+  // cloud that only fades does not look as if it moved.
+  function evened(o, w, h, r) {
+    var n = w * h, t = new Float32Array(n), m = blur(o, w, h, r, new Float32Array(n), t), q = new Float32Array(n), i;
+    for (i = 0; i < n; i++) q[i] = (o[i] - m[i]) * (o[i] - m[i]);
+    blur(q, w, h, r, q, t);
+    for (i = 0; i < n; i++) q[i] = (o[i] - m[i]) / (Math.sqrt(q[i]) + 0.02) * 0.18 + 0.5;
+    return q;
+  }
+  // three ways to look at a frame: on a mid grey (drawn effects), evened on black (smoke, light), evened on white (dark smoke)
+  var READS = [{ back: 0.55, local: 0, trust: 3 }, { back: 0, local: 10, trust: 0 }, { back: 1, local: 10, trust: 3 }];
   function empty(d) { for (var i = 3; i < d.length; i += 4) if (d[i]) return false; return true; }
   // writes the move of one pair in the motion sheet: out is RGBA, sw its width, at x0, y0
   function put(m, out, sw, x0, y0) {
@@ -1582,7 +1660,7 @@ var Motion = (function () {
   }
   function code(v) { v = Math.round(v / REACH * 127 + 128); return v < 1 ? 1 : v > 255 ? 255 : v; }
   function decode(b) { return (b - 128) / 127 * REACH; }
-  return { pair: pair, sample: sample, guide: guide, empty: empty, put: put, code: code, decode: decode, REACH: REACH, options: { steps: 7, window: 2, robust: 0.05, hold: 0.005, trust: 3, gate: 1.5, soft: 0 } };
+  return { pair: pair, sample: sample, guide: guide, READS: READS, empty: empty, put: put, code: code, decode: decode, REACH: REACH, options: { steps: 7, window: 2, robust: 0.05, hold: 0.005, trust: 3, gate: 1.5, soft: 0 } };
 })();
 var MOTION_SHADER = "shader_type canvas_item;\n// Plays a sprite sheet at any speed without jumps. Between two frames, the pixels of both move along the motion\n// sheet (red: to the right, green: down, 0.5: still) and meet half way: far fewer ghosts than a fade in place.\n// A part that changes without moving, fire that turns into smoke, still fades.\n// On a Sprite2D: Hframes and Vframes set to the grid, Frame left at 0, and this shader's `frame` animated.\n\nuniform sampler2D motion : filter_linear, repeat_disable, hint_default_transparent;   // none: a plain fade\nuniform ivec2 grid = ivec2(6, 4);\nuniform float frame : hint_range(0.0, 63.0, 0.01) = 0.0;    // 3.5: half way between frames 3 and 4\nuniform float reach = 0.125;     // the largest move the motion sheet can say, as a part of a frame\nuniform bool loop = false;       // on: the last frame moves on to the first\n\nvarying vec4 tint;\n\nvoid vertex() {\n\ttint = COLOR;\n}\n\n// the place `at` (0 to 1) of frame k in the sheet, half a texel away from its neighbours\nvec2 spot(vec2 at, float k, vec2 texel) {\n\tvec2 g = vec2(grid);\n\tvec2 cell = vec2(mod(k, g.x), floor(k / g.x));\n\tvec2 edge = texel * g * 0.5;\n\treturn (cell + clamp(at, edge, 1.0 - edge)) / g;\n}\n\nvoid fragment() {\n\tfloat count = float(grid.x * grid.y);\n\tfloat f = loop ? mod(frame, count) : clamp(frame, 0.0, count - 1.0);\n\tfloat k = min(floor(f), count - 1.0);\n\tfloat next = loop ? mod(k + 1.0, count) : min(k + 1.0, count - 1.0);\n\tfloat t = f - k;\n\tvec2 at = UV * vec2(grid);\n\tvec4 m = texture(motion, spot(at, k, 1.0 / vec2(textureSize(motion, 0))));\n\tvec2 move = (m.rg * 255.0 - 128.0) / 127.0 * reach * m.a;\n\tvec4 a = texture(TEXTURE, spot(at - move * t, k, TEXTURE_PIXEL_SIZE));\n\tvec4 b = texture(TEXTURE, spot(at + move * (1.0 - t), next, TEXTURE_PIXEL_SIZE));\n\tfloat alpha = mix(a.a, b.a, t);\n\tCOLOR = vec4(mix(a.rgb * a.a, b.rgb * b.a, t) / max(alpha, 0.0001), alpha) * tint;\n}";
 /* ---------- slow motion: motion sheet and frames in between ---------- */
@@ -1623,13 +1701,24 @@ function makeMotion(done) {
   var n = S.count, cw = cellW(), ch = cellH(), loop = S.mode === "loop", key = moKey(), said = $("mostatus");
   if (n < 2) { said.textContent = "Two frames at least."; return; }
   if (Math.min(cw, ch) < 24) { said.textContent = "Frames of " + cw + " x " + ch + " px are too small to follow: 24 px at least."; return; }
-  var px = [], G = [], i, sw, out, k = 0, last = loop ? n : n - 1, frames = [];
-  for (i = 0; i < n; i++) { px.push(cellPixels(S.first + i, cw, ch)); G.push(Motion.guide(px[i], cw, ch)); }
-  var mw = G[0].w, mh = G[0].h;
+  var px = [], i, sw, out, k = 0, last = loop ? n : n - 1, frames = [];
+  for (i = 0; i < n; i++) px.push(cellPixels(S.first + i, cw, ch));
+  // which way of looking at the frames follows them best: tried on up to 8 frames, spread over the sheet
+  var tries = [], tried = 0, sums = [0, 0, 0, 0], read = 0, still = false, G = Motion.READS.map(function () { return []; });
+  for (i = 0; n > 2 && i < Math.min(8, n - 2); i++) tries.push(1 + Math.floor((i + 0.5) * (n - 2) / Math.min(8, n - 2)));
+  function look(q, j) { return G[q][j] || (G[q][j] = Motion.guide(px[j], cw, ch, Motion.READS[q])); }
+  var mw = look(0, 0).w, mh = look(0, 0).h;
   sw = mw * S.cols; out = new Uint8ClampedArray(sw * mh * S.rows * 4);
   for (i = 0; i < out.length; i += 4) { out[i] = out[i + 1] = 128; out[i + 3] = 255; }
   var fade = 0, moved = 0;
-  function pairOf(a, b) { return Motion.empty(px[a]) || Motion.empty(px[b]) ? null : Motion.pair(G[a], G[b], Motion.options); }
+  function pairOf(a, b, q) {
+    if (q === undefined) { if (still) return null; q = read; }
+    return Motion.empty(px[a]) || Motion.empty(px[b]) ? null : Motion.pair(look(q, a), look(q, b), Object.assign({}, Motion.options, { trust: Motion.READS[q].trust }));
+  }
+  function test(j, moves) {      // frame j made from its two neighbours with each of the moves, against the real one
+    var w = Math.min(cw, 128), h = Math.max(1, Math.round(ch * w / cw)), a = cellPixels(S.first + j - 1, w, h), b = cellPixels(S.first + j + 1, w, h), r = cellPixels(S.first + j, w, h);
+    return moves.map(function (m) { return far(between(a, b, parts(m), w, h, 0.5, new Float32Array(a.length)), r); });
+  }
   function parts(m) {      // what the PNG holds, read back
     var u = new Float32Array(mw * mh), v = new Float32Array(mw * mh);
     if (m) for (var j = 0; j < u.length; j++) { u[j] = Motion.decode(Motion.code(m.u[j] / mw)); v[j] = Motion.decode(Motion.code(m.v[j] / mh)); }
@@ -1640,14 +1729,22 @@ function makeMotion(done) {
     if (moKey() !== key) { moBusy = false; said.textContent = "Stopped: the sheet or its grid changed."; moSync(); return; }
     var until = performance.now() + 30;
     try {
+      while (tried < tries.length && performance.now() < until) {
+        var j = tries[tried++];
+        test(j, [null].concat(Motion.READS.map(function (o, q) { return pairOf(j - 1, j + 1, q); }))).forEach(function (e, q) { sums[q] += e; });
+        if (tried === tries.length) {      // the first one stays unless another is clearly closer; when none beats a plain fade, no move at all
+          for (i = 1; i < Motion.READS.length; i++) if (sums[i + 1] < sums[read + 1] - (read ? 0 : 0.03 * sums[0])) read = i;
+          still = sums[read + 1] >= sums[0];
+        }
+      }
+      if (tried < tries.length) { said.textContent = "Looking at the frames"; setTimeout(some, 0); return; }
       while (k < last && performance.now() < until) {
         var m = pairOf(k, (k + 1) % n), at = S.first + k;
         if (m) Motion.put(m, out, sw, at % S.cols * mw, Math.floor(at / S.cols) * mh);
         frames.push(parts(m));
         if (k > 0 && k < n - 1) {      // is it worth it? this frame made from its two neighbours, against the real one
-          var w = Math.min(cw, 128), h = Math.max(1, Math.round(ch * w / cw)), a = cellPixels(S.first + k - 1, w, h), b = cellPixels(S.first + k + 1, w, h), r = cellPixels(S.first + k, w, h);
-          var mm = parts(pairOf(k - 1, k + 1)), none = { u: new Float32Array(mm.u.length), v: new Float32Array(mm.u.length), w: mw, h: mh };
-          fade += far(between(a, b, none, w, h, 0.5, new Float32Array(a.length)), r); moved += far(between(a, b, mm, w, h, 0.5, new Float32Array(a.length)), r);
+          var e2 = test(k, [null, pairOf(k - 1, k + 1)]);
+          fade += e2[0]; moved += e2[1];
         }
         k++;
       }
@@ -1655,7 +1752,7 @@ function makeMotion(done) {
     if (k < last) { said.textContent = "Following the pixels: frame " + k + " of " + last; setTimeout(some, 0); return; }
     var c = document.createElement("canvas"); c.width = sw; c.height = mh * S.rows;
     c.getContext("2d").putImageData(new ImageData(out, sw, c.height), 0, 0);
-    MO = { key: key, frames: frames, canvas: c, w: mw, h: mh, gain: fade > 0 ? Math.round(100 * (1 - moved / fade)) : 0, cache: {} };
+    MO = { key: key, frames: frames, canvas: c, w: mw, h: mh, still: still, gain: fade > 0 ? Math.round(100 * (1 - moved / fade)) : 0, cache: {} };
     moBusy = false; moSync(); dirty = true;
     done();
   }
@@ -1672,7 +1769,7 @@ function moFail(e) {
 }
 function moSay() {
   var g = MO.gain;
-  return "Motion sheet made: " + MO.canvas.width + " x " + MO.canvas.height + " px, same grid. " + (g >= 10 ? "It rebuilds a missing frame " + g + " % closer to the real one than a plain fade." : "It gains little over a plain fade here (" + g + " %): the frames change too much to follow.");
+  return "Motion sheet made: " + MO.canvas.width + " x " + MO.canvas.height + " px, same grid. " + (MO.still ? "But no move found does better than a plain fade here: these frames change without moving, so the sheet says to stay still." : g >= 10 ? "It rebuilds a missing frame " + g + " % closer to the real one than a plain fade." : "It gains little over a plain fade here (" + g + " %): the frames change too much to follow.");
 }
 function moSync() {
   var ok = moOk();
@@ -1961,7 +2058,7 @@ colour = mix(a, b, t)                             (colours multiplied by their a
 <p><strong>Unity:</strong> the VFX Graph has this blend ready: UV Mode Flipbook Motion Blend, with a Motion Vector Scale of 0.125 and the green of the PNG saved as a move up. This comes from its documentation and source; we have not tried it in Unity itself.</p>
 <p><strong>No shader:</strong> ask for more frames instead. You get a normal sheet with 2, 3 or 4 times as many frames, the new ones drawn with the same motion.</p>
 <h2>When it helps, and when it does not</h2>
-<p>It follows shapes that move: smoke, fire, bubbles, debris, rings. It cannot follow what changes without moving, like a flash or an electric arc, nor something that crosses a big part of the frame at once, like a sword slash. The tool tells you which case you are in: it takes a frame out, rebuilds it from its neighbours, and says how much closer it gets than a plain fade.</p>
+<p>It follows shapes that move: smoke, fire, bubbles, debris, rings. It cannot follow what changes without moving, like a flash or an electric arc, nor something that crosses a big part of the frame at once, like a sword slash. The tool tells you which case you are in: it takes a frame out, rebuilds it from its neighbours, and says how much closer it gets than a plain fade. When no move does better than the fade, the motion sheet says to stay still.</p>
 <h2>Your files</h2>
 <p>Everything runs in this page and nothing is uploaded. The motion sheet comes from your own sheet: use it in any project, commercial games included. The same tool also plays sheets, makes them from a GIF and turns them into pixel art: <a href="https://dimensionalmios.itch.io/almios-free-flipbook-player">Flipbook Player</a>.</p>
 </div></section>
