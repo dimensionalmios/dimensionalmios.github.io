@@ -2053,9 +2053,10 @@ a      = sheet, frame k,     at uv - move * t
 b      = sheet, frame k + 1, at uv + move * (1 - t)
 colour = mix(a, b, t)                             (colours multiplied by their alpha)</pre>
 <p>Here t goes from 0 to 1 between the two frames, uv runs from 0 to 1 inside a frame and starts at its top left corner.</p>
-<h2>Godot 4, Unity and engines without shaders</h2>
+<h2>Godot 4, Unity, Unreal and engines without shaders</h2>
 <p><strong>Godot 4:</strong> the tool writes the shader and the script for your sheet, filled with its grid. We compiled and ran them on Godot 4.3 and 4.7.</p>
 <p><strong>Unity:</strong> the VFX Graph has this blend ready: UV Mode Flipbook Motion Blend, with a Motion Vector Scale of 0.125 and the green of the PNG saved as a move up. This comes from its documentation and source; we have not tried it in Unity itself.</p>
+<p><strong>Unreal:</strong> the engine has a material function for this, Flipbook_MotionVectors. We have not tried our PNG in it. On the forums, people report that it needs a sheet with as many rows as columns. For any other grid, the formula above fits in a Custom node. Untick sRGB on the motion sheet.</p>
 <p><strong>No shader:</strong> ask for more frames instead. You get a normal sheet with 2, 3 or 4 times as many frames, the new ones drawn with the same motion.</p>
 <h2>When it helps, and when it does not</h2>
 <p>It follows shapes that move: smoke, fire, bubbles, debris, rings. It cannot follow what changes without moving, like a flash or an electric arc, nor something that crosses a big part of the frame at once, like a sword slash. The tool tells you which case you are in: it takes a frame out, rebuilds it from its neighbours, and says how much closer it gets than a plain fade. When no move does better than the fade, the motion sheet says to stay still.</p>
