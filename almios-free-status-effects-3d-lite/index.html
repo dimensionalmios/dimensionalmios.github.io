@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Status Effects 3D Lite (free) - Godot 4 | Dimension Almios docs</title><meta name="description" content="Set any 3D character on fire, heal it, stun it, and flash it white when it is hit. One node, one line of code."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-status-effects-3d-lite/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Status Effects 3D Lite (free) - Godot 4 | Dimension Almios docs"><meta property="og:description" content="Set any 3D character on fire, heal it, stun it, and flash it white when it is hit. One node, one line of code."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-status-effects-3d-lite.jpg" width="630" height="500" alt="Cover of Status Effects 3D Lite (free) - Godot 4"><div><span class="tag free">Free</span><h1>Status Effects 3D Lite (free) - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-status-effects-3d-lite">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr>
+<p>Set any 3D character on fire, heal it, stun it, and flash it white when it is hit. One node, one
+line of code. Your models, their materials and their UVs stay as they are.
+Made by Dimension Almios, MIT licence.</p>
+<h2 id="install">Install</h2>
+<p>Copy <code>addons/almios_status_effects_3d</code> into your project. There is no plugin to enable:
+<code>StatusFX3D</code> appears in the Add Node dialog. The demo is <code>demo/status_demo.tscn</code>.</p>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>Add a <code>StatusFX3D</code> node under your character, next to its meshes or its skeleton.</li>
+<li>Call it:</li>
+</ol>
+<pre><code class="language-gdscript">@onready var fx: StatusFX3D = $StatusFX3D
+
+func set_on_fire() -&gt; void:
+    fx.apply(&amp;&quot;burn&quot;, 4.0)     # four seconds; leave the number out and it stays
+
+func take_damage() -&gt; void:
+    fx.flash()                 # white, 0.2 s; the fire goes on under it
+</code></pre>
+<p><code>fx.clear()</code> fades the state out.</p>
+<h2 id="the-states">The states</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What you see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>burn</code></td>
+<td>flames that climb the body, charred patches, embers</td>
+</tr>
+<tr>
+<td><code>heal</code></td>
+<td>a soft light that breathes, rising streaks and crosses</td>
+</tr>
+<tr>
+<td><code>stun</code></td>
+<td>three stars that circle over the head</td>
+</tr>
+<tr>
+<td><code>hit_flash</code></td>
+<td>the whole body lit for an instant, over any state</td>
+</tr>
+</tbody>
+</table>
+<h2 id="it-fits-your-character">It fits your character</h2>
+<ul>
+<li><strong>Any size.</strong> The node measures the model: a rat, a hero, a giant, a model made in centimetres.
+  When a raised sword or wide wings make it measure too big, set <code>body_size</code> in metres.</li>
+<li><strong>Skeletons.</strong> The flames leave from where the arms are now, and the stars follow the head (the
+  first bone with "head" in its name, or the one you give in <code>head_bone</code>).</li>
+<li><strong>Several meshes.</strong> Armour, hair and weapons are covered too. After you swap a weapon, call
+  <code>fx.refresh()</code>.</li>
+<li><strong>An outline or another overlay</strong> already on the meshes stays, drawn with the effect, and is
+  given back untouched.</li>
+</ul>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>target</code></td>
+<td>the character, when the node is not under it</td>
+</tr>
+<tr>
+<td><code>fade_time</code></td>
+<td>seconds to fade in and out (0.3)</td>
+</tr>
+<tr>
+<td><code>state_colors</code></td>
+<td>your colour for a state, its shapes and its ring: <code>{&amp;"burn": Color.DODGER_BLUE}</code></td>
+</tr>
+<tr>
+<td><code>coat</code></td>
+<td>strength of the effect drawn on the body, 0 to 1</td>
+</tr>
+<tr>
+<td><code>shapes</code>, <code>ring</code></td>
+<td>the shapes around the body, the ring on the ground: on or off</td>
+</tr>
+<tr>
+<td><code>size_scale</code></td>
+<td>size of the shapes, over the one found from the model</td>
+</tr>
+<tr>
+<td><code>head_bone</code>, <code>body_size</code></td>
+<td>see above</td>
+</tr>
+<tr>
+<td><code>light_energy</code>, <code>light_mask</code></td>
+<td>a lamp in the colour of the state (0: none), and the layers it lights</td>
+</tr>
+<tr>
+<td><code>sounds_dir</code>, <code>volume_db</code>, <code>bus</code></td>
+<td>the sounds; empty the folder to stay silent</td>
+</tr>
+</tbody>
+</table>
+<p>Signals: <code>state_started(state)</code> and <code>state_ended(state)</code>. <code>current()</code> gives the state that
+shows, <code>states()</code> all the names.</p>
+<h2 id="compatibility">Compatibility</h2>
+<p>Godot 4.3 and later, Forward+, Mobile and Compatibility renderers, and Web exports.</p>
+<h2 id="the-full-pack">The full pack</h2>
+<p>Status Effects 3D adds freeze, poison, petrify, electric, curse, shield, charm, sleep, haste and
+rage, each with its sound, and holds the pose of a frozen character. It is the same node in the
+same folder: replace the folder, your code and your scenes stay as they are.
+https://dimensionalmios.itch.io/almios-status-effects-3d</p>
+<h2 id="licence">Licence</h2>
+<p>MIT, see <code>LICENSE.txt</code>. Use it in anything, commercial games included.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
