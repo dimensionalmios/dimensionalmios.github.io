@@ -1715,8 +1715,14 @@ var Motion = (function () {
     for (i = 0; i < n; i++) q[i] = (o[i] - m[i]) / (Math.sqrt(Math.max(0, q[i])) + 0.02) * 0.18 + 0.5;
     return q;
   }
-  // three ways to look at a frame: on a mid grey (drawn effects), evened on black (smoke, light), evened on white (dark smoke)
-  var READS = [{ back: 0.55, local: 0, trust: 3 }, { back: 0, local: 10, trust: 0 }, { back: 1, local: 10, trust: 3 }];
+  // ways to look at a frame: on a mid grey (drawn effects), evened on black (smoke, light), evened on white (dark smoke), and
+  // evened on black without the check of `trust`, for very pale smoke only: on a drawn effect it bends the outlines
+  var READS = [{ back: 0.55, local: 0, trust: 3 }, { back: 0, local: 10, trust: 3 }, { back: 1, local: 10, trust: 3 }, { back: 0, local: 10, trust: 0 }];
+  // which one to keep, from the error each leaves and that of a plain fade: the first, unless another is clearly better
+  function choose(errors, fade) {
+    for (var best = 0, q = 1; q < READS.length; q++) if (errors[q] < errors[best] - (!READS[q].trust ? 0.05 : best ? 0 : 0.03) * fade) best = q;
+    return best;
+  }
   function empty(d) { for (var i = 3; i < d.length; i += 4) if (d[i]) return false; return true; }
   // writes the move of one pair in the motion sheet: out is RGBA, sw its width, at x0, y0
   function put(m, out, sw, x0, y0) {
@@ -1727,7 +1733,7 @@ var Motion = (function () {
   }
   function code(v) { v = Math.round(v / REACH * 127 + 128); return v < 1 ? 1 : v > 255 ? 255 : v; }
   function decode(b) { return (b - 128) / 127 * REACH; }
-  return { pair: pair, sample: sample, guide: guide, READS: READS, empty: empty, put: put, code: code, decode: decode, REACH: REACH, options: { steps: 7, window: 2, robust: 0.05, hold: 0.005, trust: 3, gate: 1.5, soft: 0 } };
+  return { pair: pair, sample: sample, guide: guide, READS: READS, choose: choose, empty: empty, put: put, code: code, decode: decode, REACH: REACH, options: { steps: 7, window: 2, robust: 0.05, hold: 0.005, trust: 3, gate: 1.5, soft: 0 } };
 })();
 var MOTION_SHADER = "shader_type canvas_item;\n// Plays a sprite sheet at any speed without jumps. Between two frames, the pixels of both move along the motion\n// sheet (red: to the right, green: down, 0.5: still) and meet half way: far fewer ghosts than a fade in place.\n// A part that changes without moving, fire that turns into smoke, still fades.\n// On a Sprite2D: Hframes and Vframes set to the grid, Frame left at 0, and this shader's `frame` animated.\n\nuniform sampler2D motion : filter_linear, repeat_disable, hint_default_transparent;   // none: a plain fade\nuniform ivec2 grid = ivec2(6, 4);\nuniform float frame : hint_range(0.0, 63.0, 0.01) = 0.0;    // 3.5: half way between frames 3 and 4\nuniform float reach = 0.125;     // the largest move the motion sheet can say, as a part of a frame\nuniform bool loop = false;       // on: the last frame moves on to the first\n\nvarying vec4 tint;\n\nvoid vertex() {\n\ttint = COLOR;\n}\n\n// the place `at` (0 to 1) of frame k in the sheet, half a texel away from its neighbours\nvec2 spot(vec2 at, float k, vec2 texel) {\n\tvec2 g = vec2(grid);\n\tvec2 cell = vec2(mod(k, g.x), floor(k / g.x));\n\tvec2 edge = texel * g * 0.5;\n\treturn (cell + clamp(at, edge, 1.0 - edge)) / g;\n}\n\nvoid fragment() {\n\tfloat count = float(grid.x * grid.y);\n\tfloat f = loop ? mod(frame, count) : clamp(frame, 0.0, count - 1.0);\n\tfloat k = min(floor(f), count - 1.0);\n\tfloat next = loop ? mod(k + 1.0, count) : min(k + 1.0, count - 1.0);\n\tfloat t = f - k;\n\tvec2 at = UV * vec2(grid);\n\tvec4 m = texture(motion, spot(at, k, 1.0 / vec2(textureSize(motion, 0))));\n\tvec2 move = (m.rg * 255.0 - 128.0) / 127.0 * reach * m.a;\n\tvec4 a = texture(TEXTURE, spot(at - move * t, k, TEXTURE_PIXEL_SIZE));\n\tvec4 b = texture(TEXTURE, spot(at + move * (1.0 - t), next, TEXTURE_PIXEL_SIZE));\n\tfloat alpha = mix(a.a, b.a, t);\n\tCOLOR = vec4(mix(a.rgb * a.a, b.rgb * b.a, t) / max(alpha, 0.0001), alpha) * tint;\n}";
 /* ---------- slow motion: motion sheet and frames in between ---------- */
@@ -1771,7 +1777,7 @@ function makeMotion(done) {
   var px = [], i, sw, out, k = 0, last = loop ? n : n - 1, frames = [];
   for (i = 0; i < n; i++) px.push(cellPixels(S.first + i, cw, ch));
   // which way of looking at the frames follows them best: tried on up to 8 frames, spread over the sheet
-  var tries = [], tried = 0, sums = [0, 0, 0, 0], read = 0, still = false, G = Motion.READS.map(function () { return []; });
+  var tries = [], tried = 0, sums = [0].concat(Motion.READS.map(function () { return 0; })), read = 0, still = false, G = Motion.READS.map(function () { return []; });
   for (i = 0; n > 2 && i < Math.min(8, n - 2); i++) tries.push(1 + Math.floor((i + 0.5) * (n - 2) / Math.min(8, n - 2)));
   function look(q, j) { return G[q][j] || (G[q][j] = Motion.guide(px[j], cw, ch, Motion.READS[q])); }
   var mw = look(0, 0).w, mh = look(0, 0).h;
@@ -1800,7 +1806,7 @@ function makeMotion(done) {
         var j = tries[tried++];
         test(j, [null].concat(Motion.READS.map(function (o, q) { return pairOf(j - 1, j + 1, q); }))).forEach(function (e, q) { sums[q] += e; });
         if (tried === tries.length) {      // the first one stays unless another is clearly closer; when none beats a plain fade, no move at all
-          for (i = 1; i < Motion.READS.length; i++) if (sums[i + 1] < sums[read + 1] - (read ? 0 : 0.03 * sums[0])) read = i;
+          read = Motion.choose(sums.slice(1), sums[0]);
           still = sums[read + 1] >= sums[0];
         }
       }
