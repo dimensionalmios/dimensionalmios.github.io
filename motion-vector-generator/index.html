@@ -198,6 +198,7 @@ footer a { color: var(--accent); }
           <option value="godot_animated">Godot 4: AnimatedSprite2D built by code</option>
           <option value="godot_motion">Godot 4: slow motion with a motion sheet (shader)</option>
           <option value="motion_any">Unity VFX Graph, or any shader: slow motion with a motion sheet</option>
+          <option value="three">three.js: slow motion with a motion sheet</option>
           <option value="unity">Unity: C# script, UV offset on a quad</option>
           <option value="css">CSS: steps() keyframes</option>
           <option value="js">JavaScript: canvas</option>
@@ -1407,6 +1408,72 @@ function snippets() {
     "Grid: " + C + " columns, " + R + " rows, read row by row from the top left."
   ].join("\n") + "\n";
 
+  var glsl = [
+    "    // the place p (0 to 1, from the top left) of cell k in a sheet, half a pixel away from its neighbours",
+    "    vec4 cell(sampler2D s, vec2 p, float k) {",
+    "      vec2 edge = 0.5 * grid / vec2(textureSize(s, 0));",
+    "      return texture2D(s, (vec2(mod(k, grid.x), floor(k / grid.x)) + clamp(p, edge, 1.0 - edge)) / grid);",
+    "    }",
+    "    void main() {",
+    "      vec2 move = (cell(motion, at, now).rg * 255.0 - 128.0) / 127.0 * 0.125;    // 1 is a whole frame",
+    "      vec4 a = cell(sheet, at - move * t, now), b = cell(sheet, at + move * (1.0 - t), next);",
+    "      gl_FragColor = mix(vec4(a.rgb * a.a, a.a), vec4(b.rgb * b.a, b.a), t);",
+    "    }"
+  ];
+  out.three = [
+    "// A flipbook that stays smooth in slow motion. The motion sheet: Slow motion, Make motion sheet, Save it as PNG,",
+    "// with \"A move down\". const fire = flipbook(\"sheet.png\", \"sheet_motion.png\"); scene.add(fire);",
+    "// then in your loop: fire.userData.play(seconds since the last frame * 0.25);",
+    "import * as THREE from \"three\";",
+    "",
+    "export function flipbook(sheetUrl, motionUrl) {",
+    "  const columns = " + C + ", rows = " + R + ", first = " + F + ", count = " + N + ", fps = " + FPS + ";",
+    "  const load = (url) => {",
+    "    const texture = new THREE.TextureLoader().load(url);",
+    "    texture.flipY = false;                        // both sheets are read from the top left",
+    "    texture.colorSpace = THREE.NoColorSpace;      // the numbers of the file, as they are",
+    "    texture.generateMipmaps = false;",
+    "    texture.minFilter = THREE.LinearFilter;",
+    "    return texture;",
+    "  };",
+    "  const uniforms = {",
+    "    sheet: { value: load(sheetUrl) }, motion: { value: load(motionUrl) },",
+    "    grid: { value: new THREE.Vector2(columns, rows) }, now: { value: first }, next: { value: first }, t: { value: 0 }",
+    "  };",
+    "  const vertexShader = `",
+    "    varying vec2 at;",
+    "    void main() {",
+    "      at = vec2(uv.x, 1.0 - uv.y);",
+    "      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);",
+    "    }`;",
+    "  const fragmentShader = `",
+    "    uniform sampler2D sheet, motion;",
+    "    uniform vec2 grid;",
+    "    uniform float now, next, t;",
+    "    varying vec2 at;"
+  ].concat(glsl.slice(0, -1), [glsl[glsl.length - 1] + "`;",
+    "  const material = new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true, premultipliedAlpha: true, depthWrite: false });",
+    "  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, " + (Math.round(ch / cw * 10000) / 10000) + "), material);",
+    "  let time = 0;",
+    "  mesh.userData.play = (seconds) => {",
+    "    time += seconds * fps;"
+  ], mode === "loop" ? [
+    "    const f = time % count, k = Math.floor(f);",
+    "    uniforms.now.value = first + k;",
+    "    uniforms.next.value = first + (k + 1) % count;",
+    "    uniforms.t.value = f - k;"
+  ] : [
+    mode === "once" ? "    const f = Math.min(time, count - 1), k = Math.min(Math.floor(f), Math.max(count - 2, 0));" :
+      "    const span = Math.max(count - 1, 1), f = span - Math.abs(time % (2 * span) - span), k = Math.min(Math.floor(f), Math.max(count - 2, 0));",
+    "    uniforms.now.value = first + k;",
+    "    uniforms.next.value = first + Math.min(k + 1, count - 1);",
+    "    uniforms.t.value = f - k;"
+  ], [
+    "  };",
+    "  return mesh;",
+    "}"
+  ], gap ? ["// This sheet has a margin or spacing between its cells: use Export sheet as PNG first, and open that one here."] : []).join("\n") + "\n";
+
   var pick = mode === "loop" ? "        i = i % frameCount;" :
     mode === "once" ? "        i = Mathf.Min(i, frameCount - 1);" :
     "        int span = Mathf.Max(frameCount * 2 - 2, 1);\n        i = i % span;\n        if (i >= frameCount) i = span - i;";
@@ -2024,7 +2091,7 @@ if (window.innerHeight >= 1000 && window.innerWidth > 900) $("d-export").open = 
 resize(); updateCode();
 requestAnimationFrame(tick);
 
-window.FlipbookPlayer = { state: S, detectGrid: detectGrid, makeGif: makeGif, makeRepack: makeRepack, snippets: snippets, loadBlob: loadBlob, openFiles: openFiles, framesZip: framesZip, redraw: function () { draw(); updateTransport(); }, gifOpts: gifOpts, motion: function () { return moOk() ? MO : null; } };
+window.FlipbookPlayer = { state: S, detectGrid: detectGrid, makeGif: makeGif, makeRepack: makeRepack, snippets: snippets, loadBlob: loadBlob, openFiles: openFiles, framesZip: framesZip, between: between, cellPixels: cellPixels, redraw: function () { draw(); updateTransport(); }, gifOpts: gifOpts, motion: function () { return moOk() ? MO : null; } };
 })();
 </script>
 <style>
@@ -2053,8 +2120,9 @@ a      = sheet, frame k,     at uv - move * t
 b      = sheet, frame k + 1, at uv + move * (1 - t)
 colour = mix(a, b, t)                             (colours multiplied by their alpha)</pre>
 <p>Here t goes from 0 to 1 between the two frames, uv runs from 0 to 1 inside a frame and starts at its top left corner.</p>
-<h2>Godot 4, Unity, Unreal and engines without shaders</h2>
+<h2>Godot 4, three.js, Unity, Unreal and engines without shaders</h2>
 <p><strong>Godot 4:</strong> the tool writes the shader and the script for your sheet, filled with its grid. We compiled and ran them on Godot 4.3 and 4.7.</p>
+<p><strong>three.js:</strong> the tool writes a small module for your sheet: one mesh, one function to call in your loop. We ran it in three.js r188, and it draws the same moments as the preview.</p>
 <p><strong>Unity:</strong> the VFX Graph has this blend ready: UV Mode Flipbook Motion Blend, with a Motion Vector Scale of 0.125 and the green of the PNG saved as a move up. This comes from its documentation and source; we have not tried it in Unity itself.</p>
 <p><strong>Unreal:</strong> the engine has a material function for this, Flipbook_MotionVectors. We have not tried our PNG in it. On the forums, people report that it needs a sheet with as many rows as columns. For any other grid, the formula above fits in a Custom node. Untick sRGB on the motion sheet.</p>
 <p><strong>No shader:</strong> ask for more frames instead. You get a normal sheet with 2, 3 or 4 times as many frames, the new ones drawn with the same motion.</p>
