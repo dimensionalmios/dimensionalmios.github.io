@@ -1712,7 +1712,7 @@ var Motion = (function () {
     var n = w * h, t = new Float32Array(n), m = blur(o, w, h, r, new Float32Array(n), t), q = new Float32Array(n), i;
     for (i = 0; i < n; i++) q[i] = (o[i] - m[i]) * (o[i] - m[i]);
     blur(q, w, h, r, q, t);
-    for (i = 0; i < n; i++) q[i] = (o[i] - m[i]) / (Math.sqrt(q[i]) + 0.02) * 0.18 + 0.5;
+    for (i = 0; i < n; i++) q[i] = (o[i] - m[i]) / (Math.sqrt(Math.max(0, q[i])) + 0.02) * 0.18 + 0.5;
     return q;
   }
   // three ways to look at a frame: on a mid grey (drawn effects), evened on black (smoke, light), evened on white (dark smoke)
