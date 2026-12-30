@@ -8,6 +8,16 @@ sheets_glow/      the same colour sheets with a soft halo of light under the dra
 sheets_512/       the flat sheets at 512 px a frame (a 3072 x 3072 image), for close-ups.
 sheets_512_glow/  the halo sheets at 512 px a frame. A separate download on the page
                   (halo-512), as it weighs about 390 MB: unzip it next to sheets_512/.
+pixel/            the 140 flat colour sheets again in pixel art: 64 px a frame, 9 colours at most
+                  per sheet, hard edges, no half transparent pixel. Same names, grid and speed,
+                  with a flipbooks.json of its own. Show them at a whole scale (2, 3, 4) with
+                  nearest filtering: in Godot, Texture Filter Nearest on the node; in Unity,
+                  Filter Mode Point and Compression None. They are not in the gallery, webm,
+                  rpgmaker and frames folders.
+motion/           for slow motion: one motion sheet per effect, which serves all its
+                  colours, flat or halo, and both sizes. Same 6 x 6 grid, 128 px a frame.
+                  It says where each pixel goes between a frame and the next one (see Slow
+                  motion below).
 frames            a separate download on the page (frames): every 256 px sheet again as
                   separate PNG files, one folder per effect and colour, 00.png to 35.png.
                   frames/ holds the flat sheets (160 folders) and frames_glow/ the halo
@@ -17,10 +27,12 @@ godot/            flipbook_sprite.gd (plays a sheet), flipbook_gradient.gdshader
                   greyscale sheet with a gradient), gradients/ (one ready gradient per colour
                   of the pack) and gallery/ (gallery.tscn plays every effect: 1 to 7 colour,
                   H halo or flat, G greyscale with its gradient, B background). Godot 4.3 and
-                  newer.
+                  newer. smooth_flipbook_sprite.gd plays a sheet with its motion sheet, at any
+                  speed; slow_motion/slow_motion.tscn shows both ways side by side.
                   With two of our flipbook packs in one Godot project, keep the godot/ folder of
                   one of them only: flipbook_sprite.gd is the same file in all of them, and two
-                  copies stop Godot with a class_name error.
+                  copies stop Godot with a class_name error. The same goes for
+                  smooth_flipbook_sprite.gd: keep a godot/ folder that has it.
 previews/         one GIF per effect, to look at it without an engine.
 webm/             every halo sheet as a transparent video (WebM, VP9 with alpha, 512 px,
                   24 fps), for OBS, Foundry VTT and other virtual tables, and video editors.
@@ -74,6 +86,36 @@ GDevelop, Construct, GameMaker: import the 36 separate files of an effect from t
 Any other engine: a 6 x 6 grid, read row by row from the top left.
 
 Blend with normal alpha.
+
+Slow motion
+-----------
+24 frames a second look right at full speed. When you slow an effect down, for a big win or a
+replay, each frame stays on screen for a long time and the effect jumps from one to the next.
+The motion sheets fill the gaps: the pixels of both frames move towards each other, then blend.
+A frame rebuilt this way is 11 to 79 % closer to the real one than with a plain fade, most of
+all for buff_aura_loop, star_rain_loop and level_up, least for sparkler_loop. What changes
+without moving, like a flash, still shows a soft fade.
+
+Godot 4: a Sprite2D with godot/smooth_flipbook_sprite.gd on it. Texture: a sheet of sheets/,
+         sheets_glow/ or sheets_512/, Motion: the sheet of the same effect in motion/, Hframes 6,
+         Vframes 6, Loop on for the *_loop sheets. Then set `speed`: 1 is full speed, 0.1 ten
+         times slower. It can change while the sheet plays. A sprite has one material: use the
+         colour sheets here, not a greyscale one with its gradient. With
+         godot/smooth_flipbook.gdshader alone: set its `grid` to 6 x 6, `motion`, and `loop` for a
+         loop, then animate its `frame` parameter.
+Any other engine, in a shader: read the motion sheet as plain data (in Unity, sRGB off). For a
+         moment t (0 to 1) between frames k and k + 1, with m the colour of motion frame k:
+             move = (m.rg * 255 - 128) / 127 * 0.125        (in frames: 1 is a whole frame)
+             a = frame k read at (uv - move * t),  b = frame k + 1 read at (uv + move * (1 - t))
+             colour = mix(a, b, t), on colours multiplied by their alpha; then divide the result
+             by its alpha, or blend it as premultiplied
+         Red is a move to the right, green a move down, with uv from the top left of the frame.
+         In Unity uv starts at the bottom left: use -move.y there.
+Unity VFX Graph has this blend ready: UV Mode Flipbook Motion Blend, Motion Vector Map = the motion
+         sheet with its green inverted (import settings, Swizzle), Motion Vector Scale 0.125. Read in
+         Unity&#x27;s documentation and source; not tried by us in Unity itself.
+Your own sheets: the free Flipbook Player makes the motion sheet of any sprite sheet in your
+         browser: https://dimensionalmios.github.io/flipbook-player/
 
 Sounds (sounds/)
 ----------------
