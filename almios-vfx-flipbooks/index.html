@@ -99,10 +99,10 @@ Slow motion
 24 frames a second look right at full speed. In a hit stop, a replay or a slow boss death, each
 frame stays on screen for a long time and the effect jumps from one to the next. The motion
 sheets fill the gaps: the pixels of both frames move towards each other, then blend. A frame
-rebuilt this way is 17 to 86 % closer to the real one than with a plain fade, most of all for
-heal_rings_loop, smoke_loop, embers_loop and smoke_puff. What changes without moving, like a
-flash, still shows a soft fade. arc_loop and the 6 slashes change too fast to follow and have
-none; the slashes have real frames in between instead (slashes/slow/, below). The magic
+rebuilt this way is 13 to 80 % closer to the real one than with a plain fade, most of all for
+smoke_loop, smoke_puff, heal_rings_loop and bubbles_loop. What changes without moving, like a
+flash, still shows a soft fade. arc_loop, beam_loop and the 6 slashes change too fast to follow
+and have none; the slashes have real frames in between instead (slashes/slow/, below). The magic
 circles have theirs in circles/motion/, on the grid of each sheet (loop: 8 x 6, start and end:
 4 x 4). Their loops gain 69 to 82 %: a circle can turn slowly without a jerk.
 
