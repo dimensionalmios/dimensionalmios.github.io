@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UI Sounds Lite, by Dimension Almios | Dimension Almios docs</title><meta name="description" content="13 free interface sounds for a game menu, in one style (soft wood, like a small marimba): click, hover, confirm, toggles, a slider tick and more, for any engine."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-ui-sounds-lite/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="UI Sounds Lite, by Dimension Almios | Dimension Almios docs"><meta property="og:description" content="13 free interface sounds for a game menu, in one style (soft wood, like a small marimba): click, hover, confirm, toggles, a slider tick and more, for any engine."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-ui-sounds-lite.jpg" width="630" height="500" alt="Cover of UI Sounds Lite, by Dimension Almios"><div><span class="tag free">Free</span><h1>UI Sounds Lite, by Dimension Almios</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-ui-sounds-lite">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr><pre class="readme">13 free interface sounds for a game menu, in one style (soft wood, like a small marimba):
-click, hover, confirm, toggles, a slider tick and more, for any engine. Godot 4 users also
-get an autoload that plays them on every button with no code per button.
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UI Sounds Lite: 13 Free Button Click and Menu Sounds (SFX) + Godot 4 Autoload | Docs</title><meta name="description" content="13 free interface sounds for a game menu, in one style (soft wood, like a small marimba): click, hover, confirm, toggles, a slider tick and more, for any engine."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-ui-sounds-lite/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="UI Sounds Lite: 13 Free Button Click and Menu Sounds (SFX) + Godot 4 Autoload | Docs"><meta property="og:description" content="13 free interface sounds for a game menu, in one style (soft wood, like a small marimba): click, hover, confirm, toggles, a slider tick and more, for any engine."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-ui-sounds-lite.jpg" width="630" height="500" alt="Cover of UI Sounds Lite, by Dimension Almios"><div><span class="tag free">Free</span><h1>UI Sounds Lite, by Dimension Almios</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-ui-sounds-lite">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr><pre class="readme">13 free interface sounds for a game menu, in one style (soft wood, like a small marimba):
+click, hover, confirm, toggles, a slider tick and more, for any engine. Godot 4.8 users get
+a ready theme that gives every control its sound with no script; from Godot 4.3, an
+autoload does it.
 
 wav/         soft/&lt;sound&gt;_1.wav: 44.1 kHz, 16 bit, mono.
 ogg/         the same files in Ogg Vorbis, for the web and for small builds.
@@ -21,8 +22,46 @@ toggle_off, slider.
 Levels are balanced by role, measured on the loudest 50 ms of each file: clicks, back and
 toggles are a little softer than confirm or notify, hover and slider much quieter.
 
-Godot 4
--------
+Godot 4.8 and newer: a Theme, no script
+---------------------------------------
+Since Godot 4.8 a Theme can hold sounds, and the controls play them by themselves.
+The folder themes_godot_4_8 of the addon has one ready to use, soft.tres:
+
+1. Copy godot/addons/almios_ui_sounds into your project, as addons/almios_ui_sounds.
+2. Project Settings, General, GUI, Theme, Custom: choose soft.tres.
+
+That is all: do not add the autoload as well, or every button sounds twice.
+
+Buttons, check boxes, menus, tabs, lists, trees, sliders, text fields and foldable
+containers have their sound for the mouse, the keyboard and the gamepad. The buzzer of
+&quot;error&quot; answers a press on a disabled button or menu row, and a key a text field refuses:
+a letter past the maximum length, Backspace at the start of the line.
+
+A button that means something else: in the Inspector, Theme, Type Variation, write one of
+these names: ConfirmButton, CancelButton, BackButton, CloseButton, PurchaseButton,
+NotifyButton, SilentButton (no sound at all). From code:
+
+    $BuyButton.theme_type_variation = &quot;PurchaseButton&quot;
+
+Volume: a Theme has none of its own. Create an audio bus, name it in Project Settings,
+Audio, Buses, Gui Theme Bus, and set the level of that bus.
+
+Your project already has a theme? If it sits on a Control of your scenes, nothing changes:
+the sounds are still found in the project&#x27;s theme. If it is the project&#x27;s custom theme, add
+the sounds to it when the game starts, in any script that runs first:
+
+    ThemeDB.get_project_theme().merge_with(load(&quot;res://addons/almios_ui_sounds/themes_godot_4_8/soft.tres&quot;))
+
+merge_with replaces an item that both themes have, and the files here hold sounds and the
+seven button names above, nothing else: your colours, fonts and boxes stay.
+
+The autoload below still does three things a Theme cannot: a different sound for on and off
+(a Theme has one for both), ticks while the mouse drags a slider, and a minimum time
+between two hover sounds. It works on Godot 4.3 and newer, 4.8 included.
+Scroll bars and the titles of a MenuBar stay silent. Godot 4.7 and older ignore these files.
+
+Godot 4.3 and newer: the autoload
+---------------------------------
 Copy godot/addons/almios_ui_sounds into your project, then add
 res://addons/almios_ui_sounds/ui_sounds.gd as an autoload named UISounds
 (Project Settings, Globals). To try it first, open the godot/ folder as a project.
@@ -65,8 +104,8 @@ The full pack
 -------------
 UI Sound Effects has 312 sounds: the same 13 sounds in 6 styles (soft wood, retro 8-bit,
 glass, bubbles, magic, sci-fi), each in 4 variants to rotate, so a menu does not play the
-same sample every time. The autoload is the same: drop the other families next to this
-one and set UISounds.family = &quot;glass&quot;.
+same sample every time. Everything here works the same with it: on Godot 4.8 choose the
+theme of another style, with the autoload set UISounds.family = &quot;glass&quot;.
 https://dimensionalmios.itch.io/almios-ui-sounds
 
 Made by code
