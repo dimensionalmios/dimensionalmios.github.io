@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cartoon VFX Flipbooks Lite (free), by Dimension Almios | Dimension Almios docs</title><meta name="description" content="6 free cartoon effects as sprite sheets, for any engine: a dark outline, flat tones, and pieces that shrink to nothing instead of fading out."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-vfx-flipbooks-lite/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Cartoon VFX Flipbooks Lite (free), by Dimension Almios | Dimension Almios docs"><meta property="og:description" content="6 free cartoon effects as sprite sheets, for any engine: a dark outline, flat tones, and pieces that shrink to nothing instead of fading out."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-vfx-flipbooks-lite.jpg" width="630" height="500" alt="Cover of Cartoon VFX Flipbooks Lite (free), by Dimension Almios"><div><span class="tag free">Free</span><h1>Cartoon VFX Flipbooks Lite (free), by Dimension Almios</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-vfx-flipbooks-lite">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><p class="also">Guides: <a href="https://dimensionalmios.com/guides/gamemaker-import-sprite-sheet-effect/">How to import a sprite sheet effect in GameMaker</a>, <a href="https://dimensionalmios.com/guides/godot-4-use-a-gif/">How to use a GIF in Godot 4</a>, <a href="https://dimensionalmios.com/guides/javascript-canvas-sprite-sheet-animation/">How to play a sprite sheet animation in JavaScript (canvas)</a>, <a href="https://dimensionalmios.com/guides/rpg-maker-mz-sprite-sheet-animation/">How to use a sprite sheet animation in RPG Maker MZ</a>, <a href="https://dimensionalmios.com/guides/unity-play-sprite-sheet-effect/">How to play a sprite sheet effect (flipbook) in Unity</a>.</p><hr><pre class="readme">6 free cartoon effects as sprite sheets, for any engine: a dark outline, flat tones, and
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cartoon VFX Flipbooks Lite: Free VFX, 6 Sprite Sheet Effects for Any Engine | Docs</title><meta name="description" content="6 free cartoon effects as sprite sheets, for any engine: a dark outline, flat tones, and pieces that shrink to nothing instead of fading out."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-vfx-flipbooks-lite/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Cartoon VFX Flipbooks Lite: Free VFX, 6 Sprite Sheet Effects for Any Engine | Docs"><meta property="og:description" content="6 free cartoon effects as sprite sheets, for any engine: a dark outline, flat tones, and pieces that shrink to nothing instead of fading out."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-vfx-flipbooks-lite.jpg" width="630" height="500" alt="Cover of Cartoon VFX Flipbooks Lite (free), by Dimension Almios"><div><span class="tag free">Free</span><h1>Cartoon VFX Flipbooks Lite (free), by Dimension Almios</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-vfx-flipbooks-lite">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><p class="also">Guides: <a href="https://dimensionalmios.com/guides/gamemaker-import-sprite-sheet-effect/">How to import a sprite sheet effect in GameMaker</a>, <a href="https://dimensionalmios.com/guides/godot-4-use-a-gif/">How to use a GIF in Godot 4</a>, <a href="https://dimensionalmios.com/guides/javascript-canvas-sprite-sheet-animation/">How to play a sprite sheet animation in JavaScript (canvas)</a>, <a href="https://dimensionalmios.com/guides/rpg-maker-mz-sprite-sheet-animation/">How to use a sprite sheet animation in RPG Maker MZ</a>, <a href="https://dimensionalmios.com/guides/unity-play-sprite-sheet-effect/">How to play a sprite sheet effect (flipbook) in Unity</a>.</p><hr><pre class="readme">6 free cartoon effects as sprite sheets, for any engine: a dark outline, flat tones, and
 pieces that shrink to nothing instead of fading out.
 
 sheets/      one PNG per effect and colour: 36 frames in a 6 x 6 grid, 256 px a frame
@@ -10,23 +10,42 @@ pixel/       the 21 sheets again in pixel art: 64 px a frame, 9 colours at most 
              edges, no half transparent pixel. Same names, grid and speed. Show them at a whole
              scale (2, 3, 4) with nearest filtering: in Godot, Texture Filter Nearest on the
              node; in Unity, Filter Mode Point and Compression None.
+motion/      for slow motion: one motion sheet per effect, which serves all its colours. Same
+             6 x 6 grid, 128 px a frame. It says where each pixel goes between a frame and the
+             next one, so a shader can draw the moments in between (see Slow motion below).
 rpgmaker/    the same sheets in the animation layout of RPG Maker MV and MZ (cells of 192 x 192 px,
              5 per row, 18 cells per effect) with 21 ready database animations. Open
              merge_animations.html in your browser (offline), give it your project&#x27;s
              data/Animations.json and Animations_almios.json, save the file it returns over
              yours (keep a copy first), then copy the PNG sheets into img/animations (in MZ,
-             create that folder). Keep the blend on Normal. The engine plays an animation
+             create that folder). Keep the blend on Normal. shockwave and sparkle_loop are placed
+             on the feet of the target, the others on its middle. The engine plays an animation
              once: the ready loops play twice (2.4 s). Played in the official RPG Maker MV
              core scripts (1.6.1); MZ plays them with its MV player (read in
              its core scripts); not opened in the editor itself.
+defold/      a Defold project with the 21 sheets. To look at them, open defold/game.project in
+             Defold and build it. In your own project, copy the folder defold/almios_vfx/ to
+             its root, then use its .go files in a collection or a factory: a loop plays until
+             you delete it, a one shot deletes itself when it ends.
+             Built and played with Defold 1.14.2, in a browser.
+phaser/      almios_vfx.js, a module that loads the sheets and plays them in Phaser 3 and 4:
+             playVfx(this, x, y, &#x27;hit_spark_fire&#x27;) (what to call before it: the first lines of the
+             file). example.html shows it; run `python3 -m http.server` in the folder of the pack,
+             then open http://localhost:8000/phaser/example.html (it needs the internet: Phaser
+             comes from a CDN). Played in Phaser 3.90 and 4.3.
 previews/    one GIF per effect, to look at it without an engine.
              To play any sheet in your browser and copy the code that plays it in your
              engine: https://dimensionalmios.github.io/flipbook-player/
 godot/       flipbook_sprite.gd, a Sprite2D script that plays a sheet, and gallery/gallery.tscn,
              a scene that plays the 6 effects (1 to 4: colour). Godot 4.3 and newer.
+             smooth_flipbook_sprite.gd plays a sheet with its motion sheet, at any speed;
+             slow_motion/slow_motion.tscn shows both ways side by side.
+             To run the two scenes, copy godot/, flipbooks.json, sheets/ and motion/
+             together into one folder of your project.
              With two of our flipbook packs in one Godot project, keep the godot/ folder of
              one of them only: flipbook_sprite.gd is the same file in all of them, and two
-             copies stop Godot with a class_name error.
+             copies stop Godot with a class_name error. The same goes for
+             smooth_flipbook_sprite.gd: keep a godot/ folder that has it.
 flipbooks.json   the list of every sheet: grid, frame size, loop or one shot, speed.
 
 5 effects come in four colours (fire, ice, magic, toxic); smoke_puff comes in its own colour.
@@ -49,14 +68,42 @@ Any other engine: a 6 x 6 grid, read row by row from the top left.
 
 Blend with normal alpha.
 
+Slow motion
+-----------
+24 frames a second look right at full speed. In a hit stop or a replay, each frame stays on
+screen for a long time and the effect jumps from one to the next. The motion sheets fill the
+gaps: the pixels of both frames move towards each other, then blend. What changes without
+moving, like a flash, still shows a soft fade.
+
+Godot 4: a Sprite2D with godot/smooth_flipbook_sprite.gd on it. Texture: a sheet of sheets/,
+         Motion: the sheet of the same effect in motion/, Hframes 6, Vframes 6, Loop on for the
+         *_loop sheets. Then set `speed`: 1 is full speed, 0.1 ten times slower. With
+         godot/smooth_flipbook.gdshader alone, with the same Hframes and Vframes on the sprite:
+         set its `grid` to 6 x 6, `motion`, and `loop` for a loop, set `frame` to 0,
+         then animate it (a tween refuses a parameter that was never set).
+Any other engine, in a shader: read the motion sheet as plain data (in Unity, sRGB off). For a
+         moment t (0 to 1) between frames k and k + 1, with m the colour of motion frame k:
+             move = (m.rg * 255 - 128) / 127 * 0.125        (in frames: 1 is 256 px)
+             a = frame k read at (uv - move * t),  b = frame k + 1 read at (uv + move * (1 - t))
+             colour = mix(a, b, t), on colours multiplied by their alpha; then divide the result
+             by its alpha, or blend it as premultiplied
+         Red is a move to the right, green a move down, with uv from the top left of the frame.
+         In Unity uv starts at the bottom left: use -move.y there.
+Unity VFX Graph has this blend ready: UV Mode Flipbook Motion Blend, Motion Vector Map = the motion
+         sheet with its green inverted (import settings, Swizzle), Motion Vector Scale 0.125. Read in
+         Unity&#x27;s documentation and source; not tried by us in Unity itself.
+Your own sheets: the free Flipbook Player makes the motion sheet of any sprite sheet in your
+         browser: https://dimensionalmios.github.io/flipbook-player/
+
 The full pack
 -------------
-Cartoon VFX Flipbooks, the paid pack, has 30 effects (these 6 and 24 more), every sheet
-also at 512 px a frame, a greyscale sheet per effect that you colour with your own gradient,
-the sheets in the RPG Maker MV and MZ animation layout with ready database animations,
-every sheet as a transparent WebM video for OBS, Foundry VTT and video editors, and every
-256 px frame as a separate PNG file too, like here. The picture full_pack_30_effects.png,
-next to this file, shows all 30 effects.
+Cartoon VFX Flipbooks, the paid pack, has 42 effects: these 6, 24 more of the same kind,
+6 sword slashes and 6 magic circles that draw themselves. Every effect has a greyscale sheet
+that you colour with your own gradient, comes at 512 px a frame, and in the RPG Maker MV and
+MZ animation layout with ready database animations. The 30 of the same kind as here also come
+as transparent WebM videos for OBS, Foundry VTT and video editors, and with every 256 px
+frame as a separate PNG file, like here. The picture full_pack_42_effects.png, next to this
+file, shows all 42 effects.
 https://dimensionalmios.itch.io/almios-vfx-flipbooks
 
 Two more volumes

@@ -53,9 +53,13 @@ Each sound takes one of its 4 variants, never the same twice in a row.
 
 A button that means something else: in the Inspector, Theme, Type Variation, write one of
 these names: ConfirmButton, CancelButton, BackButton, CloseButton, PurchaseButton,
-NotifyButton, SilentButton (no sound at all). From code:
+NotifyButton, SilentButton (no sound at all). They are for Button nodes: a CheckBox or another
+control would take the look of a Button with them. From code:
 
     $BuyButton.theme_type_variation = &quot;PurchaseButton&quot;
+
+A project opened without its .godot folder (a fresh clone) prints errors about these sounds
+once, while Godot imports them. The next opening is clean.
 
 Volume: a Theme has none of its own. Create an audio bus, name it in Project Settings,
 Audio, Buses, Gui Theme Bus, and set the level of that bus.
@@ -106,10 +110,12 @@ pitch on each press). It keeps playing while the game is paused.
 Export: the sounds are loaded by path, no scene refers to them. With the export mode
 &quot;Export all resources&quot; (the default) nothing is needed. A mode that keeps only what your
 scenes use leaves them out: choose &quot;Export selected resources&quot; and tick the folder
-addons/almios_ui_sounds/sounds as well.
+addons/almios_ui_sounds/sounds as well. With a theme in place of the autoload, tick the
+.tres file you chose instead: it brings its own sounds.
 
 It reads the WAV files of its own sounds folder. To ship fewer files, delete the family
-folders you do not use from addons/almios_ui_sounds/sounds.
+folders you do not use from addons/almios_ui_sounds/sounds, and the .tres files of the
+same names from themes_godot_4_8.
 
 Other engines
 -------------

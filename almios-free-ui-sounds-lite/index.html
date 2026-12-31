@@ -39,9 +39,13 @@ a letter past the maximum length, Backspace at the start of the line.
 
 A button that means something else: in the Inspector, Theme, Type Variation, write one of
 these names: ConfirmButton, CancelButton, BackButton, CloseButton, PurchaseButton,
-NotifyButton, SilentButton (no sound at all). From code:
+NotifyButton, SilentButton (no sound at all). They are for Button nodes: a CheckBox or another
+control would take the look of a Button with them. From code:
 
     $BuyButton.theme_type_variation = &quot;PurchaseButton&quot;
+
+A project opened without its .godot folder (a fresh clone) prints errors about these sounds
+once, while Godot imports them. The next opening is clean.
 
 Volume: a Theme has none of its own. Create an audio bus, name it in Project Settings,
 Audio, Buses, Gui Theme Bus, and set the level of that bus.
@@ -93,7 +97,8 @@ and one variant (1), its defaults: leave them as they are.
 Export: the sounds are loaded by path, no scene refers to them. With the export mode
 &quot;Export all resources&quot; (the default) nothing is needed. A mode that keeps only what your
 scenes use leaves them out: choose &quot;Export selected resources&quot; and tick the folder
-addons/almios_ui_sounds/sounds as well.
+addons/almios_ui_sounds/sounds as well. With a theme in place of the autoload, tick the
+.tres file you chose instead: it brings its own sounds.
 
 Other engines
 -------------
@@ -113,5 +118,10 @@ Made by code
 Every file is synthesized by a program (oscillators, noise, filters, envelopes). Nothing is
 recorded, nothing comes from a sample library, nothing is made with an audio AI. Code written
 with the help of an AI assistant, reviewed and tested by hand.
+
+A rating helps
+--------------
+If this pack helped your game, a rating on its itch.io page helps other developers find it:
+https://dimensionalmios.itch.io/almios-free-ui-sounds-lite
 
 Licence: see LICENSE.txt.</pre></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
