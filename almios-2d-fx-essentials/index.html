@@ -16,11 +16,19 @@ and silhouette. No setup, no dependencies: assign a shader to any <code>Sprite2D
 </ol>
 <p>To animate a parameter from code:</p>
 <pre><code class="language-gdscript"># Example: a punchy hit flash when the player takes damage.
-var mat := $Sprite2D.material as ShaderMaterial
-mat.set_shader_parameter(&quot;pattern&quot;, 1.0)          # 1 = Punch (see hit_flash below)
-mat.set_shader_parameter(&quot;progress&quot;, 0.0)
-create_tween().tween_property(mat, &quot;shader_parameter/progress&quot;, 1.0, 0.25)
+var _flash: Tween
+
+func hurt() -&gt; void:
+    var mat := $Sprite2D.material as ShaderMaterial
+    if _flash:
+        _flash.kill()                                 # hit again before the last flash ended
+    mat.set_shader_parameter(&quot;pattern&quot;, 1.0)          # 1 = Punch (see hit_flash below)
+    mat.set_shader_parameter(&quot;progress&quot;, 0.0)
+    _flash = create_tween()
+    _flash.tween_property(mat, &quot;shader_parameter/progress&quot;, 1.0, 0.25)
 </code></pre>
+<p>Set a parameter once before you tween it, as above: Godot refuses to tween a shader parameter that
+was never set, in the Inspector or by code.</p>
 <p>A runnable showcase is in <code>demo/</code>: open it in Godot and press Play.</p>
 <p><strong>Several sprites with the same material</strong> (enemies made from one scene) flash and
 dissolve together: tick <strong>Resource &gt; Local To Scene</strong> on the material, or call
@@ -119,6 +127,8 @@ itself.</p>
   wind. https://dimensionalmios.itch.io/almios-rope-cloth-2d</p>
 <p>And more: Aura &amp; Ambient FX, Water &amp; Liquids FX, Retro Display FX, Magic Circle FX,
 Scene Transition FX, Lightning FX, Trails FX, Text FX, Surface Marks FX and Nature 2D.</p>
+<p>15 Dimension Almios packs for Godot 4 in one purchase, the Complete Collection:
+https://dimensionalmios.itch.io/almios-complete-collection</p>
 <p>Found a bug or have a request? Leave a comment on the itch.io page.</p>
 <h2 id="a-rating-helps">A rating helps</h2>
 <p>If this pack helped your game, a rating on its itch.io page helps other developers find it:

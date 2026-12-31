@@ -23,7 +23,11 @@ in two).</p>
 ])
 await $DialogueBox.conversation_finished
 </code></pre>
-<p>A line is a String, or a Dictionary with <code>text</code> and optional <code>name</code>, <code>portrait</code>, <code>flip</code>,
+<p>Hide the box in the Inspector: it shows itself at the first <code>play()</code>, and closes after the last line.
+In a game where <code>ui_accept</code> also makes the hero jump, give <code>advance_action</code> a key of its own. To start
+a talk with the same key, do it in <code>_unhandled_input</code> and only when <code>not $DialogueBox.is_playing()</code>:
+with <code>Input.is_action_just_pressed()</code> the press that closes the box starts the talk again.
+A line is a String, or a Dictionary with <code>text</code> and optional <code>name</code>, <code>portrait</code>, <code>flip</code>,
 <code>voice</code> and <code>speed</code>. Signals: <code>line_started</code>, <code>line_finished</code>, <code>text_event</code>,
 <code>conversation_finished</code>. Its text is a TextFXLabel you reach with <code>$DialogueBox.label</code>
 (entrance, voice, speed...). Settings: <code>advance_action</code>, <code>hide_when_finished</code>,
@@ -359,6 +363,9 @@ instanced several times.</p>
 <p>Godot 4.3 and later (tested on 4.3 and 4.7). Forward+, Mobile and Compatibility, desktop and web.</p>
 <h2 id="license">License</h2>
 <p>See LICENSE.txt. Made by Dimension Almios: https://dimensionalmios.itch.io</p>
+<h2 id="more-from-dimension-almios">More from Dimension Almios</h2>
+<p>15 Dimension Almios packs for Godot 4 in one purchase, the Complete Collection:
+https://dimensionalmios.itch.io/almios-complete-collection</p>
 <h2 id="a-rating-helps">A rating helps</h2>
 <p>If this pack helped your game, a rating on its itch.io page helps other developers find it:
 https://dimensionalmios.itch.io/almios-text-fx</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>

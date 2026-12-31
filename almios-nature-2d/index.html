@@ -36,7 +36,10 @@ node types.</p>
    it on its own. Add the player to the group <code>nature_pushers</code> so the grass bends
    around it, and to the group <code>nature_lit</code> so it gets the light of the time of day.
    Keep its <code>z_index</code> below the ground's <code>front_z_index</code> (10) so the tall front grass
-   is drawn in front of it.</li>
+   is drawn in front of it.
+   On a <code>CharacterBody2D</code>, set <strong>Floor &gt; Snap Length</strong> (<code>floor_snap_length</code>) to 12. With Godot's
+   default of 1 pixel the player leaves the ground on the way down a hill, and a jump that asks
+   <code>is_on_floor()</code> does not answer there.</li>
 </ol>
 <p>Open <code>demo/</code> and press Play: <code>game.tscn</code> is exactly this setup (walk, jump over the
 gaps, hold T to speed up time).</p>
@@ -201,4 +204,10 @@ change colours.</p>
 <hr />
 <h2 id="license">License</h2>
 <p>See <code>LICENSE.txt</code>. Use in unlimited personal and commercial games, modify freely.
-Do not resell or redistribute the kit itself. Origin of the content: <code>CREDITS.txt</code>.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
+Do not resell or redistribute the kit itself. Origin of the content: <code>CREDITS.txt</code>.</p>
+<h2 id="more-from-dimension-almios">More from Dimension Almios</h2>
+<p>15 Dimension Almios packs for Godot 4 in one purchase, the Complete Collection:
+https://dimensionalmios.itch.io/almios-complete-collection</p>
+<h2 id="a-rating-helps">A rating helps</h2>
+<p>If this pack helped your game, a rating on its itch.io page helps other developers find it:
+https://dimensionalmios.itch.io/almios-nature-2d</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
