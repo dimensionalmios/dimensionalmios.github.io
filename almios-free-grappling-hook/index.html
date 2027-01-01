@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Godot Grappling Hook 2D (free): Swing, Reel, Wrap Around Corners, Godot 4 | Docs</title><meta name="description" content="A grappling hook for any CharacterBody2D. Throw it at a point, it bites the first surface it meets, your character swings from it, and the rope bends around the corners..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-grappling-hook/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Godot Grappling Hook 2D (free): Swing, Reel, Wrap Around Corners, Godot 4 | Docs"><meta property="og:description" content="A grappling hook for any CharacterBody2D. Throw it at a point, it bites the first surface it meets, your character swings from it, and the rope bends around the corners..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-grappling-hook.jpg" width="630" height="500" alt="Cover of Grappling Hook 2D (free) - Godot 4"><div><span class="tag free">Free</span><h1>Grappling Hook 2D (free) - Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-grappling-hook">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><p class="also">Guide: <a href="https://dimensionalmios.com/guides/godot-4-grappling-hook-2d/">How to make a grappling hook in 2D in Godot 4</a>.</p><hr>
+<p>A grappling hook for any <code>CharacterBody2D</code>. Throw it at a point, it bites the first surface it meets,
+your character swings from it, and the rope bends around the corners it touches. One node, plain
+GDScript, two lines in your movement code.
+Made by Dimension Almios, MIT licence.</p>
+<h2 id="install">Install</h2>
+<p>Copy <code>addons/almios_grappling_hook</code> into your project. There is no plugin to enable:
+<code>GrapplingHook2D</code> appears in the Add Node dialog. To try it first, open this folder as a project
+in Godot 4.3 or later and press F5: click to throw the hook, Space to jump or let go, A and D to
+swing, W and S to reel in and out, R to start again.</p>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>Add a <code>GrapplingHook2D</code> node under your <code>CharacterBody2D</code>, at the hand that throws.</li>
+<li>Throw it, and pass your velocity through <code>swing()</code> just before <code>move_and_slide()</code>:</li>
+</ol>
+<pre><code class="language-gdscript">extends CharacterBody2D
+
+@onready var hook: GrapplingHook2D = $GrapplingHook2D
+
+func _unhandled_input(event: InputEvent) -&gt; void:
+    if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+        hook.fire(get_global_mouse_position())
+    if event.is_action_pressed(&amp;&quot;ui_accept&quot;):
+        hook.release()
+
+func _physics_process(delta: float) -&gt; void:
+    velocity += get_gravity() * delta
+    var direction := Input.get_axis(&amp;&quot;ui_left&quot;, &amp;&quot;ui_right&quot;)
+    if is_on_floor():
+        velocity.x = direction * 230.0                  # walking, as you do it
+    else:
+        velocity.x += direction * 420.0 * delta         # on the rope and in the air: push, never set
+    velocity = hook.swing(velocity, delta)
+    move_and_slide()
+</code></pre>
+<p><strong>If your script sets <code>velocity.x</code> in the air, change that line.</strong> The script Godot writes for a new
+<code>CharacterBody2D</code> does it in every frame, also when no key is held, and a character whose speed is set to
+zero sixty times a second creeps along instead of swinging. On the floor it can stay as it is. To keep your own
+air control when there is no rope, ask <code>hook.is_hooked()</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li>The hook flies at <code>throw_speed</code> and stops on the first collider of <code>collision_mask</code>. Out of
+  <code>reach</code> it comes back empty and <code>missed</code> is emitted.</li>
+<li>Once it holds, <code>swing()</code> keeps the character within the rope's length and leaves the rest of
+  the velocity alone: gravity turns into a swing by itself. The swing does not die out: let go at 69
+  degrees with nobody pushing, the character still swings 69 degrees two minutes later. For one that slows
+  down, take a little speed off while <code>hook.is_hooked()</code>: <code>velocity *= 1.0 - 0.3 * delta</code>.</li>
+<li>The rope bends around every corner it meets and straightens when the character comes back. A
+  bent rope keeps its length. Turn <code>wraps</code> off for a rope that goes straight through.</li>
+<li>The hook and every bend follow the body they hold: a moving platform carries the rope with it.
+  When the hook's surface is freed, when its tile is erased (on a <code>TileMapLayer</code>), or when its layer or its shapes are
+  turned off, the rope lets go and <code>released</code> is emitted. A crate that goes while the rope is bent
+  on it only takes its bend away.</li>
+<li>The rays never see the bodies the hook sits under: your character, whatever nodes are between
+  it and the hook. <code>add_exception(body)</code> adds one more, a shield or a weapon it carries.</li>
+<li><code>reel(pixels)</code> shortens the rope (a positive number) or lets it out (a negative one).</li>
+<li><code>look_for(target)</code> tells what a throw would bite, without throwing: use it for an aim mark.</li>
+</ul>
+<pre><code class="language-gdscript">extends CharacterBody2D
+
+@onready var hook: GrapplingHook2D = $GrapplingHook2D
+@onready var aim_mark: Node2D = $AimMark     # any sprite of yours
+
+func _physics_process(delta: float) -&gt; void:
+    hook.reel(Input.get_axis(&amp;&quot;ui_down&quot;, &amp;&quot;ui_up&quot;) * 200.0 * delta)
+    var found := hook.look_for(get_global_mouse_position())
+    aim_mark.visible = not found.is_empty()
+    if not found.is_empty():
+        aim_mark.global_position = found.position
+</code></pre>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reach</code></td>
+<td>longest throw, in pixels</td>
+</tr>
+<tr>
+<td><code>throw_speed</code></td>
+<td>speed of the hook in flight, in pixels per second</td>
+</tr>
+<tr>
+<td><code>collision_mask</code></td>
+<td>physics layers the hook bites and the rope bends around</td>
+</tr>
+<tr>
+<td><code>only_group</code></td>
+<td>when set, only colliders in this group can be hooked; other surfaces stop the hook</td>
+</tr>
+<tr>
+<td><code>shortest</code></td>
+<td>the rope never gets shorter than this</td>
+</tr>
+<tr>
+<td><code>wraps</code></td>
+<td>bend around corners</td>
+</tr>
+<tr>
+<td><code>stiffness</code></td>
+<td>pull felt when the rope goes tight: 1 stops at the rope's end, lower values stretch a little</td>
+</tr>
+<tr>
+<td><code>width</code>, <code>color</code>, <code>shade</code>, <code>metal</code></td>
+<td>the look of the rope and of the hook</td>
+</tr>
+<tr>
+<td><code>hook_size</code></td>
+<td>size of the hook, over the one that fits the rope's width. The hook is about 3.9 x <code>width</code> x <code>hook_size</code> long: with a big one, raise <code>shortest</code> above that</td>
+</tr>
+<tr>
+<td><code>spark</code></td>
+<td>colour of the short spark where the hook bites; black for none</td>
+</tr>
+<tr>
+<td><code>crack</code></td>
+<td>the small holes drawn where the points of the hook have bitten, while it holds</td>
+</tr>
+<tr>
+<td><code>wobble</code></td>
+<td>height of the rope's waves while the hook flies, in pixels, 0 to 30 (a short rope gets less: a wave is never taller than about an eighth of its length)</td>
+</tr>
+<tr>
+<td><code>return_time</code></td>
+<td>seconds the hook takes to come back to the hand after a miss or when you let go, 0.16 by default; only drawn, you can throw again at once. 0: it disappears on the spot</td>
+</tr>
+<tr>
+<td><code>pixel</code></td>
+<td>for pixel art games: no smoothing, and the rope's points sit on whole pixels</td>
+</tr>
+<tr>
+<td><code>draw_rope</code></td>
+<td>turn it off to draw your own rope from <code>get_rope_points()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Methods: <code>fire(target)</code>, <code>release()</code>, <code>reel(pixels)</code>, <code>swing(velocity, delta)</code>,
+<code>look_for(target)</code>, <code>add_exception(body)</code>, <code>hide_return()</code> (the hook on its way back is dropped at once), <code>is_hooked()</code>, <code>is_flying()</code>, <code>get_hook_position()</code>,
+<code>get_rope_points()</code>.</p>
+<p>Signals: <code>hooked(point, collider)</code>, <code>missed</code> (nothing in reach, or a surface that cannot be
+hooked), <code>released</code> (the rope let go, or <code>release()</code> cut a throw short).</p>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>Call <code>fire()</code> once per press, not every frame: each call starts a new throw.</li>
+<li>Before you teleport the character, to a checkpoint for example, call <code>hook.release()</code> then
+  <code>hook.hide_return()</code>: a rope that still holds would pull it back at thousands of pixels a second.</li>
+<li><code>wraps</code> turned off while the rope is bent keeps the bends it has; the next throw goes straight.</li>
+<li>The node draws at its own <code>z_index</code>. Put it under the character's sprite in the tree, or give
+  it a lower <code>z_index</code>, to draw the rope behind the hand.</li>
+<li>The hook bites anything on <code>collision_mask</code>. Keep the things the rope should pass through,
+  such as one-way platforms, on a layer outside the mask.</li>
+<li>The rope keeps the length it had when the hook bit. <code>reel()</code> never moves it the wrong way: a
+  rope longer than <code>reach</code> or shorter than <code>shortest</code> stays as it is until you reel towards
+  the limit.</li>
+<li>With physics interpolation on (Project Settings, Physics, Common), the node draws the rope
+  from where the engine shows the hand between two physics ticks, and the hook on its surface
+  as the engine shows it, a moving platform included. A hero who flips with <code>scale.x = -1</code>, a
+  hand set to Off under a body that interpolates, a pause, and <code>reset_physics_interpolation()</code>
+  on the hero after a teleport are handled. When a surface the hook holds teleports (a lift
+  that loops), call <code>reset_physics_interpolation()</code> on it, then on the hook.
+  <code>get_rope_points()</code> still returns the physics positions.</li>
+</ul>
+<h2 id="compatibility">Compatibility</h2>
+<p>Godot 4.3 and later, every renderer, and Web exports. The hook asks the physics for rays only: it
+works with tile maps, static bodies, moving platforms and rigid bodies alike.</p>
+<h2 id="the-full-pack">The full pack</h2>
+<p>The rope of this hook is a taut line that bends at corners: it does not hang, sway or get cut.
+Rope and Cloth 2D is the simulation, and a grappling hook can be made of its ropes: one with weight
+from the hit point to the player, that hangs slack, pulls only when it is taut, reels in and can
+stretch like a bungee. The same pack has ropes you can cut, bridges your character walks on, chains,
+capes and flags, cloth that folds and tears, and ropes that hold a physics body or lie on each other.
+https://dimensionalmios.itch.io/almios-rope-cloth-2d</p>
+<p>It is one of the 15 Godot packs of the Almios Complete Collection:
+https://dimensionalmios.itch.io/almios-complete-collection</p>
+<h2 id="a-rating-helps">A rating helps</h2>
+<p>If this hook helped your game, a rating on its itch.io page helps other developers find it:
+https://dimensionalmios.itch.io/almios-free-grappling-hook</p>
+<h2 id="licence">Licence</h2>
+<p>MIT, see <code>LICENSE.txt</code>. Use it in anything, commercial games included.</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
