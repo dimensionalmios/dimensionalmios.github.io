@@ -52,6 +52,7 @@
 - [Flipbook motion vector generator: free, online, from any sprite sheet](https://dimensionalmios.github.io/motion-vector-generator/): Drop a sprite sheet and get its motion vector texture as a PNG, for smooth slow motion in Godot, in Unity's VFX Graph or in a shader of your own. See the result before you save it, or get a sheet with 2 to 4 times as many frames. Free, nothing to install, your files stay on your device.
 - [Sprite sheet to RPG Maker MV and MZ animation converter, free online](https://dimensionalmios.github.io/rpg-maker-animation-converter/): Turn any sprite sheet, GIF or set of frames into a battle animation for RPG Maker MV and MZ: the sheet in cells of 192 px, 5 per row, at the right speed, and the entry added to your own Animations.json. Free, nothing to install, your files stay on your device.
 - [UI Sound Effects: listen to the 6 styles in your browser](https://dimensionalmios.github.io/ui-sounds/): A small game menu that plays 54 of the 312 synthesized UI sounds of the pack: click, hover, confirm, cancel, error, purchase and toggles in 6 styles (soft wood, retro 8-bit, glass, bubbles, magic, sci-fi). WAV and OGG for any engine, with a Godot 4 autoload.
+- [Phaser 4 fight: a small game made of free sprite sheet effects](https://dimensionalmios.github.io/phaser-fight/): A knight, a golem, and every slash, spark, smoke puff and coin is a free sprite sheet. Playable in the browser, with its source: two short files.
 
 ## Guides
 
@@ -89,6 +90,7 @@
 - [How to use a GIF in Godot 4](https://dimensionalmios.com/guides/godot-4-use-a-gif/): Godot 4 does not import GIF files: a GIF copied into the project does not become a texture.
 - [Godot 4.8 web export: "Static function get_rendering_device() not found in base GDScriptNativeClass"](https://dimensionalmios.com/guides/godot-4-web-export-get-rendering-device/): In Godot 4.8 the web build no longer contains RenderingDevice.
 - [How to play a sprite sheet animation in JavaScript (canvas)](https://dimensionalmios.com/guides/javascript-canvas-sprite-sheet-animation/): Load the sheet as an image, work out which frame to show from the time, and draw only that cell with the long form of drawImage(). No library needed.
+- [How to play sprite sheet effects in Phaser 4 (and Phaser 3)](https://dimensionalmios.com/guides/phaser-sprite-sheet-effects/): Load the sheet with load.spritesheet(), make one animation from its frames, then add a sprite each time something is hit and destroy it on animationcomplete.
 - [How to use a sprite sheet animation in RPG Maker MZ](https://dimensionalmios.com/guides/rpg-maker-mz-sprite-sheet-animation/): RPG Maker MZ plays Effekseer particle files by default, but since version 1.4.0 its editor can also make animations from drawn frames, in the format of RPG Maker MV.
 - [How to play a sprite sheet effect (flipbook) in Unity](https://dimensionalmios.com/guides/unity-play-sprite-sheet-effect/): There are three ways to play an explosion or a spell drawn as a grid of frames: a Particle System with the Texture Sheet Animation module (no code, best for effects), an...
 

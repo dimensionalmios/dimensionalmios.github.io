@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phaser 4 fight: a small game made of free sprite sheet effects</title>
+<meta name="description" content="A knight, a golem, and every slash, spark, smoke puff and coin is a free sprite sheet. Playable in the browser, with its source: two short files.">
+<link rel="canonical" href="https://dimensionalmios.github.io/phaser-fight/">
+<meta name="description" content="A small playable fight in Phaser 4: slashes, sparks, smoke, coins, all from free sprite sheets. The source is two short files.">
+<style>
+html,body{margin:0;height:100%;background:#1a1430;overflow:hidden}
+body{display:flex;flex-direction:column}
+#game{flex:1;min-height:0}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:center;padding:9px 14px;background:#120d24;font:600 15px/1.5 "Open Sans","Segoe UI",system-ui,sans-serif;color:#b9aed6}
+nav a{color:#ffd98a;text-decoration:none}nav a:hover,nav a:focus{text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<nav><span>Every effect is a free sprite sheet:</span>
+<a href="https://dimensionalmios.itch.io/almios-free-slash-flipbooks" target="_blank" rel="noopener">slashes</a>
+<a href="https://dimensionalmios.itch.io/almios-free-vfx-flipbooks-lite" target="_blank" rel="noopener">sparks, smoke, shockwave</a>
+<a href="https://dimensionalmios.itch.io/almios-free-reward-flipbooks-lite" target="_blank" rel="noopener">coins, star burst</a>
+<a href="https://dimensionalmios.com/guides/phaser-sprite-sheet-effects/">How it is made</a>
+<span>Source: <a href="effects.js">effects.js</a>, <a href="fight.js">fight.js</a></span></nav>
+<script src="phaser.min.js"></script>
+<script type="module" src="fight.js"></script>
+</body>
+</html>
