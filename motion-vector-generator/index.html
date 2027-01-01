@@ -1747,21 +1747,22 @@ function cellPixels(index, w, h) {
   x.drawImage(S.sheet, cellX(index), cellY(index), cellW(), cellH(), 0, 0, w, h);
   return x.getImageData(0, 0, w, h).data;
 }
+// one point of a frame, between its pixels: the colours times alpha, then alpha
+function readAt(d, w, h, x, y, o) {
+  x = x < 0 ? 0 : x > w - 1 ? w - 1 : x; y = y < 0 ? 0 : y > h - 1 ? h - 1 : y;
+  var X = x | 0, Y = y | 0, fx = x - X, fy = y - Y, p = (Y * w + X) * 4, r = X < w - 1 ? 4 : 0, q = Y < h - 1 ? w * 4 : 0;
+  var k0 = (1 - fx) * (1 - fy) * d[p + 3], k1 = fx * (1 - fy) * d[p + r + 3], k2 = (1 - fx) * fy * d[p + q + 3], k3 = fx * fy * d[p + q + r + 3];
+  o[3] = k0 + k1 + k2 + k3;
+  for (var j = 0; j < 3; j++) o[j] = d[p + j] * k0 + d[p + r + j] * k1 + d[p + q + j] * k2 + d[p + q + r + j] * k3;
+}
 // the picture at t (0 to 1) between two frames: both move along the motion, then blend, on colours times alpha
 function between(a, b, m, w, h, t, out) {
   var U = m.u, V = m.v, mw = m.w, mh = m.h, i = 0, s = 1 - t, c;
   var A = [0, 0, 0, 0], B = [0, 0, 0, 0];
-  function read(d, x, y, o) {
-    x = x < 0 ? 0 : x > w - 1 ? w - 1 : x; y = y < 0 ? 0 : y > h - 1 ? h - 1 : y;
-    var X = x | 0, Y = y | 0, fx = x - X, fy = y - Y, p = (Y * w + X) * 4, r = X < w - 1 ? 4 : 0, q = Y < h - 1 ? w * 4 : 0;
-    var k0 = (1 - fx) * (1 - fy) * d[p + 3], k1 = fx * (1 - fy) * d[p + r + 3], k2 = (1 - fx) * fy * d[p + q + 3], k3 = fx * fy * d[p + q + r + 3];
-    o[3] = k0 + k1 + k2 + k3;
-    for (var j = 0; j < 3; j++) o[j] = d[p + j] * k0 + d[p + r + j] * k1 + d[p + q + j] * k2 + d[p + q + r + j] * k3;
-  }
   for (var y = 0; y < h; y++) for (var x = 0; x < w; x++, i += 4) {
     var mx = (x + 0.5) * mw / w - 0.5, my = (y + 0.5) * mh / h - 0.5;
     var dx = Motion.sample(U, mw, mh, mx, my) * w, dy = Motion.sample(V, mw, mh, mx, my) * h;
-    read(a, x - dx * t, y - dy * t, A); read(b, x + dx * s, y + dy * s, B);
+    readAt(a, w, h, x - dx * t, y - dy * t, A); readAt(b, w, h, x + dx * s, y + dy * s, B);
     var al = A[3] * s + B[3] * t;
     out[i + 3] = al;
     for (c = 0; c < 3; c++) out[i + c] = al > 0 ? (A[c] * s + B[c] * t) / al : 0;
@@ -1789,8 +1790,7 @@ function makeMotion(done) {
     return Motion.empty(px[a]) || Motion.empty(px[b]) ? null : Motion.pair(look(q, a), look(q, b), Object.assign({}, Motion.options, { trust: Motion.READS[q].trust }));
   }
   function test(j, moves) {      // frame j made from its two neighbours with each of the moves, against the real one
-    var w = Math.min(cw, 128), h = Math.max(1, Math.round(ch * w / cw)), a = cellPixels(S.first + j - 1, w, h), b = cellPixels(S.first + j + 1, w, h), r = cellPixels(S.first + j, w, h);
-    return moves.map(function (m) { return far(between(a, b, parts(m), w, h, 0.5, new Float32Array(a.length)), r); });
+    return moves.map(function (m) { return missing(px[j - 1], px[j + 1], px[j], parts(m), cw, ch); });
   }
   function parts(m) {      // what the PNG holds, read back
     var u = new Float32Array(mw * mh), v = new Float32Array(mw * mh);
@@ -1832,10 +1832,18 @@ function makeMotion(done) {
   var run = ++moRun;
   moBusy = true; moSync(); setTimeout(some, 0);
 }
-function far(x, r) {       // mean difference on colours times alpha
-  var s = 0;
-  for (var i = 0; i < r.length; i += 4) { s += Math.abs(x[i + 3] - r[i + 3]); for (var c = 0; c < 3; c++) s += Math.abs(x[i + c] * x[i + 3] - r[i + c] * r[i + 3]) / 255; }
-  return s / r.length;
+// how far the frame r is from the one made of its two neighbours a and b with the move m, on colours times alpha, at
+// the size of the sheet: a smaller copy is softer, and a plain fade then looks better than it is. One point in 2 or more.
+function missing(a, b, r, m, w, h) {
+  var st = Math.max(1, Math.ceil(Math.max(w, h) / 128)), s = 0, n = 0, A = [0, 0, 0, 0], B = [0, 0, 0, 0];
+  for (var y = st >> 1; y < h; y += st) for (var x = st >> 1; x < w; x += st, n++) {
+    var mx = (x + 0.5) * m.w / w - 0.5, my = (y + 0.5) * m.h / h - 0.5, p = (y * w + x) * 4, t = r[p + 3];
+    var dx = Motion.sample(m.u, m.w, m.h, mx, my) * w / 2, dy = Motion.sample(m.v, m.w, m.h, mx, my) * h / 2;
+    readAt(a, w, h, x - dx, y - dy, A); readAt(b, w, h, x + dx, y + dy, B);
+    s += Math.abs((A[3] + B[3]) / 2 - t);
+    for (var c = 0; c < 3; c++) s += Math.abs((A[c] + B[c]) / 2 - r[p + c] * t) / 255;
+  }
+  return s / (n * 4);
 }
 function moFail(e) {
   $("mostatus").textContent = e && e.name === "SecurityError" ? "The browser blocks this on the built-in examples when the page is opened from disk. Drop the PNG file on the preview instead." : "This sheet could not be read: " + (e && e.message ? e.message : e);
