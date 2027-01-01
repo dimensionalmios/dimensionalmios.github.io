@@ -6,12 +6,13 @@ status effects go straight on
 your character's <code>Sprite2D</code> (or <code>TextureRect</code>, <code>AnimatedSprite2D</code>): they keep the
 sprite's own light and shade and add their effect on top and around it. Tween one
 <code>amount</code> value to apply or remove a status.</p>
-<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3 and 4.7 (Godot 4.3 and newer, Forward+, Mobile and
+<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3, 4.7 and 4.8 (Godot 4.3 and newer, Forward+, Mobile and
 Compatibility renderers).</p>
 <hr />
 <h2 id="install">Install</h2>
 <ol>
-<li>Copy the <code>shaders/</code> folder into your Godot project.</li>
+<li>Copy the <code>shaders/</code> folder into your Godot project. It already has one? Put ours in a folder of its own
+   (<code>res://fx/elemental/shaders/</code>): the shaders work from any place, only the paths in your code change.</li>
 <li>Status effects: give the sprite a <code>ShaderMaterial</code> with the shader. In an enemy scene
    used many times, tick the material's <strong>Resource &gt; Local To Scene</strong> (or call
    <code>material = material.duplicate()</code> in <code>_ready()</code>), so burning one goblin does not burn
@@ -46,7 +47,7 @@ cure), <strong>right click</strong> for a shockwave. <code>demo/arena.gd</code> 
 <tr>
 <td><code>electric</code></td>
 <td>Arcs crawl around the silhouette and jump, a charged glow surrounds it, the rim burns and the sprite flashes</td>
-<td><code>amount</code>, <code>elec_color</code>, <code>width</code>, <code>speed</code>, <code>arcs</code>, <code>glow</code>, <code>flashes</code></td>
+<td><code>amount</code>, <code>elec_color</code>, <code>width</code>, <code>speed</code>, <code>arcs</code>, <code>glow</code>, <code>flashes</code>; with the smooth outline also <code>crackle</code></td>
 </tr>
 <tr>
 <td><code>poison</code></td>
@@ -108,7 +109,8 @@ The sprite does not move, <code>frame</code> keeps its numbers (an AnimationPlay
 keeps working; animate <code>frame</code>, not <code>frame_coords</code>, as the frames are laid in one row so
 the effects that rise with the height fit each frame). It costs a few milliseconds the
 first time; every other sprite using the same sheet shares the padded texture
-(<code>ElementalSheet.clear_cache()</code> frees them), and a sprite already padded is left alone.
+(<code>ElementalSheet.clear_cache()</code> frees them), and a sprite already padded is left alone
+(<code>pad_frames</code> on frames it already padded adds the room a second time: call it once).
 A pooled sprite that gets another sheet: set its <code>texture</code>, then its <code>hframes</code> and <code>vframes</code>
 (the first pad laid the frames in one row and changed them), then call <code>pad_sprite</code> again.
 If the sprite is not centred, also give it its own <code>offset</code> again at that moment (or leave it
@@ -130,31 +132,77 @@ every frame (they are placed on the texture, and each frame is another part of i
 default, so a sprite with its own texture draws as before. It follows <code>flip_h</code> and
 <code>flip_v</code> on a centered sprite. An AnimatedSprite2D whose frames went through <code>pad_frames</code>
 does not need it (each frame is its own texture); frames cut from one sheet without it do.</p>
+<h3 id="a-smooth-outline-burn-curse-electric-frost-holy-poison">A smooth outline (burn, curse, electric, frost, holy, poison)</h3>
+<p>By default these six search the outline of the sprite in its texture, so on pixel art the
+flames copy its stairs. One call, after the material is on, draws them from a smooth
+distance field of the sprite instead: clean curves, flames that end in points, crystals of
+ice that stand on the outline, sharp thin sparks, a halo without crumbs. Copy <code>addons/almios_elemental/</code> too, then:</p>
+<pre><code class="language-gdscript">$Sprite2D.material = ShaderMaterial.new()
+$Sprite2D.material.shader = load(&quot;res://shaders/burn.gdshader&quot;)
+ElementalOutline.apply($Sprite2D)
+</code></pre>
+<p>The field is baked once per texture (about 0.1 s for a 640 px sprite), then shared by every
+sprite that shows it. Bake it while your level loads with <code>ElementalOutline.field_for(texture)</code>,
+or <code>ElementalOutline.bake_async(texture, func(_field): pass)</code> on a thread, and the first hit
+costs nothing (a Web export without threads has none: bake behind your loading screen). Pad a sheet first (<code>ElementalSheet.pad_sprite</code>), then call <code>apply</code>. Call it
+again when you give the sprite another texture or another material; a material that several
+sprites share needs them to show the same texture. An AnimatedSprite2D whose frames are
+separate textures (<code>pad_frames</code> makes them so) needs it at each new frame; bake its frames at load:</p>
+<pre><code class="language-gdscript">var smooth := func(): if $Anim.material: ElementalOutline.apply($Anim)
+$Anim.frame_changed.connect(smooth)
+$Anim.animation_changed.connect(smooth)
+</code></pre>
+<p>Your settings keep their meaning. Electric gets
+one more, <code>crackle</code>: 0 is a few long arcs that run along the outline, 1 a fine crackle of short
+broken sparks, 0.7 (the default) mostly the crackle with a few arcs. The stairs of
+pixel art saved larger than it was drawn are found and melted by themselves; on a padded sheet
+give the size of a drawn pixel, <code>ElementalOutline.apply($Sprite2D, 3.0)</code> (and
+<code>ElementalOutline.field_for(texture, 160.0, 3.0)</code> to bake that one early). One field has at most
+65,536 points: on an atlas of 2048 x 2048 it is coarse, so give the character its own texture.
+Without the call, or with <code>use_field</code> off, nothing changes.</p>
 <h3 id="applying-a-status-from-code">Applying a status from code</h3>
-<pre><code class="language-gdscript">func apply_status(sprite: Sprite2D, shader_path: String) -&gt; void:
-    var mat := ShaderMaterial.new()
-    mat.shader = load(shader_path)
-    mat.set_shader_parameter(&quot;amount&quot;, 0.0)
-    sprite.material = mat
-    var tw := create_tween()
-    tw.tween_method(func(v): mat.set_shader_parameter(&quot;amount&quot;, v), 0.0, 1.0, 0.6)
+<pre><code class="language-gdscript"># a Sprite2D or an AnimatedSprite2D
+func apply_status(sprite: CanvasItem, shader_path: String) -&gt; void:
+    var mat := sprite.material as ShaderMaterial
+    var from := 0.0
+    if mat != null and mat.get_meta(&quot;status&quot;, &quot;&quot;) == shader_path:
+        if not mat.has_meta(&quot;curing&quot;):
+            return   # this status is on already (a second hit, or a call in every frame)
+        (mat.get_meta(&quot;tween&quot;) as Tween).kill()   # hit again while it fades: up again from there
+        mat.remove_meta(&quot;curing&quot;)
+        from = mat.get_shader_parameter(&quot;amount&quot;)
+    else:
+        mat = ShaderMaterial.new()
+        mat.shader = load(shader_path)
+        mat.set_shader_parameter(&quot;amount&quot;, 0.0)
+        mat.set_meta(&quot;status&quot;, shader_path)
+        sprite.material = mat
+    var tw := sprite.create_tween()   # the sprite's own: it ends when the sprite is freed
+    tw.tween_method(func(v): mat.set_shader_parameter(&quot;amount&quot;, v), from, 1.0, maxf(0.6 * (1.0 - from), 0.05))
     mat.set_meta(&quot;tween&quot;, tw)   # so a cure can stop it
 
-func cure(sprite: Sprite2D) -&gt; void:
+# for a sprite that has a status: it fades and removes the material it finds there
+func cure(sprite: CanvasItem) -&gt; void:
     var mat := sprite.material as ShaderMaterial
-    if mat == null:
-        return   # nothing to cure
+    if mat == null or mat.has_meta(&quot;curing&quot;):
+        return   # nothing to cure, or on its way already
+    mat.set_meta(&quot;curing&quot;, true)
     # cured while it is still coming on: stop that, and fade from where it is
     if mat.has_meta(&quot;tween&quot;):
         (mat.get_meta(&quot;tween&quot;) as Tween).kill()
     var now = mat.get_shader_parameter(&quot;amount&quot;)   # (null if it was never set)
     var from: float = now if now != null else 1.0
-    var tw := create_tween()
+    var tw := sprite.create_tween()
     tw.tween_method(func(v): mat.set_shader_parameter(&quot;amount&quot;, v), from, 0.0, maxf(0.5 * from, 0.05))
     mat.set_meta(&quot;tween&quot;, tw)
     # remove the material only if no other status was put on meanwhile
-    tw.tween_callback(func(): sprite.material = null if sprite.material == mat else sprite.material)
+    tw.tween_callback(func():
+        if sprite.material == mat:
+            sprite.material = null)
 </code></pre>
+<p>A character copied with <code>duplicate()</code> shares its material with the original, and its status stops with it. Give the
+copy its own: <code>copy.material = null</code>, then <code>apply_status(copy, ...)</code>. For the smooth outline, call
+<code>ElementalOutline.apply(sprite)</code> right after <code>apply_status()</code>: a new status is a new material.</p>
 <p>To switch a character from one status to another without a pop, fade the old one out first and
 put the new one on in that tween's callback (<code>demo/arena.gd</code> does it: frost grows once the fire is out).</p>
 <p>For the shockwave, tween <code>age</code> from 0 to about 1.2 on each blast (with a slow
@@ -188,11 +236,54 @@ ColorRect set <code>aspect</code> to width / height so the ring stays round (1 f
 <code>rect_units</code> only matters with a zoomed camera or a scaled rect.</p>
 <hr />
 <h2 id="cost">Cost</h2>
-<p>GPU time for sixteen sprites of 128 px, each under the same status (RTX 4070 Ti,
-Forward+, 13/10; Compatibility is about the same): bleed 0.01 ms, cloak 0.02, poison
-0.11, frost 0.12, petrify 0.16, electric 0.2, curse 0.46, holy 0.48, burn 0.83 (its
-flames rise above the sprite, so it draws a larger area). Larger sprites cost more: the
+<p>GPU time for sixteen sprites drawn 128 px high from a large picture (680 px), each under the
+same status (RTX 4070 Ti, at its full clock, Forward+; Compatibility costs the same or less): bleed 0.01 ms, cloak
+0.02, poison and frost 0.11, petrify 0.14, electric 0.19, curse 0.37, holy 0.38, burn
+0.65 (its flames rise above the sprite, so it draws a larger area). Larger sprites cost more: the
 shaders run for every pixel they cover.</p>
+<p>Sprites whose picture is itself 128 px high cost less, and the smooth outline about halves it,
+frost excepted. Same sixteen sprites, without then with <code>ElementalOutline.apply</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Without</th>
+<th>With the smooth outline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>burn</td>
+<td>0.07 ms</td>
+<td>0.03 ms</td>
+</tr>
+<tr>
+<td>electric</td>
+<td>0.06 ms</td>
+<td>0.03 ms</td>
+</tr>
+<tr>
+<td>holy</td>
+<td>0.05 ms</td>
+<td>0.02 ms</td>
+</tr>
+<tr>
+<td>curse</td>
+<td>0.04 ms</td>
+<td>0.02 ms</td>
+</tr>
+<tr>
+<td>poison</td>
+<td>0.04 ms</td>
+<td>0.02 ms</td>
+</tr>
+<tr>
+<td>frost</td>
+<td>0.03 ms</td>
+<td>0.04 ms</td>
+</tr>
+</tbody>
+</table>
 <h2 id="license">License</h2>
 <p>See <code>LICENSE.txt</code>. Use in unlimited personal and commercial games, modify
 freely. Do not resell or redistribute the pack itself.</p>
@@ -200,6 +291,8 @@ freely. Do not resell or redistribute the pack itself.</p>
 <p>Grab the free <strong>2D FX Essentials</strong> pack (outline, dissolve, hit flash, shine and
 more) and the <strong>Game Feel Kit</strong> (hitstop, screen shake and impact effects in one
 line), and follow the page for new packs.</p>
+<p>15 Dimension Almios packs for Godot 4 in one purchase, the Complete Collection:
+https://dimensionalmios.itch.io/almios-complete-collection</p>
 <h2 id="a-rating-helps">A rating helps</h2>
 <p>If this pack helped your game, a rating on its itch.io page helps other developers find it:
 https://dimensionalmios.itch.io/almios-elemental-combat-fx</p></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
