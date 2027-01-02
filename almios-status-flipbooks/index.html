@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cartoon Status Effect VFX Flipbooks, by Dimension Almios | Dimension Almios docs</title><meta name="description" content="21 states for a character (burn, poison, stun, shield, stat up and more), each one as three sprite sheets: a start, a loop and an end."><link rel="canonical" href="https://dimensionalmios.github.io/almios-status-flipbooks/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Cartoon Status Effect VFX Flipbooks, by Dimension Almios | Dimension Almios docs"><meta property="og:description" content="21 states for a character (burn, poison, stun, shield, stat up and more), each one as three sprite sheets: a start, a loop and an end."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-status-flipbooks.jpg" width="630" height="500" alt="Cover of Cartoon Status Effect VFX Flipbooks, by Dimension Almios"><div><span class="tag">Paid pack</span><h1>Cartoon Status Effect VFX Flipbooks, by Dimension Almios</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-status-flipbooks">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><p class="also">Guide: <a href="https://dimensionalmios.com/guides/godot-4-status-effect-start-loop-end/">How to show a status effect on a character in Godot 4 (burn, freeze, stun)</a>.</p><hr><pre class="readme">21 states for a character (burn, poison, stun, shield, stat up and more), each one as three
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cartoon Status Effect VFX Flipbooks: Burn, Poison, Stun Effect Sprite Sheets | Docs</title><meta name="description" content="21 states for a character (burn, poison, stun, shield, stat up and more), each one as three sprite sheets: a start, a loop and an end."><link rel="canonical" href="https://dimensionalmios.github.io/almios-status-flipbooks/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Cartoon Status Effect VFX Flipbooks: Burn, Poison, Stun Effect Sprite Sheets | Docs"><meta property="og:description" content="21 states for a character (burn, poison, stun, shield, stat up and more), each one as three sprite sheets: a start, a loop and an end."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-status-flipbooks.jpg" width="630" height="500" alt="Cover of Cartoon Status Effect VFX Flipbooks, by Dimension Almios"><div><span class="tag">Paid pack</span><h1>Cartoon Status Effect VFX Flipbooks, by Dimension Almios</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-status-flipbooks">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><p class="also">Guide: <a href="https://dimensionalmios.com/guides/godot-4-status-effect-start-loop-end/">How to show a status effect on a character in Godot 4 (burn, freeze, stun)</a>.</p><hr><pre class="readme">21 states for a character (burn, poison, stun, shield, stat up and more), each one as three
 sprite sheets: a start, a loop and an end. Cartoon style: a dark outline, flat tones, a shade
 on the side away from the light, and pieces that shrink to nothing instead of fading out.
 
@@ -20,12 +20,34 @@ frames            a separate download on the page (frames): every 256 px sheet a
                   of images: GDevelop, Construct, GameMaker.
 icons/            15 icons for a status bar, one bold sign on a round badge, PNG at 32, 64
                   and 128 px: &lt;state&gt;_32.png, &lt;state&gt;_64.png, &lt;state&gt;_128.png.
+motion/           for slow motion: one motion sheet for each of the 60 sheets of 20 states (all but
+                  paralysis), 128 px a frame, same 6 x 6 grid. It serves the flat and the halo sheet,
+                  at both sizes (see Slow motion below).
 godot/            flipbook_sprite.gd (plays a sheet), flipbook_status.gd (plays a state:
                   start, loop, end) and gallery/ (gallery.tscn plays the 21 states: H halo or flat,
-                  B background, click a state to play it again). Godot 4.3 and newer.
+                  B background, click a state to play it again). For slow motion:
+                  smooth_flipbook.gdshader, smooth_flipbook_sprite.gd, and
+                  slow_motion/slow_motion.tscn, which shows both ways side by side. Godot 4.3
+                  and newer.
+                  To run the two scenes, copy godot/, flipbooks.json, sheets/,
+                  sheets_glow/ and motion/ together into one folder of your project.
                   With two of our flipbook packs in one Godot project, keep one copy of
                   flipbook_sprite.gd only: it is the same file in all of them, and two
                   copies stop Godot with a class_name error.
+phaser/           almios_vfx.js, a module that loads the sheets and plays them in Phaser
+                  3 and 4: playVfx(this, x, y, &#x27;burn_end_fire&#x27;) (what to call before it:
+                  the first lines of the file). example.html shows it; run `python3 -m
+                  http.server` in the folder of the pack, then open
+                  http://localhost:8000/phaser/example.html (it needs the internet:
+                  Phaser comes from a CDN). Played in Phaser 3.90 and 4.3.
+defold            a separate download on the page (defold): a Defold project with the
+                  63 sheets as ready tile sources and game objects. Copy its folder
+                  almios_vfx/ to the root of your project. A one shot deletes itself
+                  when it ends. Built and played with Defold 1.14.2, in a browser.
+roblox            a separate download on the page (roblox): the 21 states as 63 flipbook
+                  textures for the ParticleEmitter of Roblox (1024 x 1024, 16 frames in a
+                  4 x 4 grid), their settings (effects.csv) and a small module. Checked by
+                  script, not played inside Roblox Studio yet.
 previews/         one GIF per state (start, loop, end in a row), to look at it without an
                   engine.
 rpgmaker/         the 63 halo sheets in the animation layout of RPG Maker MV and MZ: cells of
@@ -107,6 +129,38 @@ FlipbookStatus, set its `folder` to the sheet folder, then:
 `removed` is emitted when the end has played. A new apply() replaces the state that plays.
 remove() during the start cuts to the end sheet at once. A second remove() while the state
 is ending does nothing.
+
+Slow motion
+-----------
+24 frames a second look right at full speed. In a hit stop or a replay, each frame stays on screen
+for a long time and the effect jumps from one to the next. The motion sheets fill the gaps: the
+pixels of both frames move towards each other, then blend. A frame rebuilt this way is 19 to 85 %
+closer to the real one than with a plain fade, most of all for buff_up and debuff_down, least for
+shield_start. The paralysis sparks change too fast to follow and have none: they fade.
+
+A whole state, Godot 4: copy the motion folder next to your sheet folder, and godot/
+         smooth_flipbook_sprite.gd and smooth_flipbook.gdshader next to flipbook_status.gd. Then:
+
+    $FlipbookStatus.smooth = true
+    $FlipbookStatus.speed = 0.2               # a fifth of the speed; it can change while it plays
+    $FlipbookStatus.apply(&quot;burn&quot;, &quot;fire&quot;)
+
+One sheet, Godot 4: a Sprite2D with godot/smooth_flipbook_sprite.gd on it. Texture: the sheet,
+         Motion: the sheet of the same state and phase in motion/, Hframes 6, Vframes 6, Loop on for
+         a loop. Then set `speed`.
+Any other engine, in a shader: read the motion sheet as plain data (in Unity, sRGB off). For a
+         moment t (0 to 1) between frames k and k + 1, with m the colour of motion frame k:
+             move = (m.rg * 255 - 128) / 127 * 0.125        (in frames: 1 is a whole frame)
+             a = frame k read at (uv - move * t),  b = frame k + 1 read at (uv + move * (1 - t))
+             colour = mix(a, b, t), on colours multiplied by their alpha; then divide the result
+             by its alpha, or blend it as premultiplied
+         Red is a move to the right, green a move down, with uv from the top left of the frame.
+         In Unity uv starts at the bottom left: use -move.y there.
+Unity VFX Graph has this blend ready: UV Mode Flipbook Motion Blend, Motion Vector Map = the motion
+         sheet with its green inverted (import settings, Swizzle), Motion Vector Scale 0.125. Read in
+         Unity&#x27;s documentation and source; not tried by us in Unity itself.
+Your own sheets: the free Flipbook Player makes the motion sheet of any sprite sheet in your
+         browser: https://dimensionalmios.github.io/flipbook-player/
 
 Icons (icons/)
 --------------
