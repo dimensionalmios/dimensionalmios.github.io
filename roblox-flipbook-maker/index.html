@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roblox flipbook maker: GIF, video or frames to a 1024 x 1024 texture, free online</title>
+<meta name="description" content="Turn a GIF, a video, loose frames or a sprite sheet into a flipbook texture for Roblox&#x27;s ParticleEmitter: 2 x 2, 4 x 4 or 8 x 8, black or green background removed, clean edges, with the settings to copy. Free, nothing to install, your files stay on your device.">
+<link rel="canonical" href="https://dimensionalmios.github.io/roblox-flipbook-maker/">
+<style>
+:root{--bg:#0b0e15;--panel:#151a24;--line:#263042;--text:#cfd6e4;--dim:#93a0b8;--accent:#f2b233;--btn:#d9862b}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 20px}
+header div{max-width:1120px;margin:0 auto}
+h1{color:#fff;font-size:24px;margin:0 0 2px;line-height:1.25}h1 span{color:var(--accent)}
+header p{margin:0;color:var(--dim)}
+#app{max-width:1120px;margin:0 auto;padding:18px 20px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;align-items:start}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.step h2{color:#fff;font-size:17px;margin:0 0 8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--dim);flex:1 1 90px;min-width:0}
+label.check{flex-direction:row;gap:8px;align-items:center;flex:1 1 100%;color:var(--text)}
+input,select{font:inherit;color:#fff;background:#0f131c;border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--btn)}
+input[type=file]{padding:6px;font-size:14px}
+button{font:inherit;font-weight:700;color:#14100a;background:var(--btn);border:0;border-radius:6px;padding:9px 14px;cursor:pointer}
+button:hover:not(:disabled){filter:brightness(1.12)}button:disabled{background:#3a4356;color:#a5afc2;cursor:default}
+button.quiet{background:#2a3447;color:#fff;font-weight:500}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+canvas{display:block;max-width:100%;border:1px solid var(--line);border-radius:8px}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:12px}.views canvas{width:100%;background:#1c2331}
+.note{font-size:14px;color:var(--dim);margin:6px 0 0}
+#msg{min-height:24px;margin:8px 0 0;font-size:15px}#msg.err{color:#ff9c8a}#msg.ok{color:#8fdc9a}
+body.over #drop{border-color:var(--accent)}
+#drop{border:2px dashed #45526b;border-radius:8px;padding:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}td{border-bottom:1px solid var(--line);padding:5px 4px}td+td{color:#fff;font-weight:600}
+pre{background:#0f131c;border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0}
+#about{border-top:1px solid var(--line)}#about div{max-width:820px;margin:0 auto;padding:10px 20px 60px;line-height:1.6}
+#about h2{color:#fff;font-size:21px;margin:28px 0 8px}
+code{background:#1b2230;border-radius:4px;padding:1px 5px;font-size:14px}pre code{background:none;padding:0;font-size:inherit}
+@media(max-width:820px){#app,.views{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div><h1><span>Roblox</span> flipbook maker</h1>
+<p>Turns a GIF, a video, loose frames or a sprite sheet into a flipbook texture for the ParticleEmitter. Free, and nothing is uploaded: it all runs in this page. <a href="#about">How it works</a></p></div></header>
+<div id="app">
+<div>
+	<section class="step"><h2>1. Your animation</h2>
+		<div id="drop"><input type="file" id="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple aria-label="GIF, video, separate frames or sprite sheet">
+		<p class="note">A GIF, a video, separate frames (pick them all) or a sprite sheet. You can also drop them here.</p></div>
+		<div class="row"><button class="quiet" id="example">Try with an example</button></div>
+		<div class="row" id="gridrow" hidden>
+			<label>Columns<input type="number" id="cols" min="1" max="64" value="4"></label>
+			<label>Rows<input type="number" id="rows" min="1" max="64" value="4"></label>
+			<label>Frames<input type="number" id="count" min="1" value="16"></label>
+			<label>Frames a second<input type="number" id="sfps" min="1" max="120" value="24"></label>
+		</div>
+		<div class="row" id="timerow" hidden>
+			<label>Start, seconds<input type="number" id="vstart" min="0" step="0.1" value="0"></label>
+			<label>Length, seconds<input type="number" id="vlen" min="0.1" max="10" step="0.1" value="2"></label>
+		</div>
+		<div class="row" id="rangerow" hidden>
+			<label>First frame<input type="number" id="from" min="1" value="1"></label>
+			<label>Last frame<input type="number" id="to" min="1" value="16"></label>
+		</div>
+	</section>
+	<section class="step"><h2>2. The texture</h2>
+		<div class="row">
+			<label>Layout<select id="grid"><option value="2">2 x 2, 4 frames</option><option value="4" selected>4 x 4, 16 frames</option><option value="8">8 x 8, 64 frames</option></select></label>
+			<label>Size<select id="size"><option>1024</option><option>512</option><option>256</option></select></label>
+		</div>
+		<div class="row">
+			<label>It plays<select id="mode"><option value="OneShot">Once</option><option value="Loop">In a loop</option></select></label>
+			<label>Background<select id="key"><option value="keep">Keep</option><option value="black">Remove black (glow)</option><option value="white">Remove white</option><option value="green">Remove green</option></select></label>
+		</div>
+		<label class="check"><input type="checkbox" id="trim" checked> Cut the empty border, so the effect fills its frame</label>
+		<label class="check"><input type="checkbox" id="sharp"> Pixel art: keep the pixels sharp</label>
+	</section>
+	<section class="step"><h2>3. Save</h2>
+		<div class="row"><button id="png" disabled>Save the texture (PNG)</button></div>
+		<p class="note">Upload it in Roblox Studio and copy its id.</p>
+		<p id="msg" role="status"></p>
+	</section>
+</div>
+<div>
+	<div class="views"><canvas id="play" width="512" height="512" aria-label="The effect, playing"></canvas><canvas id="out" width="512" height="512" aria-label="The flipbook texture"></canvas></div>
+	<p class="note" id="info">Drop an animation to see it here.</p>
+	<div class="row"><button class="quiet" id="bg">Change the background</button></div>
+	<section class="step"><h2>ParticleEmitter settings</h2>
+		<table id="set"></table>
+		<pre><code id="code"></code></pre>
+		<button class="quiet" id="copy">Copy the script</button>
+	</section>
+</div>
+</div>
+<section id="about"><div>
+<h2>The format Roblox asks for</h2>
+<p>A flipbook is one image that holds all the frames of an animation in a grid. With the layouts Grid2x2, Grid4x4 and Grid8x8 the image is a square with a side that is a power of two, 1024 pixels at most. That leaves 256 pixels a frame for 16 frames, or 128 pixels for 64 frames.</p>
+<p>A GIF rarely has 4, 16 or 64 frames. This page takes the ones it needs, evenly spread over the part you chose, and brings them to the right size.</p>
+<h2>4 x 4 or 8 x 8?</h2>
+<p>4 x 4 gives sharper frames and suits a hit, a slash or an explosion that lasts less than a second. 8 x 8 is smoother and suits smoke, fire or a longer video, with frames half as wide. Roblox plays 30 frames a second at most.</p>
+<h2>Once or in a loop</h2>
+<p>In the mode OneShot the animation lasts exactly as long as the particle: set its Lifetime. In the mode Loop it follows FlipbookFramerate. The settings above are worked out from the speed of your file.</p>
+<h2>A dark line around the effect</h2>
+<p>An image editor often saves the transparent pixels as black, and that black shows on the edges once the texture is scaled. Here each transparent pixel takes the colour of the drawing beside it, so the edges stay clean.</p>
+<h2>An effect filmed on black</h2>
+<p>Fire, sparks and explosions are often shared as videos on a black background. "Remove black" turns the brightness into transparency and keeps the soft glow. For a bright magic look, raise LightEmission towards 1 in the ParticleEmitter.</p>
+<h2>What was checked</h2>
+<p>The texture is compared with the rules Roblox gives for flipbooks: a square, 1024 pixels at most, 2, 4 or 8 frames a side. The script of the settings has not been run inside Roblox Studio. Only use images and videos that you have the right to use.</p>
+<h2>Ready effects</h2>
+<p>No animation yet? We draw cartoon effects as sprite sheets, and this page turns them into flipbooks: <a href="https://dimensionalmios.itch.io/almios-free-slash-flipbooks">free sword slashes</a>, <a href="https://dimensionalmios.itch.io/almios-free-vfx-flipbooks-lite">free fire, smoke and sparks</a>, and <a href="https://dimensionalmios.itch.io/almios-vfx-flipbooks">the full pack</a>. To view a sheet, turn it into a GIF or into pixel art, see <a href="../flipbook-player/">Flipbook Player</a>.</p>
+<p>Not affiliated with Roblox Corporation.</p>
+</div></section>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), num = (id, lo, hi) => Math.max(lo, Math.min(hi, parseFloat($(id).value) || lo));
+const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+const ctx = c => c.getContext("2d", { willReadFrequently: true });
+let src = null;      // {kind: "frames" | "sheet" | "video", name, frames: [canvas], fps, sheet, video}
+let made = null;     // {px: Uint8ClampedArray, size, side, frames: [canvas], fps, seconds, mode}
+let turn = 0, bg = 0, t0 = performance.now();
+
+function say(t, c) { $("msg").textContent = t || ""; $("msg").className = c || ""; }
+function put(g, im) { g.drawImage(im, 0, 0); return g.canvas; }
+
+// ---------- reading ----------
+function alphaOf(c) { return ctx(c).getImageData(0, 0, c.width, c.height).data; }
+function guess(name, c) {
+	const m = name.match(/(\d{1,2})\s*x\s*(\d{1,2})(?!\d)/i), W = c.width, H = c.height;
+	if (m && W % +m[1] === 0 && H % +m[2] === 0 && +m[1] * +m[2] > 1) return [+m[1], +m[2]];
+	const a = alphaOf(c); let best = null;
+	const line = (x0, y0, dx, dy, n) => { let s = 0; for (let i = 0; i < n; i++) s += a[((y0 + dy * i) * W + x0 + dx * i) * 4 + 3] > 12 ? 1 : 0; return s / n; };
+	for (let k = 1; k <= 32; k++) {
+		if (W % k) continue;
+		const f = W / k, r = H / f;
+		if (f < 16 || r !== Math.round(r) || r < 1 || k * r < 2) continue;
+		let worst = 0;
+		for (let i = 1; i < k; i++) worst = Math.max(worst, line(i * f, 0, 0, 1, H), line(i * f - 1, 0, 0, 1, H));
+		for (let j = 1; j < r; j++) worst = Math.max(worst, line(0, j * f, 1, 0, W), line(0, j * f - 1, 1, 0, W));
+		if (worst < 0.004) best = [k, r];
+	}
+	return best;
+}
+async function animated(file) {
+	if (/\.gif$/i.test(file.name) || file.type === "image/gif") return true;
+	const b = new Uint8Array(await file.slice(0, 65536).arrayBuffer()), mark = /webp$/i.test(file.type || file.name) ? "ANIM" : "acTL";
+	for (let i = 0; i + 3 < b.length; i++) if (b[i] === mark.charCodeAt(0) && b[i + 1] === mark.charCodeAt(1) && b[i + 2] === mark.charCodeAt(2) && b[i + 3] === mark.charCodeAt(3)) return true;
+	return false;
+}
+async function gifFrames(file) {
+	if (typeof ImageDecoder === "undefined") throw new Error("This browser cannot read a GIF here. Chrome, Edge and a recent Firefox can.");
+	const type = file.type || (/\.webp$/i.test(file.name) ? "image/webp" : /\.png$/i.test(file.name) ? "image/png" : "image/gif");
+	const d = new ImageDecoder({ data: await file.arrayBuffer(), type, preferAnimation: true });
+	await d.tracks.ready; await d.completed; const n = d.tracks.selectedTrack.frameCount, out = [], step = Math.max(1, Math.ceil(n / 256)); let us = 0;
+	for (let i = 0; i < n; i += step) { const { image } = await d.decode({ frameIndex: i }); out.push(put(ctx(canvas(image.displayWidth, image.displayHeight)), image)); us += (image.duration || 100000) * step; image.close(); }
+	d.close(); return [out, out.length / Math.max(us / 1e6, 0.01)];
+}
+function once(el, ok) { return new Promise((res, rej) => { const a = () => { off(); res(); }, b = () => { off(); rej(new Error("This video could not be read by the browser. MP4 (H.264) and WebM work best.")); }, off = () => { el.removeEventListener(ok, a); el.removeEventListener("error", b); }; el.addEventListener(ok, a); el.addEventListener("error", b); }); }
+async function loadVideo(file) {
+	const v = document.createElement("video"); v.muted = true; v.preload = "auto"; v.playsInline = true; const ready = once(v, "loadeddata"); v.src = URL.createObjectURL(file); await ready;
+	if (!isFinite(v.duration)) { const s = once(v, "durationchange"); v.currentTime = 1e7; await s; }     // a recording of the browser has no length until it is read to its end
+	return v;
+}
+async function videoFrames(v, mine) {
+	const total = v.duration, a = Math.min(num("vstart", 0, 1e6), Math.max(0, total - 0.1)), len = Math.min(num("vlen", 0.1, 10), total - a), n = Math.max(4, Math.min(64, Math.round(len * 30))), out = [], s = Math.min(1, 1024 / Math.max(v.videoWidth, v.videoHeight));
+	for (let i = 0; i < n; i++) {
+		const at = a + (i + 0.5) * len / n; if (Math.abs(v.currentTime - at) > 1e-4) { const w = once(v, "seeked"); v.currentTime = at; await w; }
+		if (mine !== opening) return null;
+		const c = canvas(Math.max(1, Math.round(v.videoWidth * s)), Math.max(1, Math.round(v.videoHeight * s))); ctx(c).drawImage(v, 0, 0, c.width, c.height); out.push(c); say("Reading the video, frame " + (i + 1) + " of " + n);
+	}
+	return [out, n / len];
+}
+let opening = 0;
+async function open(files) {
+	files = [...files]; const mine = ++opening;
+	const film = files.find(f => /^video\//.test(f.type) || /\.(mp4|webm|mov|m4v)$/i.test(f.name)), pics = files.filter(f => /^image\//.test(f.type) || /\.(png|webp|gif|jpe?g|apng)$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+	if (!film && !pics.length) return say("That is not an image or a video.", "err");
+	try {
+		say("Reading"); let s, key = "keep", loop = false;
+		if (film) {
+			const v = await loadVideo(film); if (mine !== opening) return; $("vstart").value = 0; $("vlen").value = Math.round(Math.min(v.duration, 2) * 10) / 10 || 0.1;
+			const r = await videoFrames(v, mine); if (!r) return; s = { kind: "video", name: film.name, video: v, frames: r[0], fps: r[1] };
+		} else if (pics.length === 1 && await animated(pics[0])) { const [f, fps] = await gifFrames(pics[0]); s = { kind: "frames", name: pics[0].name, frames: f, fps }; loop = true; }
+		else {
+			const b = []; for (const p of pics) b.push(await createImageBitmap(p));
+			if (b.length > 1) s = { kind: "frames", name: pics[0].name, frames: b.map(i => put(ctx(canvas(i.width, i.height)), i)), fps: 24 };
+			else {
+				if (b[0].width > 16384 || b[0].height > 16384) throw new Error("This image is too large for the browser.");
+				const c = put(ctx(canvas(b[0].width, b[0].height)), b[0]), q = guess(pics[0].name, c); s = { kind: "sheet", name: pics[0].name, sheet: c, lost: !q };
+				$("cols").value = q ? q[0] : 1; $("rows").value = q ? q[1] : 1; $("count").value = q ? q[0] * q[1] : 1; $("sfps").value = 24; loop = /loop/i.test(pics[0].name);
+			}
+		}
+		if (mine !== opening) return;
+		src = s; $("gridrow").hidden = s.kind !== "sheet"; $("timerow").hidden = s.kind !== "video"; $("mode").value = loop ? "Loop" : "OneShot"; $("sharp").checked = false; cut(); $("key").value = plain(src.frames); if (src.frames[0]) $("sharp").checked = Math.max(src.frames[0].width, src.frames[0].height) <= 64; make();
+	} catch (e) { if (mine === opening) say(e.message || "This file could not be read.", "err"); }
+}
+// a sheet: its frames from the grid that is typed
+function cut() {
+	if (src.kind === "sheet") {
+		const k = Math.round(num("cols", 1, 64)), r = Math.round(num("rows", 1, 64)), n = Math.min(Math.round(num("count", 1, 4096)), k * r), w = Math.floor(src.sheet.width / k), h = Math.floor(src.sheet.height / r); src.frames = [];
+		for (let i = 0; i < n && w && h; i++) { const c = canvas(w, h); ctx(c).drawImage(src.sheet, i % k * w, Math.floor(i / k) * h, w, h, 0, 0, w, h); src.frames.push(c); }
+		src.fps = num("sfps", 1, 120);
+	}
+	$("rangerow").hidden = src.frames.length < 2; $("from").value = 1; $("to").value = $("from").max = $("to").max = src.frames.length;
+}
+// does every corner have the same opaque black, white or green?
+function plain(frames) {
+	const seen = new Set();
+	for (const f of [frames[0], frames[frames.length >> 1], frames[frames.length - 1]]) {
+		const g = ctx(f), w = f.width, h = f.height;
+		for (const [x, y] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) { const [r, v, b, a] = g.getImageData(x, y, 1, 1).data; seen.add(a < 250 ? "keep" : Math.max(r, v, b) < 24 ? "black" : Math.min(r, v, b) > 235 ? "white" : v > 110 && v > 1.5 * Math.max(r, b) ? "green" : "keep"); }
+	}
+	return seen.size === 1 ? [...seen][0] : "keep";
+}
+
+// ---------- drawing ----------
+function keyed(c, key) {
+	if (key === "keep") return c;
+	const o = canvas(c.width, c.height), g = ctx(o), im = ctx(c).getImageData(0, 0, c.width, c.height), d = im.data;
+	for (let i = 0; i < d.length; i += 4) {
+		let r = d[i], v = d[i + 1], b = d[i + 2], a;
+		if (key === "black") { a = Math.max(r, v, b); a = a < 10 ? 0 : a; if (a) { r = r * 255 / a; v = v * 255 / a; b = b * 255 / a; } }
+		else if (key === "white") { a = Math.min(255, (255 - Math.min(r, v, b)) * 1.3); a = a < 13 ? 0 : a; if (a) { r = 255 - (255 - r) * 255 / a; v = 255 - (255 - v) * 255 / a; b = 255 - (255 - b) * 255 / a; } }
+		else { const more = v - Math.max(r, b); a = 255 * (1 - Math.min(1, Math.max(0, more - 12) / 80)); v = Math.min(v, Math.max(r, b) + 6); }
+		d[i] = r; d[i + 1] = v; d[i + 2] = b; d[i + 3] = d[i + 3] * a / 255;
+	}
+	g.putImageData(im, 0, 0); return o;
+}
+function box(c) {
+	const d = alphaOf(c), w = c.width, h = c.height; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+	return x1 < 0 ? null : [x0, y0, x1 + 1, y1 + 1];
+}
+function picks(n, want, loop) {
+	if (n <= 1) return Array(want).fill(0);
+	return Array.from({ length: want }, (_, i) => loop ? Math.floor(i * n / want + 1e-6) : Math.round(i * (n - 1) / (want - 1)));
+}
+// the colour of the drawing goes under the transparent pixels around it, ring after ring, then its mean colour everywhere else
+function bleed(d, z) {
+	const on = new Uint8Array(z * z); let r = 0, v = 0, b = 0, n = 0, last = [];
+	for (let i = 0; i < z * z; i++) if (d[i * 4 + 3] > 48) { on[i] = 1; r += d[i * 4]; v += d[i * 4 + 1]; b += d[i * 4 + 2]; n++; last.push(i); }
+	if (!n) return;
+	for (let ring = 0; ring < 16 && last.length; ring++) {
+		const next = [];
+		for (const i of last) { const x = i % z, y = (i - x) / z; for (const [q, w] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const X = x + q, Y = y + w; if (X < 0 || Y < 0 || X >= z || Y >= z) continue; const j = Y * z + X; if (on[j]) continue; on[j] = 1; next.push(j); if (d[j * 4 + 3] === 0 || ring < 3) { d[j * 4] = d[i * 4]; d[j * 4 + 1] = d[i * 4 + 1]; d[j * 4 + 2] = d[i * 4 + 2]; } } }
+		last = next;
+	}
+	for (let i = 0; i < z * z; i++) if (!on[i] && d[i * 4 + 3] === 0) { d[i * 4] = r / n; d[i * 4 + 1] = v / n; d[i * 4 + 2] = b / n; }
+}
+function shrink(c, sx, sy, sw, sh, w, h, sharp) {      // halved step by step, so a large frame stays clean
+	let o = canvas(Math.max(1, Math.round(sw)), Math.max(1, Math.round(sh))); ctx(o).drawImage(c, sx, sy, sw, sh, 0, 0, o.width, o.height);
+	while (!sharp && o.width >= 2 * w && o.height >= 2 * h) { const d = canvas(Math.ceil(o.width / 2), Math.ceil(o.height / 2)), q = ctx(d); q.imageSmoothingQuality = "high"; q.drawImage(o, 0, 0, d.width, d.height); o = d; }
+	return o;
+}
+function make() {
+	made = null; const done = (t, c) => { say(t, c); $("png").disabled = !made; settings(); show(); };
+	if (!src || !src.frames.length) return done("");
+	const side = +$("grid").value, size = +$("size").value, z = size / side, want = side * side, loop = $("mode").value === "Loop", sharp = $("sharp").checked, key = $("key").value;
+	let a = Math.round(num("from", 1, src.frames.length)) - 1, b = Math.round(num("to", 1, src.frames.length)); if (b <= a) b = a + 1;
+	const part = src.frames.slice(a, b), use = picks(part.length, want, loop), cache = new Map(), W = Math.max(...part.map(f => f.width)), H = Math.max(...part.map(f => f.height));
+	for (const i of new Set(use)) { const c = canvas(W, H), f = keyed(part[i], key); ctx(c).drawImage(f, W - f.width >> 1, H - f.height >> 1); cache.set(i, c); }
+	let bx = null; for (const c of cache.values()) { const q = box(c); if (q) bx = bx ? [Math.min(bx[0], q[0]), Math.min(bx[1], q[1]), Math.max(bx[2], q[2]), Math.max(bx[3], q[3])] : q; }
+	if (!bx) return done("Every frame is empty. Look at the background setting.", "err");
+	if (!$("trim").checked) bx = [0, 0, W, H];
+	const w = bx[2] - bx[0], h = bx[3] - bx[1], room = Math.max(1, Math.round(z / 64)), k0 = (z - 2 * room) / Math.max(w, h), k = sharp && k0 >= 1 ? Math.floor(k0) : k0, dw = Math.max(1, Math.round(w * k)), dh = Math.max(1, Math.round(h * k));
+	const px = new Uint8ClampedArray(size * size * 4), frames = [];
+	for (let i = 0; i < want; i++) {
+		const c = canvas(z, z), g = ctx(c), o = shrink(cache.get(use[i]), bx[0], bx[1], w, h, dw, dh, sharp); g.imageSmoothingEnabled = !sharp; g.imageSmoothingQuality = "high"; g.drawImage(o, z - dw >> 1, z - dh >> 1, dw, dh); frames.push(c);
+		const d = g.getImageData(0, 0, z, z).data; bleed(d, z); const X = i % side * z, Y = Math.floor(i / side) * z;
+		for (let y = 0; y < z; y++) px.set(d.subarray(y * z * 4, (y + 1) * z * 4), ((Y + y) * size + X) * 4);
+	}
+	const seconds = part.length / src.fps, rate = Math.min(30, want / seconds);
+	made = { px, size, side, frames, seconds: loop ? want / rate : seconds, rate, mode: loop ? "Loop" : "OneShot", used: new Set(use).size, from: part.length }; t0 = performance.now();
+	const few = made.used < want ? " Your animation has fewer frames than the layout: some are shown twice." + (side > 2 ? " A smaller layout gives them more pixels." : "") : "";
+	done(src.lost && $("cols").value === "1" && $("rows").value === "1" ? "Grid not found: type the columns and rows of your sheet." : few.trim(), src.lost && $("cols").value === "1" && $("rows").value === "1" ? "err" : "");
+}
+const round = (v, n) => String(+v.toFixed(n));
+function settings() {
+	const m = made, lap = m ? m.side * m.side / +round(m.rate, 1) : 1, life = m ? m.mode === "Loop" ? Math.max(1, Math.round(5 / lap)) * lap : Math.max(0.05, Math.min(20, m.seconds)) : 1,      // a loop: whole turns, so the next particle follows without a jump
+		 grid = m ? "Grid" + m.side + "x" + m.side : "Grid4x4", mode = m ? m.mode : "OneShot", loop = mode === "Loop", fps = m ? round(m.rate, 1) : "16";
+	const rows = [["Texture", "rbxassetid://your id"], ["FlipbookLayout", grid], ["FlipbookMode", mode], ...(loop ? [["FlipbookFramerate", fps]] : []), ["Lifetime", loop ? round(life, 2) : round(life, 2) + " (the time it takes)"], ["Speed", "0"], ["Size", "how many studs wide"], ["Rate", loop ? round(1 / life, 2) : "0, then Emit(1)"]];
+	$("set").replaceChildren(...rows.map(([a, b]) => { const r = document.createElement("tr"); for (const t of [a, b]) { const c = document.createElement("td"); c.textContent = t; r.append(c); } return r; }));
+	$("code").textContent = ["local effect = Instance.new(\"ParticleEmitter\")", "effect.Texture = \"rbxassetid://0\" -- your id", "effect.FlipbookLayout = Enum.ParticleFlipbookLayout." + grid, "effect.FlipbookMode = Enum.ParticleFlipbookMode." + mode, ...(loop ? ["effect.FlipbookFramerate = NumberRange.new(" + fps + ")"] : []), "effect.Lifetime = NumberRange.new(" + round(life, 2) + ")", "effect.Size = NumberSequence.new(8) -- studs", "effect.Transparency = NumberSequence.new(0)", "effect.Speed = NumberRange.new(0)", "effect.Rate = " + (loop ? round(1 / life, 2) : "0"), "effect.LockedToPart = true", "effect.Parent = workspace.Part -- your part", "effect:Emit(1)"].join("\n");
+}
+const GROUND = [["#3d4d63", "#2a3446"], ["#9cc7e8", "#7fae7a"], ["#101218", "#101218"]];
+function show() {
+	const g = $("out").getContext("2d"); g.clearRect(0, 0, 512, 512); if (!made) { $("info").textContent = "Drop an animation to see it here."; return; }
+	const c = canvas(made.size, made.size); ctx(c).putImageData(new ImageData(made.px, made.size, made.size), 0, 0); g.imageSmoothingEnabled = !$("sharp").checked; g.drawImage(c, 0, 0, 512, 512); g.strokeStyle = "rgba(255,255,255,.22)"; g.beginPath();
+	for (let i = 1; i < made.side; i++) { const p = Math.round(i * 512 / made.side) + 0.5; g.moveTo(p, 0); g.lineTo(p, 512); g.moveTo(0, p); g.lineTo(512, p); } g.stroke();
+	$("info").textContent = made.size + " x " + made.size + " texture, " + made.side * made.side + " frames of " + made.size / made.side + " px, " + made.used + " different ones taken from " + made.from + ". It lasts " + round(made.seconds, 2) + " s.";
+}
+function tick(now) {
+	const c = $("play"), g = c.getContext("2d"), s = GROUND[bg], q = g.createLinearGradient(0, 0, 0, 512); q.addColorStop(0, s[0]); q.addColorStop(1, s[1]); g.fillStyle = q; g.fillRect(0, 0, 512, 512);
+	if (made) { const n = made.frames.length, t = Math.max(0, now - t0) / 1000, rest = made.mode === "Loop" ? 0 : 0.5, u = t % (made.seconds + rest); turn = Math.floor(u / made.seconds * n); if (turn < n) { g.imageSmoothingEnabled = !$("sharp").checked; g.drawImage(made.frames[turn], 32, 32, 448, 448); } }
+	requestAnimationFrame(tick);
+}
+
+// ---------- saving: a PNG written here, since a canvas forgets the colour of its transparent pixels ----------
+const CRC = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
+function chunk(type, data) {
+	const o = new Uint8Array(12 + data.length), v = new DataView(o.buffer); v.setUint32(0, data.length); for (let i = 0; i < 4; i++) o[4 + i] = type.charCodeAt(i); o.set(data, 8);
+	let c = 0xFFFFFFFF; for (let i = 4; i < 8 + data.length; i++) c = CRC[(c ^ o[i]) & 255] ^ (c >>> 8); v.setUint32(8 + data.length, (c ^ 0xFFFFFFFF) >>> 0); return o;
+}
+async function png(px, w, h) {
+	const row = w * 4, raw = new Uint8Array((row + 1) * h), tries = [new Uint8Array(row), new Uint8Array(row), new Uint8Array(row)];
+	for (let y = 0; y < h; y++) {
+		let best = 0, low = Infinity;
+		for (let f = 0; f < 3; f++) {                       // none, sub, up: the one with the smallest steps
+			const o = tries[f]; let s = 0;
+			for (let x = 0; x < row; x++) { const p = f === 1 ? x > 3 ? px[y * row + x - 4] : 0 : f === 2 ? y ? px[(y - 1) * row + x] : 0 : 0, d = px[y * row + x] - p & 255; o[x] = d; s += d < 128 ? d : 256 - d; }
+			if (s < low) { low = s; best = f; }
+		}
+		raw[y * (row + 1)] = best; raw.set(tries[best], y * (row + 1) + 1);
+	}
+	if (typeof CompressionStream === "undefined") throw new Error("This browser is too old to save the texture. Chrome, Edge, Firefox and Safari of 2023 or newer can.");
+	const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer()), head = new Uint8Array(13), v = new DataView(head.buffer); v.setUint32(0, w); v.setUint32(4, h); head.set([8, 6, 0, 0, 0], 8);
+	return new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", head), chunk("IDAT", z), chunk("IEND", new Uint8Array(0))], { type: "image/png" });
+}
+function fileName() { return (src.name.replace(/\.\w+$/, "").replace(/[^A-Za-z0-9_-]+/g, "_").slice(0, 50) || "flipbook") + "_" + made.side + "x" + made.side + "_" + made.size + ".png"; }
+async function save() {
+	try { const a = document.createElement("a"), b = await png(made.px, made.size, made.size); a.href = URL.createObjectURL(b); a.download = fileName(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); say("Saved " + a.download + ", " + Math.round(b.size / 1024) + " KB.", "ok"); }
+	catch (e) { say(e.message, "err"); }
+}
+
+// ---------- the page ----------
+$("file").addEventListener("change", e => e.target.files.length && open(e.target.files));
+for (const id of ["cols", "rows", "count", "sfps"]) $(id).addEventListener("change", () => { if (!src) return; if (id === "cols" || id === "rows") $("count").value = Math.round(num("cols", 1, 64)) * Math.round(num("rows", 1, 64)); cut(); make(); });
+for (const id of ["from", "to", "grid", "size", "mode", "key", "trim", "sharp"]) $(id).addEventListener("change", make);
+for (const id of ["vstart", "vlen"]) $(id).addEventListener("change", async () => { if (!src || !src.video) return; const mine = ++opening; try { const r = await videoFrames(src.video, mine); if (r) { [src.frames, src.fps] = r; cut(); make(); } } catch (e) { say(e.message, "err"); } });
+$("png").addEventListener("click", save);
+$("bg").addEventListener("click", () => { bg = (bg + 1) % GROUND.length; });
+$("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("code").textContent); say("Script copied.", "ok"); } catch (e) { const r = document.createRange(); r.selectNodeContents($("code")); getSelection().removeAllRanges(); getSelection().addRange(r); say("Press Ctrl and C to copy the selected script."); } });
+$("example").addEventListener("click", async () => { try { const r = await fetch("example.gif"); if (!r.ok) throw 0; open([new File([await r.blob()], "explosion.gif", { type: "image/gif" })]); } catch (e) { say("The example could not be loaded.", "err"); } });
+addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("over"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("over"); });
+addEventListener("drop", e => { e.preventDefault(); document.body.classList.remove("over"); if (e.dataTransfer.files.length) open(e.dataTransfer.files); });
+settings(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

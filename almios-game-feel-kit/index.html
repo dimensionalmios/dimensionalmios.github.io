@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Game Feel Kit - Hitstop, Screen Shake, Impact FX for Godot 4 | Docs</title><meta name="description" content="Make every hit land. One autoload plays the whole impact moment in a single line."><link rel="canonical" href="https://dimensionalmios.github.io/almios-game-feel-kit/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Game Feel Kit - Hitstop, Screen Shake, Impact FX for Godot 4 | Docs"><meta property="og:description" content="Make every hit land. One autoload plays the whole impact moment in a single line."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-game-feel-kit.jpg" width="630" height="500" alt="Cover of Game Feel Kit for Godot 4"><div><span class="tag">Paid pack</span><h1>Game Feel Kit for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-game-feel-kit">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p><p class="also">Also in the <a href="https://dimensionalmios.itch.io/almios-complete-collection">Almios Complete Collection</a>: 15 Godot 4 packs in one purchase.</p></div></div><p class="also">Guides: <a href="https://dimensionalmios.com/guides/godot-4-attack-warning-zone/">How to show where an attack will land in Godot 4 (telegraph zones)</a>, <a href="https://dimensionalmios.com/guides/godot-4-damage-numbers/">How to show floating damage numbers in Godot 4</a>, <a href="https://dimensionalmios.com/guides/godot-4-hit-flash-shader/">How to flash a sprite white when it is hit in Godot 4</a>, <a href="https://dimensionalmios.com/guides/godot-4-hitstop/">How to add hitstop (freeze frame) on hit in Godot 4</a>, <a href="https://dimensionalmios.com/guides/godot-4-screen-shake/">How to add screen shake to a Camera2D in Godot 4</a>, <a href="https://dimensionalmios.com/guides/godot-4-slow-motion/">How to do slow motion in Godot 4 and ease back to normal</a>, <a href="https://dimensionalmios.com/guides/godot-4-squash-and-stretch/">How to add squash and stretch in Godot 4</a>.</p><hr>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Game Juice for Godot 4: Screen Shake, Hit Stop, Damage Numbers - Game Feel Kit | Docs</title><meta name="description" content="Make every hit land. One autoload plays the whole impact moment in a single line."><link rel="canonical" href="https://dimensionalmios.github.io/almios-game-feel-kit/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Game Juice for Godot 4: Screen Shake, Hit Stop, Damage Numbers - Game Feel Kit | Docs"><meta property="og:description" content="Make every hit land. One autoload plays the whole impact moment in a single line."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-game-feel-kit.jpg" width="630" height="500" alt="Cover of Game Feel Kit for Godot 4"><div><span class="tag">Paid pack</span><h1>Game Feel Kit for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-game-feel-kit">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p><p class="also">Also in the <a href="https://dimensionalmios.itch.io/almios-complete-collection">Almios Complete Collection</a>: 15 Godot 4 packs in one purchase.</p></div></div><p class="also">Guides: <a href="https://dimensionalmios.com/guides/godot-4-attack-warning-zone/">How to show where an attack will land in Godot 4 (telegraph zones)</a>, <a href="https://dimensionalmios.com/guides/godot-4-damage-numbers/">How to show floating damage numbers in Godot 4</a>, <a href="https://dimensionalmios.com/guides/godot-4-hit-flash-shader/">How to flash a sprite white when it is hit in Godot 4</a>, <a href="https://dimensionalmios.com/guides/godot-4-hitstop/">How to add hitstop (freeze frame) on hit in Godot 4</a>, <a href="https://dimensionalmios.com/guides/godot-4-screen-shake/">How to add screen shake to a Camera2D in Godot 4</a>, <a href="https://dimensionalmios.com/guides/godot-4-slow-motion/">How to do slow motion in Godot 4 and ease back to normal</a>, <a href="https://dimensionalmios.com/guides/godot-4-squash-and-stretch/">How to add squash and stretch in Godot 4</a>.</p><hr>
 <p><strong>Make every hit land.</strong> One autoload plays the whole impact moment in a single line:</p>
 <pre><code class="language-gdscript">Juice.hit(enemy, hit_direction, &quot;heavy&quot;, {&quot;number&quot;: damage})
 </code></pre>
@@ -10,7 +10,7 @@ ripple, a chromatic punch, a radial zoom and a manga style impact frame.</p>
 <p>Three presets are ready (<code>"light"</code>, <code>"heavy"</code>, <code>"critical"</code>) and every piece can also
 be used on its own. In 2D with <code>Juice</code>; in 3D with <code>Juice3D</code>, which plays the same one-line
 <code>hit(target, direction, preset)</code> with 3D pieces of its own (see <strong>3D</strong> below).</p>
-<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3 and 4.7 (Godot 4.3 and newer, Forward+,
+<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3, 4.7 and 4.8 (Godot 4.3 and newer, Forward+,
 Mobile and Compatibility renderers).</p>
 <hr />
 <h2 id="install-two-steps">Install (two steps)</h2>
@@ -36,7 +36,7 @@ Juice.hitstop(0.08)                 # freeze frame (real seconds)
 Juice.slowmo(0.3, 0.6)              # slow motion that eases back to normal
 Juice.flash($Sprite2D)              # white flash, keeps colours and transparency
 Juice.squash($Sprite2D, 0.3, dir)   # squash and stretch
-Juice.recoil($Sprite2D, dir, 14.0)  # visual jolt that settles back
+Juice.recoil($Sprite2D, dir, 14.0)  # visual jolt that settles back (about 7 px at its peak)
 Juice.number(42, global_position)   # floating damage number (or any text)
 Juice.spark(contact_point, dir, 120.0)   # burst of sharp rays where the blow lands
 Juice.impact(global_position, 1.0, 0.6, 0.3, 0.07)   # shockwave, chroma, zoom, impact frame
@@ -120,14 +120,15 @@ shakes about 0.3 s). Lower it for longer, rolling shakes.</p>
   motion running at that moment stays on top of it, and the game comes back to your speed
   when it ends.</li>
 <li><strong>Pause</strong>: Juice keeps running while the tree is paused (a shake in progress finishes
-  behind a pause menu). Call <code>Juice.reset_time()</code> and set <code>Juice.trauma = 0.0</code> when you
-  open a menu if you want everything to stop at once (a camera kick still settles over a
-  few frames).</li>
+  behind a pause menu). Call <code>Juice.reset_time()</code> and <code>Juice.stop_shake()</code> when you
+  open a menu if you want everything to stop at once.</li>
 <li><strong>Scene change</strong>: damage numbers, sparks, shockwaves and the screen flash live in Juice
-  (an autoload) and would finish over the next scene. Clear them when you change scene:
+  (an autoload) and would finish over the next scene, and the shake would go on with its
+  camera. End them when you change scene:
   <code>gdscript
   Juice.clear_screen()
   Juice.reset_time()
+  Juice.stop_shake()
   get_tree().change_scene_to_file("res://victory.tscn")</code></li>
 </ul>
 <h2 id="3d">3D</h2>
@@ -243,7 +244,7 @@ Do not resell or redistribute the kit itself.</p>
 cycle), 2D FX Essentials (free), Elemental Combat FX, Aura &amp; Ambient FX, Water &amp;
 Liquids FX, Retro Display FX, Magic Circle FX and Scene Transition FX. Follow for new
 packs.</p>
-<p>All 15 paid Dimension Almios packs for Godot 4 in one purchase, the Complete Collection:
+<p>15 Dimension Almios packs for Godot 4 in one purchase, the Complete Collection:
 https://dimensionalmios.itch.io/almios-complete-collection</p>
 <h2 id="a-rating-helps">A rating helps</h2>
 <p>If this pack helped your game, a rating on its itch.io page helps other developers find it:

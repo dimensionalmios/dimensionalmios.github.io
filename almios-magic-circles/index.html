@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magic Circle FX - 2D and 3D Spell Circles, Seal Generator, 15 Presets, Godot 4 | Docs</title><meta name="description" content="One shader, thousands of magic circles. A single, deeply tunable canvas_item shader draws layered magic circles: concentric rings, orbiting runes, radial spokes, a..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-magic-circles/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Magic Circle FX - 2D and 3D Spell Circles, Seal Generator, 15 Presets, Godot 4 | Docs"><meta property="og:description" content="One shader, thousands of magic circles. A single, deeply tunable canvas_item shader draws layered magic circles: concentric rings, orbiting runes, radial spokes, a..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-magic-circles.jpg" width="630" height="500" alt="Cover of Magic Circle FX - Shader Pack for Godot 4"><div><span class="tag">Paid pack</span><h1>Magic Circle FX - Shader Pack for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-magic-circles">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p><p class="also">Also in the <a href="https://dimensionalmios.itch.io/almios-complete-collection">Almios Complete Collection</a>: 15 Godot 4 packs in one purchase.</p></div></div><p class="also">Guides: <a href="https://dimensionalmios.com/guides/godot-4-magic-circle/">How to draw a magic circle under a character in Godot 4</a>, <a href="https://dimensionalmios.com/guides/godot-4-web-export-get-rendering-device/">Godot 4.8 web export: &quot;Static function get_rendering_device() not found in base GDScriptNativeClass&quot;</a>.</p><hr>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magic Circle FX - Spell Circles, Summoning Circle, Rune Circle, Godot 4, 2D + 3D | Docs</title><meta name="description" content="One shader, thousands of magic circles. A single, deeply tunable canvas_item shader draws layered magic circles: concentric rings, orbiting runes, radial spokes, a..."><link rel="canonical" href="https://dimensionalmios.github.io/almios-magic-circles/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Magic Circle FX - Spell Circles, Summoning Circle, Rune Circle, Godot 4, 2D + 3D | Docs"><meta property="og:description" content="One shader, thousands of magic circles. A single, deeply tunable canvas_item shader draws layered magic circles: concentric rings, orbiting runes, radial spokes, a..."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-magic-circles.jpg" width="630" height="500" alt="Cover of Magic Circle FX - Shader Pack for Godot 4"><div><span class="tag">Paid pack</span><h1>Magic Circle FX - Shader Pack for Godot 4</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-magic-circles">Get it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p><p class="also">Also in the <a href="https://dimensionalmios.itch.io/almios-complete-collection">Almios Complete Collection</a>: 15 Godot 4 packs in one purchase.</p></div></div><p class="also">Guides: <a href="https://dimensionalmios.com/guides/godot-4-magic-circle/">How to draw a magic circle under a character in Godot 4</a>, <a href="https://dimensionalmios.com/guides/godot-4-web-export-get-rendering-device/">Godot 4.8 web export: &quot;Static function get_rendering_device() not found in base GDScriptNativeClass&quot;</a>.</p><hr>
 <p><strong>One shader, thousands of magic circles.</strong> A single, deeply tunable <code>canvas_item</code>
 shader draws layered magic circles: concentric rings, orbiting runes, radial spokes,
 a central polygon or star sigil, a swirling energy vortex and a rotating radar sweep.
@@ -12,7 +12,7 @@ layers (rings, ticks, runes, your own rune pictures, your own words written roun
 circle, polygons, stars, small circles in orbit), each turning at its own speed, summoned
 layer by layer. A generator makes one from a seed, up to anime grand seals of 20 layers.
 In 3D, <code>MagicSigil3D</code> lays it on slopes and steps.</p>
-<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3 and 4.7 (Godot 4.3 and newer, Forward+,
+<p>Made by <strong>Dimension Almios</strong>. Tested on Godot 4.3, 4.7 and 4.8 (Godot 4.3 and newer, Forward+,
 Mobile and Compatibility renderers).</p>
 <hr />
 <h2 id="install-one-step">Install (one step)</h2>
@@ -25,6 +25,9 @@ files either way.</p>
 the values in the Inspector. Each preset is centred on its origin (a child of your
 character sits right on it, and scaling grows it from the middle) and lets mouse clicks
 through. For a circle on the ground, under the character, turn on <code>show_behind_parent</code>.</p>
+<p><strong>Flat on the ground in 2D</strong> (a platformer, a three quarter view): set the node's <code>scale</code> to
+<code>(1, 0.35)</code> and <code>aspect</code> to 1 in the material's Shader Parameters. Left at 0, <code>aspect</code> keeps the
+circle round whatever the scale, so it would stand upright under the feet.</p>
 <table>
 <thead>
 <tr>
@@ -103,7 +106,8 @@ through. For a circle on the ground, under the character, turn on <code>show_beh
 to configure). To play
 a summon animation, tween the material's <code>activation</code> from 0 to 1 (and back to hide it):</p>
 <pre><code class="language-gdscript">var mat := $MagicCircle.material as ShaderMaterial
-create_tween().tween_property(mat, &quot;shader_parameter/activation&quot;, 1.0, 0.6).from(0.0)
+mat.set_shader_parameter(&quot;activation&quot;, 0.0)     # Godot refuses to tween a value never set on the material
+create_tween().tween_property(mat, &quot;shader_parameter/activation&quot;, 1.0, 0.6)
 </code></pre>
 <p>Every instance of a preset has its own material, so two mages using <code>arcane.tscn</code> summon,
 recolour and dismiss their circles independently. To keep several copies from turning in
@@ -120,7 +124,8 @@ on the left (P for the next six) and the sigil generator on the right (style,
 complexity, seed; G for a new one; it makes a new circle every 5 s until you pick
 something). SPACE summons everything again. Tab goes on to every preset with random
 settings of the same shader (R reshuffles), Tab again to the full generator page, and
-a third time to the 3D page.</p>
+a third time to the 3D page (or press 3 on the home page). The 3D page changes preset
+every 5 s until you press a key.</p>
 <h2 id="in-a-game-the-magiccircle-and-magiccircle3d-nodes">In a game: the MagicCircle and MagicCircle3D nodes</h2>
 <p>Two nodes give a circle what a game needs: <code>summon()</code>, <code>dismiss()</code>, signals, and a clock
 of its own that stops when the game pauses and follows <code>Engine.time_scale</code>.</p>
@@ -135,6 +140,8 @@ await circle.summoned
 await get_tree().create_timer(2.0).timeout
 circle.dismiss(0.4, true)                # shrinks, emits `dismissed`, frees itself
 </code></pre>
+<p>Call <code>summon()</code> and <code>dismiss()</code> once each, when the spell starts and ends (circles and sigils):
+called in every frame (an <code>if</code> in <code>_process</code>), each call starts over and the circle never gets there.</p>
 <pre><code class="language-gdscript">var ground_circle := MagicCircle3D.new() # 3D
 ground_circle.preset = &quot;frost&quot;
 ground_circle.radius = 2.0               # metres
@@ -265,6 +272,104 @@ MagicSigil that draws it.</p>
 text and your own rune pictures, colours, summon and dismiss. On the 3D page, G lays a
 new grand seal on the ground.</p>
 <hr />
+<h2 id="attack-zones-attackzone2d-and-attackzone3d">Attack zones: AttackZone2D and AttackZone3D</h2>
+<p>Two more nodes show on the ground where a blow will land: a circle, a cone, a line, a ring
+or a cross that fills up as a warning, then bursts at the moment of the hit. The same node
+tells you who stands in it.</p>
+<pre><code class="language-gdscript">var zone := AttackZone2D.new()           # 2D: sizes in pixels, forward is to the right
+zone.shape = AttackZone2D.Shape.CONE
+zone.radius = 260.0
+zone.angle = 80.0
+zone.free_when_finished = true           # one zone per attack, freed after its burst
+zone.show_behind_parent = true           # drawn under the characters of this node
+add_child(zone)
+zone.global_position = $Golem.global_position
+zone.aim_at($Player.global_position)
+if await zone.warn(1.2) and zone.contains($Player.global_position):
+    print(&quot;hit&quot;)                         # the blow landed and the player was still in it
+</code></pre>
+<pre><code class="language-gdscript">var ground_zone := AttackZone3D.new()    # 3D: sizes in metres, forward is -Z
+ground_zone.shape = AttackZone3D.Shape.LINE
+ground_zone.length = 6.0
+ground_zone.width = 1.5
+add_child(ground_zone)
+ground_zone.global_position = $Golem.global_position   # at its feet: see `reach` below
+ground_zone.aim_at($Player.global_position)
+ground_zone.struck.connect(func(): print(&quot;the blow lands&quot;))
+ground_zone.warn(1.5)                    # keep the node: warn() again for the next blow
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Call or signal</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>warn(seconds)</code></td>
+<td>starts the warning (1.2 s when you give no time); awaited, it answers true when the blow lands, false when it was cancelled, started again, or when the node left the tree (freed or removed)</td>
+</tr>
+<tr>
+<td><code>cancel()</code></td>
+<td>takes the warning away without a blow (the enemy was stunned)</td>
+</tr>
+<tr>
+<td><code>aim_at(point)</code></td>
+<td>turns the zone toward a point of the world; use it rather than <code>look_at()</code>, which ignores <code>flatten</code> in 2D and tilts the zone in 3D when the point is higher or lower. In 3D it needs a parent that is not mirrored or stretched on one axis</td>
+</tr>
+<tr>
+<td><code>contains(point, margin)</code></td>
+<td>true when a point of the world is in the drawn zone; <code>margin</code> widens it for a body of that radius</td>
+</tr>
+<tr>
+<td><code>is_warning()</code></td>
+<td>true from <code>warn()</code> until the blow</td>
+</tr>
+<tr>
+<td><code>struck</code>, <code>finished</code></td>
+<td>signals: the blow lands (sent before the awaited <code>warn()</code> answers, so the zone is still where it struck); the burst is over (or the zone was cancelled or started again)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Shape and size</strong>: <code>shape</code>, then <code>radius</code> (circle, cone, ring), <code>inner_radius</code> (the safe
+middle of the ring), <code>angle</code> (the full opening of the cone, in degrees), <code>length</code> and
+<code>width</code> (line and cross; for the cross, <code>length</code> is each of its four arms). A ring keeps
+some width: <code>inner_radius</code> counts as 95 % of <code>radius</code> at most. <code>color</code> is the
+zone, <code>hot_color</code> its rim and the front that moves as it fills. <code>burst_time</code> is how long
+the burst lasts after the blow (0.9 s). Before <code>warn()</code> and after the burst the node is
+hidden and does no work.</p>
+<p><strong>In 2D</strong> forward is to the right, as for every Node2D, and sizes are pixels. <code>flatten</code>
+squashes the zone for a ground seen at an angle (1 from above, about 0.5 for a three
+quarter view). <code>pixels_per_metre</code> sets how thick the lines and the glow are (100 suits a
+game at 1280 x 720 or 1920 x 1080). The zone is drawn like any Node2D, over what comes
+before it in the tree: turn on <code>show_behind_parent</code> (as above), give it a lower <code>z_index</code>,
+or add it to your ground layer, so that it stays under the characters. <code>modulate</code> tints it.</p>
+<p><strong>In 3D</strong> forward is -Z and sizes are metres. Like MagicCircle3D, the zone is painted on
+the ground under it in Forward+ and Mobile: it follows slopes, steps and rocks, and leaves
+vertical surfaces alone (walls, the body of a character standing in it). Flat surfaces
+near the node's height are painted too (feet, a low crate).</p>
+<p>Where it looks for the ground: up to <code>reach</code> above the node (1 m) and <code>reach_below</code> under
+it (2.5 m), so a node placed at the feet or at the middle of a character both find the
+floor. The ground must stay within that range all along the zone, with 0.1 m to spare (the
+paint fades over the last 0.1 m). On a slope that rises more than 0.9 m over the zone's
+length (a 6 m line from 9 degrees up), raise <code>reach</code> to the length times the tangent of the
+slope, plus 0.1 (2.3 m for that line on 20 degrees), or tilt the node to the ground: the
+zone lies on the node's own plane. Under a scaled parent these two are scaled like the
+sizes. A larger <code>reach</code> also paints the top of
+what stands in the zone up to that height. <code>contains()</code> looks from above and ignores
+height: check the height yourself if someone may stand on a bridge over the zone.</p>
+<p>In the <strong>Compatibility renderer</strong> (and so in web exports) the zone is a mesh laid on the
+ground with rays each time you call <code>warn()</code> (about 600 rays, 1.7 ms on our machine; a
+size set while it warns lays it again once, at the next frame). The ground needs collision
+shapes on the layers of <code>ground_mask</code> (layer 1 by default; not the layers of your
+characters). A step or the edge of a platform is followed to its foot and to its lip. With
+physics on a thread of its own, the mesh is laid at the next physics frame, even when the
+game is paused.
+Turn <code>projected</code> off for a flat square on the node's plane, drawn <code>lift</code> above it.</p>
+<p>On the demo's 3D page the golem at the back strikes with one every few seconds (Z: the next
+shape).</p>
+<hr />
 <h2 id="what-you-can-tune">What you can tune</h2>
 <p>Everything, grouped in the Inspector:</p>
 <ul>
@@ -295,7 +400,7 @@ Do not resell or redistribute the pack itself.</p>
 FX, Aura &amp; Ambient FX, Water &amp; Liquids FX, Retro Display FX, Scene Transition FX, the
 Game Feel Kit and Nature 2D. Try the shaders live in the browser player on the free
 2D FX Essentials page.</p>
-<p>All 15 paid Dimension Almios packs for Godot 4 in one purchase, the Complete Collection:
+<p>15 Dimension Almios packs for Godot 4 in one purchase, the Complete Collection:
 https://dimensionalmios.itch.io/almios-complete-collection</p>
 <h2 id="a-rating-helps">A rating helps</h2>
 <p>If this pack helped your game, a rating on its itch.io page helps other developers find it:

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sword Slash VFX (free): 6 Slash Sprite Sheets, Pixel Art, Cartoon, Any Engine | Docs</title><meta name="description" content="6 free sword slashes as sprite sheets, for any engine: a sharp bright edge, flat tones, and brush strands that run dry behind the blade instead of fading out."><link rel="canonical" href="https://dimensionalmios.github.io/almios-free-slash-flipbooks/"><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Sword Slash VFX (free): 6 Slash Sprite Sheets, Pixel Art, Cartoon, Any Engine | Docs"><meta property="og:description" content="6 free sword slashes as sprite sheets, for any engine: a sharp bright edge, flat tones, and brush strands that run dry behind the blade instead of fading out."></head><body><header class="top"><div><a class="brand" href="../index.html">Dimension Almios</a><span>Documentation of our Godot 4 packs and sprite sheets</span></div></header><main><div class="hero"><img src="../img/almios-free-slash-flipbooks.jpg" width="630" height="500" alt="Cover of Sword Slash VFX Flipbooks (free), by Dimension Almios"><div><span class="tag free">Free</span><h1>Sword Slash VFX Flipbooks (free), by Dimension Almios</h1><a class="btn" href="https://dimensionalmios.itch.io/almios-free-slash-flipbooks">Download it on itch.io</a><p>The itch page has the browser demo, the screenshots and the files.</p></div></div><hr><pre class="readme">6 free sword slashes as sprite sheets, for any engine: a sharp bright edge, flat tones, and
+brush strands that run dry behind the blade instead of fading out.
+
+sheets/      one PNG per slash and colour: 16 frames in a 4 x 4 grid, 256 px a frame
+             (a 1024 x 1024 image), RGBA with straight alpha.
+slow/        the 30 sheets again, drawn at 96 frames a second for slow motion: 64 frames in an 8 x 8
+             grid, 256 px a frame (a 2048 x 2048 image). See Slow motion below. The names carry
+             _slow: slash_wide_slow_steel.png.
+frames/      the frames of sheets/ as separate PNG files (00.png to 15.png in one folder per
+             slash and colour), 480 images, for engines that take a list of images: GDevelop,
+             Construct, GameMaker.
+pixel/       the 30 sheets again in pixel art: 64 px a frame, 9 colours at most per sheet, hard
+             edges, no half transparent pixel. Same names, grid and speed. Show them at a whole
+             scale (2, 3, 4) with nearest filtering: in Godot, Texture Filter Nearest on the
+             node; in Unity, Filter Mode Point and Compression None.
+rpgmaker/    the 30 sheets in the animation layout of RPG Maker MV and MZ (cells of 192 x 192 px,
+             5 per row, 10 cells per slash at the 15 cells a second of the engine) with 30 ready
+             database animations. Open merge_animations.html in your browser (offline), give it
+             your project&#x27;s data/Animations.json and Animations_almios.json, save the file it
+             returns over yours (keep a copy first), then copy the PNG sheets into
+             img/animations (in MZ, create that folder). Keep the blend on Normal. Played in the
+             official MV core scripts (1.6.1), not opened in the RPG Maker editor.
+defold/      a Defold project with the 30 sheets. To look at them, open defold/game.project in
+             Defold and build it. In your own project, copy the folder defold/almios_vfx/ to
+             its root, then use its .go files in a collection or a factory: each effect
+             deletes itself when it ends.
+             Built and played with Defold 1.14.2, in a browser.
+phaser/      almios_vfx.js, a module that loads the sheets and plays them in Phaser 3 and 4:
+             playVfx(this, x, y, &#x27;slash_wide_steel&#x27;) (what to call before it: the first lines of the
+             file). example.html shows it; run `python3 -m http.server` in the folder of the pack,
+             then open http://localhost:8000/phaser/example.html (it needs the internet: Phaser
+             comes from a CDN). Played in Phaser 3.90 and 4.3.
+previews/    one GIF per slash, to look at it without an engine.
+             To play any sheet in your browser and copy the code that plays it in your
+             engine: https://dimensionalmios.github.io/flipbook-player/
+godot/       flipbook_sprite.gd, a Sprite2D script that plays a sheet, and gallery/gallery.tscn,
+             a scene that plays the 6 slashes (keys 1 to 5: the colour). Godot 4.3 and newer.
+             To run the gallery, copy godot/, flipbooks.json and sheets/ together into
+             one folder of your project.
+             With two of our flipbook packs in one Godot project, keep one copy of each script
+             of godot/ (flipbook_sprite.gd, smooth_flipbook_sprite.gd): they are the same in all
+             of them, and two copies stop Godot with a class_name error.
+flipbooks.json   the list of the sheets of sheets/ and slow/: grid, frame size, speed. pixel/ has
+             its own list, pixel/flipbooks.json.
+
+The slashes: slash_wide    a wide sweep over the top, left to right
+             slash_up      a rising cut
+             slash_spin    a full turn around the fighter, seen at an angle
+             slash_cross   two crossed cuts and a glint
+             slash_thrust  a stab to the right, with two rings of air
+             slash_claws   three claw marks
+Colours:     steel, fire, ice, magic, toxic. 30 sheets in all, and the same 30 for slow motion.
+
+Every slash is a one shot: the blade is out from frame 0, the cut is at its fullest on frame 3
+(frame 5 for slash_spin and slash_cross) and frame 15 is empty. Deal the damage on frame 2 or 3,
+on frame 4 or 5 for those two.
+To attack to the left, flip the sprite; to aim, rotate it around its centre.
+
+How to use a sheet
+------------------
+Godot 4: Sprite2D, Hframes 4, Vframes 4, animate `frame` from 0 to 15 at 24 frames a second;
+         or put godot/flipbook_sprite.gd on the Sprite2D and turn Loop off.
+Unity:   Sprite Mode Multiple, slice Grid By Cell Count 4 x 4; or a Particle System with
+         Texture Sheet Animation, tiles 4 x 4.
+Unreal:  Niagara: a sprite renderer with Sub Image Size 4 x 4 and the SubUV Animation module.
+Any other engine: a 4 x 4 grid, read row by row from the top left.
+
+Blend with normal alpha.
+
+Slow motion
+-----------
+In a hit stop or a replay, 24 frames a second are too few for a blade: it jumps from one frame
+to the next. The sheets of slow/ have the frames in between, really drawn, for any engine and
+without a shader. Play them at 96 frames a second: same cut, same 0.67 s, and four times slower
+it still shows 24 new frames a second.
+Godot 4: godot/flipbook_sprite.gd with Hframes 8, Vframes 8, Fps 96, Loop off. It follows
+         Engine.time_scale, so the slash slows down with the game.
+Unity:   slice 8 x 8, or tiles 8 x 8 in Texture Sheet Animation with the same lifetime.
+Frame 4 of a slow sheet is frame 1 of the 16 frame sheet, 8 is 2, and so on: deal the damage on
+frame 8 to 12, 16 to 20 for slash_spin and slash_cross. The last 4 frames are empty.
+
+More effects
+------------
+Cartoon VFX Flipbooks has more than 40 combat and magic effects as sprite sheets for any engine
+(explosions, fire, lightning, portals, smoke...), at 256 and 512 px a frame, with greyscale
+sheets to colour yourself and RPG Maker MV and MZ sheets:
+https://dimensionalmios.itch.io/almios-vfx-flipbooks
+
+Flipbook Player is a free tool that previews any sprite sheet in the browser, exports a GIF and
+writes the code that plays the sheet in Godot 4, Unity, CSS or JavaScript:
+https://dimensionalmios.itch.io/almios-free-flipbook-player
+
+Made by code
+------------
+Every sheet is drawn by a program (shapes and noise), not painted and not made with an image
+AI. Code written with the help of an AI assistant, reviewed and tested by hand.
+
+Licence: see LICENSE.txt.
+
+A rating helps
+--------------
+If this pack helped your game, a rating on its itch.io page helps other developers find it:
+https://dimensionalmios.itch.io/almios-free-slash-flipbooks</pre></main><footer><div>Dimension Almios. Every pack is on <a href="https://dimensionalmios.itch.io">dimensionalmios.itch.io</a>, each with a demo that plays in the browser.</div></footer></body></html>
